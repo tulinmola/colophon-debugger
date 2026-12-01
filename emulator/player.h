@@ -90,7 +90,7 @@ typedef struct {
   uint32_t state_bytes;
   uint32_t memory_bytes; /* how much of the shared RAM this machine uses */
   uint32_t ticks_per_frame;
-  uint32_t ticks_per_second;
+  uint32_t clock_hertz;
   uint32_t sound_channels;
 
   /* What a page asks of a machine, and only that machine can answer. */

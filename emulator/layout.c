@@ -108,6 +108,7 @@ int main(void) {
   printf("export const TAPE_AT_PLAYING = %zu\n", offsetof(tape_t, playing));
 
   printf("export const ULA_SIZE = %zu\n", sizeof(ula_t));
+  printf("export const ULA_AT_TICKS_PER_FRAME = %zu\n", offsetof(ula_t, frame.ticks_per_frame));
   printf("export const ULA_AT_FRAME_TICK = %zu\n", offsetof(ula_t, frame_tick));
   printf("export const ULA_AT_FRAME_COUNT = %zu\n", offsetof(ula_t, frame_count));
   printf("export const ULA_AT_LINE = %zu\n", offsetof(ula_t, line));
@@ -115,11 +116,7 @@ int main(void) {
   printf("export const ULA_AT_BORDER = %zu\n", offsetof(ula_t, border));
   printf("export const ULA_AT_SPEAKER = %zu\n", offsetof(ula_t, speaker));
   printf("export const ULA_AT_MICROPHONE = %zu\n", offsetof(ula_t, microphone));
-  printf("export const ULA_TICKS_PER_LINE = %d\n", ULA_TICKS_PER_LINE);
-  printf("export const ULA_LINES_PER_FRAME = %d\n", ULA_LINES_PER_FRAME);
-  printf("export const ULA_FIRST_DISPLAY_LINE = %d\n", ULA_FIRST_DISPLAY_LINE);
   printf("export const ULA_DISPLAY_LINES = %d\n", ULA_DISPLAY_LINES);
-  printf("export const ULA_INTERRUPT_TICKS = %d\n", ULA_INTERRUPT_TICKS);
 
   /* What a machine is, where the page needs the number rather than the name.
      Each is the machine's own declaration, so a machine that changes shape
@@ -127,13 +124,12 @@ int main(void) {
   printf("export const CPC_FRAMEBUFFER_WIDTH = %d\n", CPC_FRAMEBUFFER_WIDTH);
   printf("export const CPC_FRAMEBUFFER_HEIGHT = %d\n", CPC_FRAMEBUFFER_HEIGHT);
   printf("export const CPC_TICKS_PER_FRAME = %ld\n", (long)CPC_TICKS_PER_STANDARD_FRAME);
-  printf("export const CPC_TICKS_PER_MILLISECOND = %d\n", CPC_TICKS_PER_MILLISECOND);
+  printf("export const CPC_CLOCK_HERTZ = %d\n", CPC_CLOCK_HERTZ);
   printf("export const CPC_KEYBOARD_LINES = %d\n", CPC_KEYBOARD_LINES);
 
-  printf("export const SPECTRUM_FRAMEBUFFER_WIDTH = %d\n", SPECTRUM_FRAMEBUFFER_WIDTH);
-  printf("export const SPECTRUM_FRAMEBUFFER_HEIGHT = %d\n", SPECTRUM_FRAMEBUFFER_HEIGHT);
-  printf("export const SPECTRUM_TICKS_PER_FRAME = %d\n", SPECTRUM_TICKS_PER_FRAME);
-  printf("export const SPECTRUM_TICKS_PER_MILLISECOND = %d\n", SPECTRUM_TICKS_PER_MILLISECOND);
+  printf("export const SPECTRUM_48K_RASTER_WIDTH = %d\n", SPECTRUM_48K_RASTER_WIDTH);
+  printf("export const SPECTRUM_48K_RASTER_HEIGHT = %d\n", SPECTRUM_48K_RASTER_HEIGHT);
+  printf("export const SPECTRUM_48K_CLOCK_HERTZ = %d\n", SPECTRUM_48K_CLOCK_HERTZ);
   printf("export const SPECTRUM_HALF_ROWS = %d\n", SPECTRUM_HALF_ROWS);
 
   printf("export const UPD765_SIZE = %zu\n", sizeof(upd765_t));
@@ -217,7 +213,6 @@ int main(void) {
   printf("export const DRIVE_AT_CYLINDER = %zu\n", offsetof(drive_t, cylinder));
   printf("export const DRIVE_AT_POSITION = %zu\n", offsetof(drive_t, position));
   printf("export const DRIVE_AT_REVOLUTIONS = %zu\n", offsetof(drive_t, revolutions));
-  printf("export const DRIVE_AT_SPIN_UP = %zu\n", offsetof(drive_t, spin_up));
 
   printf("export const FLOPPY_SIZE = %zu\n", sizeof(floppy_t));
   printf("export const FLOPPY_AT_CYLINDERS = %zu\n", offsetof(floppy_t, cylinders));

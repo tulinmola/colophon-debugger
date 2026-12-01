@@ -166,7 +166,7 @@ class ControlsElement extends MachineObserver {
       from = machine.historyFrom,
       until = machine.historyUntil,
       behind = until - at,
-      milliseconds = (behind / machine.ticksPerMillisecond).toFixed(1),
+      milliseconds = ((behind * 1000) / machine.clockHertz).toFixed(1),
       spoken = behind > 0 ? `${milliseconds} milliseconds back` : "the present",
       range = this.#at,
       dragging = document.activeElement == range

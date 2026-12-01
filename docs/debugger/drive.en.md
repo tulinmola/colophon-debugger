@@ -21,10 +21,12 @@ These five are the Shugart lines, and the drive answers them rather than storing
 | Line    | Read                                                                                                               |
 | ------- | ------------------------------------------------------------------------------------------------------------------ |
 | `MOTOR` | Motor on. It comes from a port of the machine's own and not from the controller, and it turns both drives at once. |
-| `READY` | A disc in the drive, the motor on, and the spin-up over.                                                           |
+| `READY` | A disc in the drive, the motor on, and the third index pulse since either.                                         |
 | `TRK0`  | The head stands over cylinder zero.                                                                                |
 | `WP`    | The tab on the disc in the drive.                                                                                  |
 | `2SIDE` | Whether the drive has a second head at all. Drive A never does.                                                    |
+
+`READY` waits for the disc to turn: it rises at the third index pulse after the motor starts or a disc goes in, which is [the two revolutions Amstrad's service manual gives the 6128's drive](../../emulator/machine.en.md#discs), and falls the moment the motor stops. A program that asks for a sector the instant it starts the motor finds the drive not ready.
 
 ## Where the head is
 
@@ -36,16 +38,12 @@ An empty drive has no track under its head and shows a dash. A head stepped past
 
 `Turns` counts index pulses since the disc went in. A stopped machine with a spinning motor still shows the number where the last frame left it.
 
-## Moving the head, and timing the motor
+## Moving the head
 
 `Cylinder` and `Side` are where the head is, and both take a value: a reader may put the head over any cylinder the medium is wide without asking a program to seek there, which is how a track is looked at that nothing has read yet. A cylinder past the medium is brought back to its last one, because that is as far as a head can step. `Side` on a one-headed drive takes the value and ignores it, exactly as SIDE SELECT does — drive A will read `0` however it is asked.
-
-`SPIN` is the spin-up: the microseconds between MOTOR ON and the disc being at speed, during which the drive is not READY. It is zero, because [no source measures one for these drives](../../emulator/machine.en.md#discs) and the machine will not invent a number. A reader who wants to know what a program does when a disc is not ready the instant the motor starts can set one — the operating system waits a whole second, which is 1000000 here.
 
 `Position` and `Turns` are counters rather than settings, and the lines above are answered by the drive rather than stored, so none of those can be written.
 
 ## What it does not show
-
-The spin-up. A drive takes some time to reach speed and [no source measures how long for these drives](../../emulator/machine.en.md#discs) — the operating system waits a full second, and the interface documentation says only that there is no defined minimum or maximum. So it is zero here, `READY` comes with the motor, and there is nothing to show until somebody measures one.
 
 `INDEX` is a line too, and it is true for the one microsecond in every 200,000 that the index passes the head. A panel drawn once a frame would show it false every time it was ever looked at, so `Position` reading zero is the honest form of the same fact.

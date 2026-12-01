@@ -6,6 +6,7 @@ import {
   ULA_AT_LINE,
   ULA_AT_MICROPHONE,
   ULA_AT_SPEAKER,
+  ULA_AT_TICKS_PER_FRAME,
   ULA_SIZE
 } from "./layout"
 import { Struct } from "./struct"
@@ -21,6 +22,10 @@ export class Ula extends Struct {
     super(module, pointer, ULA_SIZE, capture)
     this.#module = module
     this.#capture = capture
+  }
+
+  get ticksPerFrame() {
+    return this.longAt(ULA_AT_TICKS_PER_FRAME)
   }
 
   // T-states since the interrupt, which is the unit every published timing

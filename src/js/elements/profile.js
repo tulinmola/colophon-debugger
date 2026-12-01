@@ -498,7 +498,7 @@ class ProfileElement extends MachineObserver {
 
     this.#replayed = replayed
 
-    const ticksPerMicrosecond = machine.ticksPerMillisecond / 1000,
+    const ticksPerMicrosecond = machine.clockHertz / 1000000,
       { symbols } = machine,
       seen = new Set(),
       span = profilingFrame
@@ -586,7 +586,7 @@ class ProfileElement extends MachineObserver {
 
   #render(machine) {
     const cuts = machine.profilingCuts(),
-      ticksPerMicrosecond = machine.ticksPerMillisecond / 1000,
+      ticksPerMicrosecond = machine.clockHertz / 1000000,
       standing = machine.ticks,
       profilingFrames = [],
       seen = new Set()

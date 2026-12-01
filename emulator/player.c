@@ -1103,7 +1103,7 @@ void player_listen(double rate) {
   int32_t levels[PLAYER_SOUND_CHANNELS];
 
   resampler_restart(&resampler);
-  resampler_set_ratio(&resampler, rate / standing.ticks_per_second);
+  resampler_set_ratio(&resampler, rate / standing.clock_hertz);
   standing.sound(levels);
 
   for (uint32_t channel = 0; channel < standing.sound_channels; channel++) {
@@ -1119,7 +1119,7 @@ void player_stop_listening(void) { listening = false; }
 
 /* A rate nudged while listening, by a page keeping its sound card fed. */
 void player_set_listening_rate(double rate) {
-  resampler_set_ratio(&resampler, rate / standing.ticks_per_second);
+  resampler_set_ratio(&resampler, rate / standing.clock_hertz);
 }
 
 /* How many frames have been heard since the last call, finishing what the

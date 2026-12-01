@@ -137,6 +137,8 @@ static void sound(int32_t levels[PLAYER_SOUND_CHANNELS]) {
   levels[1] = right;
 }
 
+static void insert_tape(tape_t *tape) { cpc_insert_tape(&board.machine, tape); }
+
 uint8_t *player_cpc_amsdos(void) { return amsdos; }
 
 uint8_t *player_cpc_disc(uint8_t drive) { return disc_images[drive]; }
@@ -158,8 +160,10 @@ void player_boot_cpc(uint32_t ram_size, bool disc_interface, uint8_t crtc_type) 
   }
 
   cpc_connect_monitor(&board.machine, player_framebuffer_bytes);
-  player_deck_fit(&board.deck, CPC_TICKS_PER_MILLISECOND, TZX_AMSTRAD);
-  cpc_insert_tape(&board.machine, &board.deck.tape);
+
+  const tzx_machine tape_machine = {.rules = TZX_AMSTRAD, .clock_hertz = CPC_CLOCK_HERTZ};
+
+  player_deck_fit(&board.deck, tape_machine, insert_tape);
 
   const player_subject_t subject = {.run = run,
                                     .settled = settled,
@@ -178,7 +182,7 @@ void player_boot_cpc(uint32_t ram_size, bool disc_interface, uint8_t crtc_type) 
                                     .processor = &board.machine.cpu,
                                     .matrix = &board.machine.keyboard,
                                     .ticks_per_frame = CPC_TICKS_PER_STANDARD_FRAME,
-                                    .ticks_per_second = CPC_TICKS_PER_MILLISECOND * 1000,
+                                    .clock_hertz = CPC_CLOCK_HERTZ,
                                     .sound_channels = CPC_SOUND_CHANNELS};
 
   player_stand(&subject);

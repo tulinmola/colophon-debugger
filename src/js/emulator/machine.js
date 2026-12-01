@@ -485,8 +485,9 @@ export class Machine extends EventTarget {
     const advancing = new Event("machine:advance")
     this.dispatchEvent(advancing)
 
-    const owed = (now - this.#last) * this.ticksPerMillisecond * this.speed,
-      maximum = MAXIMUM_DEBT_MILLISECONDS * this.ticksPerMillisecond * this.speed
+    const ticksPerMillisecond = this.clockHertz / 1000,
+      owed = (now - this.#last) * ticksPerMillisecond * this.speed,
+      maximum = MAXIMUM_DEBT_MILLISECONDS * ticksPerMillisecond * this.speed
 
     this.#debt = Math.min(this.#debt + owed, maximum)
     this.#last = now

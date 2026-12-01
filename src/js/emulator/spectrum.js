@@ -1,9 +1,8 @@
 import {
-  SPECTRUM_FRAMEBUFFER_HEIGHT,
-  SPECTRUM_FRAMEBUFFER_WIDTH,
-  SPECTRUM_HALF_ROWS,
-  SPECTRUM_TICKS_PER_FRAME,
-  SPECTRUM_TICKS_PER_MILLISECOND
+  SPECTRUM_48K_CLOCK_HERTZ,
+  SPECTRUM_48K_RASTER_HEIGHT,
+  SPECTRUM_48K_RASTER_WIDTH,
+  SPECTRUM_HALF_ROWS
 } from "./layout"
 import { INSCRIPTIONS } from "./spectrum_inscriptions"
 import { Machine } from "./machine"
@@ -26,9 +25,9 @@ const DECK = { formats: ".tap,.tzx,.cdt", driven: false }
 // The window the emulator crops its own screenshots to, and the reason the two
 // can be compared pixel for pixel.
 const PICTURE = {
-  raster: SPECTRUM_FRAMEBUFFER_WIDTH,
-  left: 96,
-  top: 20,
+  raster: SPECTRUM_48K_RASTER_WIDTH,
+  left: 72,
+  top: 24,
   width: 352,
   height: 264,
   scale: 1
@@ -78,7 +77,7 @@ export class Spectrum extends Machine {
   }
 
   constructor(module, ramSize) {
-    const framebufferSize = SPECTRUM_FRAMEBUFFER_WIDTH * SPECTRUM_FRAMEBUFFER_HEIGHT,
+    const framebufferSize = SPECTRUM_48K_RASTER_WIDTH * SPECTRUM_48K_RASTER_HEIGHT,
       shape = { ramSize, framebufferSize, colourCodes: COLOUR_CODES }
 
     super(module, shape)
@@ -89,12 +88,12 @@ export class Spectrum extends Machine {
     this.#ula = new Ula(module, ulaPointer, capture)
   }
 
-  get ticksPerMillisecond() {
-    return SPECTRUM_TICKS_PER_MILLISECOND
+  get clockHertz() {
+    return SPECTRUM_48K_CLOCK_HERTZ
   }
 
   get ticksPerFrame() {
-    return SPECTRUM_TICKS_PER_FRAME
+    return this.#ula.ticksPerFrame
   }
 
   get picture() {

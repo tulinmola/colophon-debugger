@@ -1,5 +1,5 @@
+import { LEADER_FRAMES, deckOf, headerlessTap, insertTape, multiloadTzx } from "./tape"
 import { SPECTRUM_48, bootStopped } from "./machine"
-import { deckOf, headerlessTap, insertTape, multiloadTzx } from "./tape"
 import { expect, test } from "@playwright/test"
 
 // LD-BYTES, which every Spectrum loader reaches in the end: IX where the
@@ -81,7 +81,10 @@ test("a tape the deck turns is read into memory by the firmware's own loader", a
 
   await callLoader(element, AT, RECORDED.length)
 
-  await element.evaluate((host, frames) => host.machine.runFrames(frames), LOADING_FRAMES)
+  await element.evaluate(
+    (host, frames) => host.machine.runFrames(frames),
+    LEADER_FRAMES + LOADING_FRAMES
+  )
 
   expect(await loaded(element, AT, RECORDED.length)).toEqual(RECORDED)
 })
@@ -93,7 +96,7 @@ test("a loading rewound to the middle of itself plays on from there", async func
   await insertTape(element, headerlessTap(RECORDED))
   await callLoader(element, AT, RECORDED.length)
 
-  await element.evaluate(host => host.machine.runFrames(60))
+  await element.evaluate((host, frames) => host.machine.runFrames(frames), LEADER_FRAMES + 60)
   const mark = await element.evaluate(host => host.machine.ticks)
   await element.evaluate(host => host.machine.runFrames(60))
 
@@ -110,7 +113,10 @@ test("the reel turns to the end of the image and stops there", async function ({
 
   await insertTape(element, image)
   await element.evaluate(host => host.machine.tape.play())
-  await element.evaluate((host, frames) => host.machine.runFrames(frames), LOADING_FRAMES)
+  await element.evaluate(
+    (host, frames) => host.machine.runFrames(frames),
+    LEADER_FRAMES + LOADING_FRAMES
+  )
 
   const played = await element.evaluate(host => ({
     at: host.machine.tape.at,
@@ -243,9 +249,10 @@ test("the deck shows the level at the play head as the reel turns", async functi
 
   await insertTape(element, headerlessTap(RECORDED))
   await element.evaluate(host => host.machine.tape.play())
+  await element.evaluate((host, frames) => host.machine.runFrames(frames), LEADER_FRAMES)
 
   // A pilot turns the level over every 2168 T-states, so it is high within a
-  // frame of the reel starting.
+  // frame of the leader tape passing.
   await expect
     .poll(async function () {
       await element.evaluate(function (host) {
@@ -284,7 +291,10 @@ test("a mark between two parts stops the reel until it is played again", async f
   expect(await insertTape(element, image)).toBe(true)
 
   await callLoader(element, AT, RECORDED.length)
-  await element.evaluate((host, frames) => host.machine.runFrames(frames), LOADING_FRAMES)
+  await element.evaluate(
+    (host, frames) => host.machine.runFrames(frames),
+    LEADER_FRAMES + LOADING_FRAMES
+  )
 
   expect(await loaded(element, AT, RECORDED.length)).toEqual(RECORDED)
   expect(await element.evaluate(host => host.machine.tape.playing)).toBe(false)

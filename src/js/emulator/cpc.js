@@ -1,9 +1,9 @@
 import {
+  CPC_CLOCK_HERTZ,
   CPC_FRAMEBUFFER_HEIGHT,
   CPC_FRAMEBUFFER_WIDTH,
   CPC_KEYBOARD_LINES,
-  CPC_TICKS_PER_FRAME,
-  CPC_TICKS_PER_MILLISECOND
+  CPC_TICKS_PER_FRAME
 } from "./layout"
 import { CpcVideo } from "./cpc_video"
 import { Crtc } from "./crtc"
@@ -156,8 +156,8 @@ export class Cpc extends Machine {
     }
   }
 
-  get ticksPerMillisecond() {
-    return CPC_TICKS_PER_MILLISECOND
+  get clockHertz() {
+    return CPC_CLOCK_HERTZ
   }
 
   get ticksPerFrame() {

@@ -1,5 +1,5 @@
 import { CPC_464, bootStopped } from "./machine"
-import { deckOf, headerlessTap, insertTape, multiloadTzx } from "./tape"
+import { LEADER_FRAMES, deckOf, headerlessTap, insertTape, multiloadTzx } from "./tape"
 import { expect, test } from "@playwright/test"
 
 const RECORDED = [0xa5, 0x5a, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20]
@@ -41,7 +41,7 @@ function type(element, keys) {
 }
 
 // Bit 4 of the 8255's port C is the motor, and the board presses PLAY every
-// tick the line is high.
+// tick its reel turns, which follows the line.
 test("the machine turns the reel, and a reader asking for it is overruled", async function ({
   page
 }) {
@@ -60,7 +60,7 @@ test("the machine turns the reel, and a reader asking for it is overruled", asyn
   expect((await deckOf(element)).playing).toBe(false)
 
   await type(element, RUN_FROM_TAPE)
-  await element.evaluate(host => host.machine.runFrames(60))
+  await element.evaluate((host, frames) => host.machine.runFrames(frames), LEADER_FRAMES + 60)
 
   const searching = await deckOf(element)
 

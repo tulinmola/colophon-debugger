@@ -7,7 +7,11 @@ const DEFAULT_DRIVE = "a"
 
 const SHUGART_LINES = [
   { label: "MOTOR", meaning: "Motor on, as the machine drives it", name: "motor" },
-  { label: "READY", meaning: "A disc, the motor on, and the spin-up over", name: "ready" },
+  {
+    label: "READY",
+    meaning: "A disc, the motor on, and the third index pulse since either",
+    name: "ready"
+  },
   { label: "TRK0", meaning: "The head stands over cylinder zero", name: "trackZero" },
   { label: "WP", meaning: "The tab on the disc in the drive", name: "writeProtected" },
   { label: "2SIDE", meaning: "Whether the drive has a second head at all", name: "twoSided" }
@@ -21,8 +25,7 @@ function onTrack(drive) {
 }
 
 // What the head is doing, and what a reader may set it to. STEP and SIDE
-// SELECT drive the first two, and drive.h leaves the spin-up to whoever fits
-// the drive, since nobody has measured one for these.
+// SELECT drive the first two.
 const READINGS = [
   {
     label: "Cylinder",
@@ -51,14 +54,6 @@ const READINGS = [
     meaning: "Index pulses since the disc went in",
     name: "revolutions",
     read: drive => String(drive.revolutions)
-  },
-  {
-    label: "SPIN",
-    meaning: "Microseconds from motor on to speed, which no source measures",
-    name: "spinUp",
-    read: drive => String(drive.spinUp),
-    edit: { pattern: "[0-9]{1,7}", width: 7, unit: "µs" },
-    write: (drive, set) => (drive.spinUp = set)
   }
 ]
 
@@ -73,8 +68,7 @@ function renderControl({ label, name, edit }) {
       aria-label="${label}"
       maxlength="${edit.width}"
       pattern="${edit.pattern}"
-    />${edit.unit ?? ""}</span
-  >`
+  /></span>`
 }
 
 function renderReading(reading) {

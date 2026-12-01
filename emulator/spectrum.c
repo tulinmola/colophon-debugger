@@ -15,9 +15,9 @@
 #include "ula.h"
 #include "z80_bus.h"
 
-typedef char spectrum_raster_fits
-    [SPECTRUM_FRAMEBUFFER_WIDTH * SPECTRUM_FRAMEBUFFER_HEIGHT <= PLAYER_FRAMEBUFFER_SIZE ? 1 : -1];
-typedef char spectrum_snapshot_fits[SPECTRUM_SNAPSHOT_SIZE <= PLAYER_SNAPSHOT_SIZE ? 1 : -1];
+typedef char spectrum_raster_fits[SPECTRUM_LARGEST_FRAMEBUFFER <= PLAYER_FRAMEBUFFER_SIZE ? 1 : -1];
+typedef char
+    spectrum_snapshot_fits[SPECTRUM_SNAPSHOT_SNA_48K_SIZE <= PLAYER_SNAPSHOT_SIZE ? 1 : -1];
 
 /* One loudspeaker. */
 #define SPECTRUM_SOUND_CHANNELS 1
@@ -106,15 +106,25 @@ static uint32_t rgb(uint8_t sample);
 static uint8_t peek(uint16_t address) { return spectrum_peek(&board.machine, address); }
 
 static void sound(int32_t levels[PLAYER_SOUND_CHANNELS]) {
-  levels[0] = spectrum_sound_speaker(&board.machine);
+  levels[0] = spectrum_sound(&board.machine);
 }
+
+static bool in_48k_mode(const void *machine) { return spectrum_in_48k_mode(machine); }
+
+static void insert_tape(tape_t *tape) { spectrum_insert_tape(&board.machine, tape); }
 
 /* One image of 16K answering from 0x0000, and no interface to fit. */
 void player_boot_spectrum(uint32_t ram_size) {
-  spectrum_init(&board.machine, player_ram_bytes, ram_size, player_rom_bytes);
+  spectrum_init(&board.machine, SPECTRUM_48K, player_ram_bytes, ram_size, player_rom_bytes);
   spectrum_connect_monitor(&board.machine, player_framebuffer_bytes);
-  player_deck_fit(&board.deck, SPECTRUM_TICKS_PER_MILLISECOND, TZX_SPECTRUM);
-  spectrum_insert_tape(&board.machine, &board.deck.tape);
+
+  const uint32_t clock_hertz = spectrum_clock_hertz(&board.machine);
+  const tzx_machine tape_machine = {.rules = TZX_SPECTRUM,
+                                    .clock_hertz = clock_hertz,
+                                    .in_48k_mode = in_48k_mode,
+                                    .asked = &board.machine};
+
+  player_deck_fit(&board.deck, tape_machine, insert_tape);
 
   const player_subject_t subject = {.run = run,
                                     .settled = settled,
@@ -132,8 +142,8 @@ void player_boot_spectrum(uint32_t ram_size) {
                                     .physical_of = physical_of,
                                     .processor = &board.machine.cpu,
                                     .matrix = &board.machine.keyboard,
-                                    .ticks_per_frame = SPECTRUM_TICKS_PER_FRAME,
-                                    .ticks_per_second = SPECTRUM_TICKS_PER_MILLISECOND * 1000,
+                                    .ticks_per_frame = board.machine.ula.frame.ticks_per_frame,
+                                    .clock_hertz = clock_hertz,
                                     .sound_channels = SPECTRUM_SOUND_CHANNELS};
 
   player_stand(&subject);
@@ -142,7 +152,7 @@ void player_boot_spectrum(uint32_t ram_size) {
 static bool load_snapshot(uint32_t length) {
   const char *problem = NULL;
 
-  if (!spectrum_snapshot_load(&board.machine, player_snapshot_bytes, length, &problem)) {
+  if (!spectrum_snapshot_load_sna(&board.machine, player_snapshot_bytes, length, &problem)) {
     return false;
   }
 

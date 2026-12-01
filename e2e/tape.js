@@ -1,3 +1,8 @@
+// The cassette's leader tape, which the deck plays as 5.7 seconds of silence
+// before an image that opens on its first edge: frames of 19.968ms, which both
+// machines run at.
+export const LEADER_FRAMES = 286
+
 // A .tap is bare blocks, each opening with the two bytes saying how many
 // follow: the flag, the bytes themselves, and the checksum they exclusive-or
 // to. A flag of 255 makes this the headerless block a loader asks for.

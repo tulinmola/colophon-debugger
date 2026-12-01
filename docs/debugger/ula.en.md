@@ -20,6 +20,6 @@ Both are editable, so a frame can be stood at a chosen T-state and a border set 
 
 `Line` and `Column` are where the beam stands, `Frame` is frames since reset — `FLASH` swaps ink and paper on its bit 4 — and `EAR` and `MIC` are the two bits of that same port write that reach the sockets. `EAR` is what the speaker follows. `MIC` alone is not heard, but beside `EAR` it lifts the speaker a little, [as the board does](../../emulator/machine.en.md#the-zx-spectrum); it is also what the machine writes to tape, and that goes nowhere here.
 
-## What it cannot show
+## What it does not show
 
-The chip fetches ahead of the beam through a pipeline the emulator collapses into a single T-state, and [that pipeline is what a floating-bus read observes](../../emulator/machine.en.md#the-zx-spectrum). So the value an unattached port returns is not among the things this panel can be asked for, because it is not among the things the chip is modelled as holding.
+The chip reads the screen ahead of the beam, two characters at a time, and draws from what it read a few T-states later; [what it is fetching is what a floating-bus read observes](../../emulator/machine.en.md#the-zx-spectrum). The bytes it has fetched and the ones it is drawing from are held by the chip, and this panel does not show them.

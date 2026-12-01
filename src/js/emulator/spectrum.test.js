@@ -53,7 +53,7 @@ describe("a Spectrum's shape", function () {
   })
 
   it("runs at its own clock and frame, not the other machine's", function () {
-    expect(spectrum.ticksPerMillisecond).toBe(3500)
+    expect(spectrum.clockHertz).toBe(3500000)
     expect(spectrum.ticksPerFrame).toBe(69888)
   })
 

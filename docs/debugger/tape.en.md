@@ -28,13 +28,15 @@ A CPC has one, on bit 4 of the 8255's port C, and its firmware energises it the 
 
 `×` is dark while the deck is empty, and ▶ with it where there is one, because there is nothing there to take or to turn.
 
-`REEL` says the reel is turning, which is not quite the motor line: a deck with no tape in it, or one whose tape has run out, stands still however high the line is. That is the reading the machine and the loader both go by, and there is no other here — the line itself is a fact the board keeps to itself.
+`REEL` says the reel is turning, which is not quite the motor line: the reel follows the line [50ms late, when it rises and when it falls](../../emulator/machine.en.md#the-cassette), and a deck with no tape in it, or one whose tape has run out, stands still however high the line is. That is the reading the machine and the loader both go by, and there is no other here — the line itself is a fact the board keeps to itself.
 
 The head is one bit, and each machine reads it somewhere of its own: bit 6 of a read of port `&FE` on a Spectrum, bit 7 of the 8255's port B on a CPC. Watching it against the disassembly is watching a loader work.
 
 ## The bar is the image, not the minutes
 
-The bar says how far into the image the head has reached, against how long the image is. A tape carries no other measure: a block records its own timings, so how long what remains will take is not known until it is played. Blocks are played in order and the bar only goes forward, so it is a fair account of the loading even though it is not a clock.
+The bar says how far into the image the head has reached, against how long the image is. A tape carries no other measure: a block records its own timings, so how long what remains will take is not known until it is played. Blocks are played in order and the bar goes forward, stepping back only where a loop plays a block of data again, so it is a fair account of the loading even though it is not a clock.
+
+A tape begins with its leader tape. A rewound cassette has clear tape in front of the head, which carries nothing, where an image begins at its first sound, so [the deck plays 5.7 seconds of silence first](../../emulator/machine.en.md#the-cassette), less whatever silence the image kept in front of its first edge. The bar stands at the start while it passes.
 
 A tape at its own speed takes the minutes it took then, which is why [the controls](controls.en.md#faster-than-it-ran) carry a speed. It multiplies the machine's own time, not the record's: everything a tape does at 8× is what it does at 1×, arriving sooner.
 
@@ -48,7 +50,7 @@ The image is given two megabytes, which is a great deal more than a Spectrum's o
 
 ## When a tape is refused
 
-A tape is somebody else's file and is trusted for nothing. The blocks that record a waveform sample by sample, the ones that build their data from a table of symbols, and the ones that send the tape backwards — jumps, loops, calls and menus — are refused when the image is opened rather than played wrongly, because a tape whose blocks are visited out of order is one the player would silently get wrong. So is a block named by a byte the player does not know: an unknown byte says nothing about how long the block is, and a player that guessed would read everything behind it as something else.
+A tape is somebody else's file and is trusted for nothing. The blocks that record a waveform sample by sample, the ones that build their data from a table of symbols, and the ones that send the tape elsewhere — jumps, calls and menus — are refused when the image is opened rather than played wrongly, because a tape whose blocks are visited out of order is one the player would silently get wrong. A loop is played, its blocks as many times as it asks; one inside another, one never closed or closed without being opened, and one asking for no passes at all are refused with them. So is a block named by a byte the player does not know: an unknown byte says nothing about how long the block is, and a player that guessed would read everything behind it as something else.
 
 A refusal is printed under the deck in plain words, and it is the whole tape and not one block. A tape that cannot be played leaves the deck empty, and it has to: the bytes the picker just delivered are the very bytes the tape that was in there was being read from. An image too large for the room a tape is given is refused before anything is written at all, so on that road the tape that was in the deck is still in it and still where it stood.
 

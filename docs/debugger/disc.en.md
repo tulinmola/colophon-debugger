@@ -26,7 +26,7 @@ A drawer holds a name, which is the player's own: an image carries none, so what
 
 `+` opens the reader's own file picker and puts what it finds in that drive. `↓` writes the disc out and hands it to the browser to save. `×` takes it out. The last two are dark while the drawer is empty, because there is nothing there to write or to take.
 
-A disc goes in the moment the picker closes, and the machine keeps running while it does. That is what a drive door is: the operating system finds a disc where a moment ago it found none, and says so on the next thing it is asked.
+A disc goes in the moment the picker closes, and the machine keeps running while it does. That is what a drive door is: the operating system finds a disc where a moment ago it found none, once [the drive is ready](drive.en.md#the-lines) with it, and says so on the next thing it is asked.
 
 ## When a disc is refused
 

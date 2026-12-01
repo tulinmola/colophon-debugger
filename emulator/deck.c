@@ -24,18 +24,19 @@ static const char *tape_problem;
 static uint32_t opened;
 
 static player_deck_t *fitted;
-static uint32_t fitted_ticks_per_millisecond;
-static tzx_machine fitted_rules;
+static tzx_machine fitted_machine;
+static void (*fitted_insert)(tape_t *tape);
 
-void player_deck_fit(player_deck_t *deck, uint32_t ticks_per_millisecond, tzx_machine rules) {
+void player_deck_fit(player_deck_t *deck, tzx_machine machine, void (*insert)(tape_t *tape)) {
   fitted = deck;
-  fitted_ticks_per_millisecond = ticks_per_millisecond;
-  fitted_rules = rules;
+  fitted_machine = machine;
+  fitted_insert = insert;
   tape_problem = NULL;
   opened++;
 
   tape_init(&deck->tape);
   deck->opened = opened;
+  insert(&deck->tape);
 }
 
 void player_deck_restored(void) {
@@ -76,13 +77,13 @@ bool player_tape_insert(uint32_t length) {
   opened++;
   fitted->opened = opened;
 
-  if (!tzx_open(&fitted->reader, image, length, fitted_ticks_per_millisecond, fitted_rules,
-                &tape_problem)) {
+  if (!tzx_open(&fitted->reader, image, length, fitted_machine, &tape_problem)) {
     player_capture();
     return false;
   }
 
   tape_insert(&fitted->tape, tzx_next_pulse, &fitted->reader);
+  fitted_insert(&fitted->tape);
   player_capture();
   return true;
 }

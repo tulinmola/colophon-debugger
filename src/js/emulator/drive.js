@@ -5,7 +5,6 @@ import {
   DRIVE_AT_POSITION,
   DRIVE_AT_REVOLUTIONS,
   DRIVE_AT_SIDE,
-  DRIVE_AT_SPIN_UP,
   DRIVE_SIZE,
   FLOPPY_MAX_CYLINDERS
 } from "./layout"
@@ -59,16 +58,6 @@ export class Drive extends Struct {
 
   get revolutions() {
     return this.longAt(DRIVE_AT_REVOLUTIONS)
-  }
-
-  // Microseconds from MOTOR ON to speed. Nobody has measured one for these
-  // drives, so the machine runs with none until a reader sets one.
-  get spinUp() {
-    return this.longAt(DRIVE_AT_SPIN_UP)
-  }
-
-  set spinUp(microseconds) {
-    this.putLongAt(DRIVE_AT_SPIN_UP, microseconds)
   }
 
   // Answered by the drive rather than stored, so none can contradict the rest.
