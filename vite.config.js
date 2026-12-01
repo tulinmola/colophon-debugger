@@ -44,6 +44,7 @@ export default defineConfig(function ({ mode }) {
     root: "./src",
     envDir: "../",
     envPrefix: "APP_",
+    server: { fs: { strict: "extended" } },
     css: {
       preprocessorOptions: {
         scss: {
