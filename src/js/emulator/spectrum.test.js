@@ -1,3 +1,4 @@
+import { SPECTRUM_48K, SPECTRUM_PLUS2 } from "./layout"
 import { beforeEach, describe, expect, it } from "vitest"
 import { Spectrum } from "./spectrum"
 import { createModule } from "./module"
@@ -12,10 +13,39 @@ const RAM_BASE = 0x4000
 async function bootMachine() {
   const module = await createModule()
 
-  module._player_boot_spectrum(RAM_SIZE)
+  module._player_boot_spectrum(SPECTRUM_48K, RAM_SIZE)
 
-  return new Spectrum(module, RAM_SIZE)
+  return new Spectrum(module, "spectrum48")
 }
+
+const PLUS2_RAM_SIZE = 0x20000,
+  BANK_SIZE = 0x4000
+
+// Never given its firmware either: the programs here run from RAM.
+async function bootPlus2() {
+  const module = await createModule()
+
+  module._player_boot_spectrum(SPECTRUM_PLUS2, PLUS2_RAM_SIZE)
+
+  return new Spectrum(module, "spectrumplus2")
+}
+
+function load(machine, program, at) {
+  for (const [offset, byte] of program.entries()) {
+    machine.poke(at + offset, byte)
+  }
+
+  machine.z80.pc = at
+}
+
+// DI, bank 3 paged at &C000 by OUT (C),A to &7FFD, &5A stored at &C000, &4100
+// and &8200 — into banks 3, 5 and 2 — and JR to itself.
+const PAGING_BANK_3 = [
+    0xf3, 0x01, 0xfd, 0x7f, 0x3e, 0x03, 0xed, 0x79, 0x3e, 0x5a, 0x32, 0x00, 0xc0, 0x32, 0x00, 0x41,
+    0x32, 0x00, 0x82, 0x18, 0xfe
+  ],
+  PAGING_BANK_3_AT = 0x8000,
+  STORED_IN = [3 * BANK_SIZE, 5 * BANK_SIZE + 0x100, 2 * BANK_SIZE + 0x200]
 
 describe("a Spectrum's memory", function () {
   let spectrum = null
@@ -101,5 +131,37 @@ describe("the ULA a Spectrum is built around", function () {
 
       expect(spectrum.ula.border).toBe(7)
     })
+  })
+})
+
+describe("a +2's shape", function () {
+  let plus2 = null
+
+  beforeEach(async function () {
+    plus2 = await bootPlus2()
+  })
+
+  it("runs at its own clock and frame, not the 48K's", function () {
+    expect(plus2.clockHertz).toBe(3546895)
+    expect(plus2.ticksPerFrame).toBe(70908)
+  })
+
+  it("paints a raster its picture is cut from", function () {
+    const { raster, left, width, height } = plus2.picture
+
+    expect(plus2.framebuffer.length).toBe(raster * 311)
+    expect(left + width).toBeLessThanOrEqual(raster)
+    expect(height).toBe(264)
+  })
+
+  it("holds its eight banks in order, and stamps each store in the bank it landed in", function () {
+    expect(plus2.ram.length).toBe(PLUS2_RAM_SIZE)
+
+    load(plus2, PAGING_BANK_3, PAGING_BANK_3_AT)
+    plus2.runFrames(1)
+
+    const stored = STORED_IN.map(physical => plus2.findWrite(physical, plus2.ticks)?.value)
+
+    expect(stored).toEqual([0x5a, 0x5a, 0x5a])
   })
 })

@@ -1,4 +1,4 @@
-import { CPC_6128, SPECTRUM_48, bootStopped } from "./machine"
+import { CPC_6128, SPECTRUM_48, SPECTRUM_PLUS2, bootStopped } from "./machine"
 import { expect, test } from "@playwright/test"
 
 const VOLUME = "<colophon-volume></colophon-volume>",
@@ -223,8 +223,8 @@ test("a machine's volume set on its element shows on the volume panel and reache
   expect(await page.evaluate(() => window.heard.length)).toBe(1)
 })
 
-for (const machine of [CPC_6128, SPECTRUM_48]) {
-  test(`a ${machine.element} is heard from the first press on it, with no panel placed in it`, async function ({
+for (const machine of [CPC_6128, SPECTRUM_48, SPECTRUM_PLUS2]) {
+  test(`a <${machine.element} ${machine.attributes}> is heard from the first press on it, with no panel placed in it`, async function ({
     page
   }) {
     const element = await bootRunning(page, machine, "")

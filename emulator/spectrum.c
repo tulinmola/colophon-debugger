@@ -17,9 +17,10 @@
 
 typedef char spectrum_raster_fits[SPECTRUM_LARGEST_FRAMEBUFFER <= PLAYER_FRAMEBUFFER_SIZE ? 1 : -1];
 typedef char
-    spectrum_snapshot_fits[SPECTRUM_SNAPSHOT_SNA_48K_SIZE <= PLAYER_SNAPSHOT_SIZE ? 1 : -1];
+    spectrum_snapshot_fits[SPECTRUM_SNAPSHOT_SNA_128K_REPEATING_SIZE <= PLAYER_SNAPSHOT_SIZE ? 1
+                                                                                             : -1];
 
-/* One loudspeaker. */
+/* A 48K's loudspeaker, or a +2's television. */
 #define SPECTRUM_SOUND_CHANNELS 1
 typedef char spectrum_sound_fits[SPECTRUM_SOUND_CHANNELS <= PLAYER_SOUND_CHANNELS ? 1 : -1];
 
@@ -30,24 +31,51 @@ static struct {
 
 typedef char spectrum_fits_the_host[sizeof board <= PLAYER_MACHINE_BYTES ? 1 : -1];
 
-/* The map never moves, and a store below the RAM — into the ROM, or past what
-   a 16K machine has — reached nothing to stamp. */
-static uint32_t physical_of(uint16_t address) {
-  uint32_t offset = (uint32_t)(address - SPECTRUM_RAM_BASE);
+/* Where a .szx's compressed page is checked before any of it reaches the
+   machine. */
+static uint8_t szx_scratch[SPECTRUM_SNAPSHOT_SZX_SCRATCH_SIZE];
 
-  return address >= SPECTRUM_RAM_BASE && offset < board.machine.ram_size ? offset : PLAYER_NOWHERE;
+/* A store below the RAM — into the ROM, or past what a 16K machine has —
+   reached nothing to stamp. A +2's banks lie here in order, and are paged as
+   the 128 service manual's §4 draws them. */
+static uint32_t physical_of(uint16_t address) {
+  const spectrum_t *machine = &board.machine;
+
+  if (address < SPECTRUM_RAM_BASE) {
+    return PLAYER_NOWHERE;
+  }
+
+  if (machine->model == SPECTRUM_48K) {
+    const uint32_t offset = (uint32_t)(address - SPECTRUM_RAM_BASE);
+
+    return offset < machine->ram_size ? offset : PLAYER_NOWHERE;
+  }
+
+  const uint8_t banks[] = {5, 2, machine->bank_register & SPECTRUM_BANK_PAGE};
+  const uint32_t bank = banks[address / SPECTRUM_BANK_SIZE - 1];
+
+  return bank * SPECTRUM_BANK_SIZE + address % SPECTRUM_BANK_SIZE;
 }
 
-/* The two bits of the ULA's last port write the speaker hangs on, as the last
-   tick left them. */
-static uint32_t last_bits;
+/* What the machine's sound is made from, as the last tick left it: the two
+   bits of the ULA's last port write, and on a +2 the sound chip's outputs and
+   the tape's line as well, which its television hears and a 48K's speaker
+   does not. */
+static uint32_t last_sources;
 
 static bool sound_moved(void) {
-  const ula_t *ula = &board.machine.ula;
-  const uint32_t bits = (uint32_t)ula->speaker << 1 | (uint32_t)ula->microphone;
-  const bool moved = bits != last_bits;
+  const spectrum_t *machine = &board.machine;
+  const uint8_t *output = machine->psg.output;
+  uint32_t sources = (uint32_t)machine->ula.speaker << 1 | (uint32_t)machine->ula.microphone;
 
-  last_bits = bits;
+  if (machine->model == SPECTRUM_PLUS2) {
+    sources |= (uint32_t)tape_level(&board.deck.tape) << 2 | (uint32_t)output[0] << 8 |
+               (uint32_t)output[1] << 16 | (uint32_t)output[2] << 24;
+  }
+
+  const bool moved = sources != last_sources;
+
+  last_sources = sources;
 
   return moved;
 }
@@ -113,9 +141,10 @@ static bool in_48k_mode(const void *machine) { return spectrum_in_48k_mode(machi
 
 static void insert_tape(tape_t *tape) { spectrum_insert_tape(&board.machine, tape); }
 
-/* One image of 16K answering from 0x0000, and no interface to fit. */
-void player_boot_spectrum(uint32_t ram_size) {
-  spectrum_init(&board.machine, SPECTRUM_48K, player_ram_bytes, ram_size, player_rom_bytes);
+/* The model's ROM answering from 0x0000 — a 48K's 16K, or the one chip of
+   32K that holds a +2's two — and no interface to fit. */
+void player_boot_spectrum(spectrum_model model, uint32_t ram_size) {
+  spectrum_init(&board.machine, model, player_ram_bytes, ram_size, player_rom_bytes);
   spectrum_connect_monitor(&board.machine, player_framebuffer_bytes);
 
   const uint32_t clock_hertz = spectrum_clock_hertz(&board.machine);
@@ -153,6 +182,29 @@ static bool load_snapshot(uint32_t length) {
   const char *problem = NULL;
 
   if (!spectrum_snapshot_load_sna(&board.machine, player_snapshot_bytes, length, &problem)) {
+    return false;
+  }
+
+  player_forget();
+  return true;
+}
+
+bool player_spectrum_load_z80(uint32_t length) {
+  const char *problem = NULL;
+
+  if (!spectrum_snapshot_load_z80(&board.machine, player_snapshot_bytes, length, &problem)) {
+    return false;
+  }
+
+  player_forget();
+  return true;
+}
+
+bool player_spectrum_load_szx(uint32_t length) {
+  const char *problem = NULL;
+
+  if (!spectrum_snapshot_load_szx(&board.machine, player_snapshot_bytes, length, szx_scratch,
+                                  &problem)) {
     return false;
   }
 

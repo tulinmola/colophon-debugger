@@ -17,10 +17,7 @@ class UlaElement extends MachineObserver {
 
   watch(machine) {
     this.innerHTML = html`
-      <h2>
-        <abbr title="Uncommitted Logic Array">ULA</abbr>
-        Ferranti 5C102E
-      </h2>
+      <h2><abbr title="Uncommitted Logic Array">ULA</abbr> <span></span></h2>
       <form>
         <div class="fields">
           ${renderField("frameTick", "Frame T-state", "[0-9]{1,5}")}
@@ -30,11 +27,15 @@ class UlaElement extends MachineObserver {
           ${renderState("Line", "The line the beam stands on, counted from the interrupt")}
           ${renderState("Column", "The T-state of that line")}
           ${renderState("Frame", "Frames since reset; FLASH swaps ink and paper on bit 4")}
-          ${renderState("EAR", "The speaker bit, which also drives the EAR socket")}
-          ${renderState("MIC", "The bit written to tape, which goes nowhere here")}
+          ${renderState("EAR", "Bit 4, the beeper")}
+          ${renderState("MIC", "Bit 3, what the machine writes to tape")}
         </div>
       </form>
     `
+
+    const chipName = this.querySelector("h2 span")
+
+    write(chipName, machine.ula.part)
 
     this.#form = this.querySelector("form")
 

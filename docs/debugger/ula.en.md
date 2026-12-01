@@ -4,13 +4,13 @@ description: The one chip a Spectrum keeps its video department in, counting out
 order: 9
 ---
 
-`<colophon-ula>` shows the Ferranti uncommitted logic array, which on a Spectrum is the whole board but the processor and the memory. It counts out the frame, reads the screen, turns bytes into pixels, raises the interrupt, holds the border colour and drives the speaker — so where a CPC's video wants [two panels](crtc.en.md), this machine wants one.
+`<colophon-ula>` shows the Ferranti uncommitted logic array, which on a 48K is the whole board but the processor and the memory, and on a +2 all of it but those, the paging, the sound chip and the chip that reads the joysticks. It counts out the frame, reads the screen, turns bytes into pixels, raises the interrupt, holds the border colour and drives the sound — so where a CPC's video wants [two panels](crtc.en.md), this machine wants one.
 
 ```html
 <colophon-ula></colophon-ula>
 ```
 
-It bears the heading `ULA Ferranti 5C102E` and redraws whenever the machine says something changed.
+It bears the heading `ULA` and the part the model carries — `Ferranti 6C001` on a 48K, whose syncs [the emulator draws](../../emulator/machine.en.md#the-zx-spectrum) for every 48K, and `Ferranti 7K010` on a +2 — and redraws whenever the machine says something changed.
 
 ## What it shows
 
@@ -18,7 +18,7 @@ It bears the heading `ULA Ferranti 5C102E` and redraws whenever the machine says
 
 Both are editable, so a frame can be stood at a chosen T-state and a border set from the panel. Writing the frame T-state moves the beam with it: the chip's line and column are worked out from it rather than kept beside it, so they cannot be set to disagree.
 
-`Line` and `Column` are where the beam stands, `Frame` is frames since reset — `FLASH` swaps ink and paper on its bit 4 — and `EAR` and `MIC` are the two bits of that same port write that reach the sockets. `EAR` is what the speaker follows. `MIC` alone is not heard, but beside `EAR` it lifts the speaker a little, [as the board does](../../emulator/machine.en.md#the-zx-spectrum); it is also what the machine writes to tape, and that goes nowhere here.
+`Line` and `Column` are where the beam stands, `Frame` is frames since reset — `FLASH` swaps ink and paper on its bit 4 — and `EAR` and `MIC` are bits 4 and 3 of that same port write, which the chip puts out on one pin together. `MIC` is what the machine writes to tape, and that goes nowhere here. On a 48K `EAR` is what the speaker follows, and `MIC` alone is not heard, but beside `EAR` it lifts the speaker a little; on a +2 the pin reaches the television, where `MIC` alone is heard too — [as each board does](../../emulator/machine.en.md#the-zx-spectrum).
 
 ## What it does not show
 

@@ -21,6 +21,8 @@ export const CPC_464 = { element: "colophon-cpc", attributes: 'model="cpc464"' }
 
 export const SPECTRUM_48 = { element: "colophon-spectrum", attributes: 'model="spectrum48"' }
 
+export const SPECTRUM_PLUS2 = { element: "colophon-spectrum", attributes: 'model="spectrumplus2"' }
+
 function markup({ element, attributes }, panels) {
   return html`<!doctype html>
     <html lang="en" dir="ltr">

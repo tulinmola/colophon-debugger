@@ -14,7 +14,7 @@ A tape is played, not read. Nothing here hands the machine a byte: what reaches 
 
 ## Who turns the reel
 
-A Spectrum has no motor line. What it writes to tape leaves by the MIC socket and no wire runs back the other way, so the machine can neither start the reel nor stop it: a reader presses ▶ and it turns until the tape runs out, until a mark on it says to stop, or until the reader stops it. Loading is therefore the thing it was in 1983 — `LOAD ""`, then PLAY, in that order, because a tape already running has played the pilot the loader is waiting to hear.
+A Spectrum has no motor line. What it writes to tape leaves by the MIC socket, or a +2's by a pin to the datacorder in its case, and no wire runs back the other way, so the machine can neither start the reel nor stop it: a reader presses ▶ and it turns until the tape runs out, until a mark on it says to stop, or until the reader stops it. Loading is therefore the thing it was in 1983 — `LOAD ""`, then PLAY, in that order, because a tape already running has played the pilot the loader is waiting to hear.
 
 A CPC has one, on bit 4 of the 8255's port C, and its firmware energises it the moment it goes looking for a header. So the machine presses PLAY, and there is no key here to press. Put a tape in and ask the firmware for it — `RUN"` on a 464, and `|TAPE` first on a machine with the disc interface, which holds the filing system until it is told otherwise — then answer it when it asks. The reel starts because the machine started it.
 
@@ -58,7 +58,7 @@ A tape named in [a CPC's](../cpc.en.md) or [a Spectrum's own attributes](../spec
 
 ## A multiload waits for PLAY
 
-A tape can stop before it ends. [A multiload marks the point between its parts](../../emulator/machine.en.md#the-zx-spectrum), and there the reel stops where a real one would have, with the machine still running and waiting. Pressing ▶ again carries on from the block behind the mark, which is where a real deck's head would be standing — so the parts of a game arrive as the game asks for them, one press each, and the second press is the reader's.
+A tape can stop before it ends. [A multiload marks the point between its parts](../../emulator/machine.en.md#the-zx-spectrum), and there the reel stops where a real one would have, with the machine still running and waiting. The mark is for [a machine in 48K mode](../../emulator/machine.en.md#the-zx-spectrum), so a +2 in 128 BASIC plays straight past it and wants no second press. Pressing ▶ again carries on from the block behind the mark, which is where a real deck's head would be standing — so the parts of a game arrive as the game asks for them, one press each, and the second press is the reader's.
 
 A CPC needs no second press, and could not be given one: no Amstrad block marks a stop, and a reel the board is driving is started again on the next tick whatever stopped it.
 

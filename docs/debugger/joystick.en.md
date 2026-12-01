@@ -10,7 +10,7 @@ order: 12
 <colophon-cpc-joystick></colophon-cpc-joystick>
 ```
 
-It takes no attributes. It is joystick 0, the one with matrix line 9 to itself; [joystick 1 is keys already](../cpc.en.md#the-joysticks). It is a CPC's alone: the Spectrum here has no joystick port, and no interface that adds one is fitted to it.
+It takes no attributes. It is joystick 0, the one with matrix line 9 to itself; [joystick 1 is keys already](../cpc.en.md#the-joysticks). It is a CPC's alone: a 48K has no joystick port, and no interface that adds one is fitted to it, and nothing here drives a +2's two sockets.
 
 ## The stick
 

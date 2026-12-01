@@ -65,6 +65,8 @@
   "_player_snapshot_capacity",
   "_player_sound",
   "_player_sound_channels",
+  "_player_spectrum_load_szx",
+  "_player_spectrum_load_z80",
   "_player_spectrum_ula",
   "_player_spectrum_ula_seek",
   "_player_step_back_to",

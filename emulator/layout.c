@@ -127,9 +127,14 @@ int main(void) {
   printf("export const CPC_CLOCK_HERTZ = %d\n", CPC_CLOCK_HERTZ);
   printf("export const CPC_KEYBOARD_LINES = %d\n", CPC_KEYBOARD_LINES);
 
+  printf("export const SPECTRUM_48K = %d\n", SPECTRUM_48K);
   printf("export const SPECTRUM_48K_RASTER_WIDTH = %d\n", SPECTRUM_48K_RASTER_WIDTH);
   printf("export const SPECTRUM_48K_RASTER_HEIGHT = %d\n", SPECTRUM_48K_RASTER_HEIGHT);
   printf("export const SPECTRUM_48K_CLOCK_HERTZ = %d\n", SPECTRUM_48K_CLOCK_HERTZ);
+  printf("export const SPECTRUM_PLUS2 = %d\n", SPECTRUM_PLUS2);
+  printf("export const SPECTRUM_PLUS2_RASTER_WIDTH = %d\n", SPECTRUM_PLUS2_RASTER_WIDTH);
+  printf("export const SPECTRUM_PLUS2_RASTER_HEIGHT = %d\n", SPECTRUM_PLUS2_RASTER_HEIGHT);
+  printf("export const SPECTRUM_PLUS2_CLOCK_HERTZ = %d\n", SPECTRUM_PLUS2_CLOCK_HERTZ);
   printf("export const SPECTRUM_HALF_ROWS = %d\n", SPECTRUM_HALF_ROWS);
 
   printf("export const UPD765_SIZE = %zu\n", sizeof(upd765_t));

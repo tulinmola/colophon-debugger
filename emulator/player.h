@@ -17,10 +17,12 @@
 #include "z80.h"
 
 /* A 6128's 128K, the 32K image holding its operating system and BASIC, its
-   raster, and its snapshot header above the whole of the RAM. */
+   raster, and a +2's snapshot, which holds the bank paged at 0xC000 a second
+   time beside its 128K, 27 bytes of registers and 4 more after its third
+   bank. */
 #define PLAYER_RAM_SIZE 0x20000
 #define PLAYER_ROM_SIZE 0x8000
-#define PLAYER_SNAPSHOT_SIZE (256 + PLAYER_RAM_SIZE)
+#define PLAYER_SNAPSHOT_SIZE (31 + PLAYER_RAM_SIZE + 0x4000)
 #define PLAYER_FRAMEBUFFER_SIZE (1024 * 312)
 #define PLAYER_MACHINE_BYTES 2560
 /* A CPC's stereo socket. */

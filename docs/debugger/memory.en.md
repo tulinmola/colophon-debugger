@@ -30,9 +30,9 @@ The three dots at the heading's right hold `Lines` and `Width`, which build the 
 
 ## The two spaces
 
-`CPU` is what the processor can see this instant, addressed in four digits. `RAM` is the machine's own memory, addressed in as many digits as it takes: five on a 6128, where that is twice what the processor can reach at once, and four on a machine whose memory is no wider than its address space.
+`CPU` is what the processor can see this instant, addressed in four digits. `RAM` is the machine's own memory, addressed in as many digits as it takes: five on a 6128 or a +2, where that is twice what the processor can reach at once, and four on a machine whose memory is no wider than its address space.
 
-The two differ wherever a ROM is paged in — the processor reads the firmware, the memory underneath still holds whatever was written there — and that difference is often the answer to why a program is reading what it seems to be reading. They are also offset wherever a machine's memory does not begin at zero: a Spectrum's RAM answers from `&4000`, so its physical zero is the processor's `&4000`.
+The two differ wherever a ROM is paged in — the processor reads the firmware, the memory underneath still holds whatever was written there — and that difference is often the answer to why a program is reading what it seems to be reading. They are also offset wherever a machine's memory does not begin at zero: a 48K's RAM answers from `&4000`, so its physical zero is the processor's `&4000`. A +2's eight banks lie in order, bank 0 first, whichever of them the processor sees.
 
 ## Moving
 

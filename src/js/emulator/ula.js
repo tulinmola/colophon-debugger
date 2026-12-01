@@ -17,11 +17,18 @@ const BORDER_BITS = 0x07
 export class Ula extends Struct {
   #capture
   #module
+  #part
 
-  constructor(module, pointer, capture) {
+  // The chip a model carries, which nothing in the chip's own state says.
+  constructor(module, pointer, part, capture) {
     super(module, pointer, ULA_SIZE, capture)
     this.#module = module
+    this.#part = part
     this.#capture = capture
+  }
+
+  get part() {
+    return this.#part
   }
 
   get ticksPerFrame() {

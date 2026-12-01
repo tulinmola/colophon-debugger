@@ -35,7 +35,7 @@ npm run test:e2e         # the page driven in a browser, needing the firmware
 
 `npm run emulator:build` reads the emulator from `../colophon-emulator`, or from wherever `EMULATOR_DIR` points, and writes a module named after the commit it was built from and the host that was built with it — so a page can always say which module it is running, a build from an unclean tree cannot answer to a commit's name, and an edit to the host under `emulator/` cannot inherit one. The module is committed, and rebuilt only when the emulator moves.
 
-The firmware images are fetched by `npm run roms:fetch` and never committed. Both machines' are distributed under the permission Amstrad gave in 1999 — it bought Sinclair's computers along with the name, so the Spectrum's ROM is covered by it as the CPC's are.
+The firmware images are fetched by `npm run roms:fetch` and never committed. Both machines' are distributed under the permission Amstrad gave in 1999 — it bought Sinclair's computers along with the name, so the Spectrums' ROMs are covered by it as the CPC's are.
 
 ## Documentation
 

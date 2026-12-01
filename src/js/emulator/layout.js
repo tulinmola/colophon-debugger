@@ -1,1 +1,1 @@
-export * from "../vendor/colophon-emulator-e2c7278-a2d142b.layout.mjs"
+export * from "../vendor/colophon-emulator-e2c7278-7bb379f.layout.mjs"

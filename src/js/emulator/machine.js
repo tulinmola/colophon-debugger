@@ -420,9 +420,13 @@ export class Machine extends EventTarget {
     this.#module._player_capture()
   }
 
+  loadSnapshot(bytes) {
+    return this.placeSnapshot(bytes) && this.#module._player_load_snapshot(bytes.length)
+  }
+
   // Refused rather than written where there is no room, as a disc is: the
   // buffer is fixed and what follows it is the record.
-  loadSnapshot(bytes) {
+  placeSnapshot(bytes) {
     const module = this.#module
 
     if (bytes.length > module._player_snapshot_capacity()) {
@@ -430,7 +434,7 @@ export class Machine extends EventTarget {
     }
 
     module.HEAPU8.set(bytes, module._player_snapshot())
-    return module._player_load_snapshot(bytes.length)
+    return true
   }
 
   pressKey(key) {

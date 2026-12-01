@@ -1,3 +1,4 @@
+import { SPECTRUM_48K, SPECTRUM_PLUS2 } from "./layout"
 import { beforeEach, describe, expect, it } from "vitest"
 import { Cpc } from "./cpc"
 import { Spectrum } from "./spectrum"
@@ -23,9 +24,22 @@ async function bootSpectrum() {
   const module = await createModule()
 
   module.HEAPU8.set(firmware("spectrum48.rom"), module._player_rom())
-  module._player_boot_spectrum(0xc000)
+  module._player_boot_spectrum(SPECTRUM_48K, 0xc000)
 
-  return new Spectrum(module, 0xc000)
+  return new Spectrum(module, "spectrum48")
+}
+
+// The 128's ROM in the chip's lower half and the 48K's in its upper.
+async function bootPlus2() {
+  const module = await createModule(),
+    lower = firmware("spectrumplus2-0.rom"),
+    upper = firmware("spectrumplus2-1.rom")
+
+  module.HEAPU8.set(lower, module._player_rom())
+  module.HEAPU8.set(upper, module._player_rom() + lower.length)
+  module._player_boot_spectrum(SPECTRUM_PLUS2, 0x20000)
+
+  return new Spectrum(module, "spectrumplus2")
 }
 
 // An interrupt taken during the span stands beside the routine it began in,
@@ -46,8 +60,12 @@ function load(machine, program, at) {
 // landing "at the next boundary" can be told from a landing anywhere else.
 const LONGEST_INSTRUCTION = 64
 
-// Both firmwares answer the interrupt here, once a frame or more.
+// Every firmware answers the interrupt here, once a frame or more.
 const INTERRUPT_HANDLER = 0x38
+
+// Far enough into every firmware's start for an interrupt to come back: a +2's
+// goes by way of a routine its ROM copies to &5B00, in place by its 60th frame.
+const FIRMWARE_STARTED_FRAMES = 70
 
 // EI, HALT, and a jump back to the EI: the jump runs once an interrupt, and
 // the halted processor fetches it every four T-states between them.
@@ -157,6 +175,45 @@ const SOUNDING_A = writingTheSoundChip([
   SOUNDING_A_AT = 0x9000,
   SOUNDING_A_HERTZ = 62500 / 142
 
+// A +2 selects a register of its sound chip at &FFFD and writes it at &BFFD.
+// DI, each write as LD BC and OUT (C),A to the two ports, and JR to itself.
+function writingThePlus2SoundChip(writes) {
+  const out = [0xed, 0x79],
+    program = [0xf3]
+
+  for (const [register, value] of writes) {
+    program.push(0x01, 0xfd, 0xff, 0x3e, register, ...out, 0x06, 0xbf, 0x3e, value, ...out)
+  }
+
+  program.push(0x18, 0xfe)
+  return program
+}
+
+// The same channel A, from a chip clocked at half the +2's 3546895Hz, which
+// divides its clock by sixteen and then by the period.
+const PLUS2_SOUNDING_A = writingThePlus2SoundChip([
+    [0, 142],
+    [1, 0],
+    [7, 0x3e],
+    [8, 15]
+  ]),
+  PLUS2_SOUNDING_A_HERTZ = 3546895 / 2 / 16 / 142
+
+// DI, and JR to itself: a machine kept still while a tape plays to it.
+const STILL = [0xf3, 0x18, 0xfe],
+  STILL_AT = 0x9000
+
+// A .tap of one block: its length, the flag 255 that marks it data, one byte,
+// and the checksum the two exclusive-or to. Its pilot is the ROM's, a pulse of
+// 2168 of a 48K's T-states (TZX format v1.20, block ID 10), a pitch the reader
+// keeps whatever the clock it plays to.
+const PILOT_TAPE = [0x03, 0x00, 0xff, 0x00, 0xff],
+  PILOT_HERTZ = 3500000 / (2 * 2168)
+
+// The cassette's leader tape, 5.7 seconds of silence, and a second and more
+// of the pilot behind it.
+const INTO_THE_PILOT_FRAMES = 360
+
 // DI, then the speaker's bit set and cleared by OUT (&FE),A, each followed by
 // LD B,64 and a DJNZ to itself, and JR back: 1713 T-states a cycle, in RAM
 // the ULA does not contend, though it holds the port writes a little while
@@ -210,7 +267,8 @@ function pitchOf(samples) {
 // Spectrum's system variables — and how many interrupts a frame it answers.
 const MACHINES = [
   ["a CPC", bootCpc, [0xb100, 0xbfff], 6],
-  ["a Spectrum", bootSpectrum, [0x5c00, 0x5cff], 1]
+  ["a Spectrum", bootSpectrum, [0x5c00, 0x5cff], 1],
+  ["a +2", bootPlus2, [0x5c00, 0x5cff], 1]
 ]
 
 for (const [name, boot, [from, until], interrupts] of MACHINES) {
@@ -339,7 +397,7 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
 
     beforeEach(async function () {
       machine = await boot()
-      machine.runFrames(40)
+      machine.runFrames(FIRMWARE_STARTED_FRAMES)
     })
 
     it("are cut each time the start is about to run, and never while the processor is halted", function () {
@@ -714,6 +772,33 @@ describe("what the record hears", function () {
 
     expect(spectrum.soundChannels).toBe(1)
     expect(pitchOf(heard) / BEEPING_HERTZ).toBeCloseTo(1, 2)
+  })
+
+  it("hears a +2's sound chip on its television, at its period's pitch", async function () {
+    const plus2 = await bootPlus2()
+
+    load(plus2, PLUS2_SOUNDING_A, SOUNDING_A_AT)
+    plus2.listen(HEARD_RATE)
+
+    const heard = hearFrames(plus2, 50)
+
+    expect(plus2.soundChannels).toBe(1)
+    expect(pitchOf(heard) / PLUS2_SOUNDING_A_HERTZ).toBeCloseTo(1, 2)
+  })
+
+  it("hears a playing tape on a +2's television, at its pilot's pitch", async function () {
+    const plus2 = await bootPlus2(),
+      image = new Uint8Array(PILOT_TAPE)
+
+    load(plus2, STILL, STILL_AT)
+    plus2.tape.insert(image, "pilot.tap")
+    plus2.tape.play()
+    plus2.listen(HEARD_RATE)
+
+    const heard = hearFrames(plus2, INTO_THE_PILOT_FRAMES),
+      pilot = heard.slice(-HEARD_RATE)
+
+    expect(pitchOf(pilot) / PILOT_HERTZ).toBeCloseTo(1, 2)
   })
 
   it("begins at the level the machine stands sounding, with no step up to it", async function () {

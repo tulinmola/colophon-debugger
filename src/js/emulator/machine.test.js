@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { SPECTRUM_48K } from "./layout"
 import { Spectrum } from "./spectrum"
 import { createModule } from "./module"
 
@@ -9,9 +10,9 @@ const RAM_SIZE = 0xc000
 async function bootMachine() {
   const module = await createModule()
 
-  module._player_boot_spectrum(RAM_SIZE)
+  module._player_boot_spectrum(SPECTRUM_48K, RAM_SIZE)
 
-  return new Spectrum(module, RAM_SIZE)
+  return new Spectrum(module, "spectrum48")
 }
 
 describe("the time a machine is given", function () {

@@ -20,7 +20,7 @@ const SMOOTHING_SECONDS = 0.5,
   MAXIMUM_ADJUSTMENT = 0.002
 
 // The levels come in tenths of a millivolt. Full scale stands above the
-// loudest a machine here reaches — a Spectrum's speaker with both its bits up,
+// loudest a machine here reaches — a 48K's speaker with both its bits up,
 // 2.30V, risen from silence, and the tenth a band-limited step overshoots by.
 const FULL_SCALE = 26000
 
