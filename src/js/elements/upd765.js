@@ -242,13 +242,16 @@ class Upd765Element extends MachineObserver {
 
   watch(machine) {
     this.innerHTML = html`
-      <h2><abbr title="NEC µPD765A floppy disc controller">µPD765A</abbr></h2>
+      <header>
+        <h2><abbr title="NEC µPD765A floppy disc controller">µPD765A</abbr></h2>
+        <colophon-options label="µPD765A options"></colophon-options>
+      </header>
       <form>
         ${STATUS_REGISTERS.map(renderStatus).join("")} ${GROUPS.map(renderGroup).join("")}
       </form>
     `
 
-    this.#form = this.querySelector("form")
+    this.#form = this.querySelector(":scope > form")
 
     const { signal } = this
     this.addEventListener("focusin", this.onFocusIn.bind(this), { signal })

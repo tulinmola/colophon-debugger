@@ -1,24 +1,10 @@
 import { Element } from "./element"
-
-// A custom element carries none of its properties until it is upgraded, and
-// the one holding the machine may be defined after this one.
-async function closestWith(element, property) {
-  for (let node = element.parentElement; node; node = node.parentElement) {
-    if (node.localName.includes("-")) {
-      await customElements.whenDefined(node.localName)
-    }
-
-    if (property in node) {
-      return node
-    }
-  }
-
-  return null
-}
+import { closestWith } from "../lang"
 
 export class MachineObserver extends Element {
   #host = null
   #machine = null
+  #symbols = null
 
   get host() {
     return this.#host
@@ -26,6 +12,10 @@ export class MachineObserver extends Element {
 
   get machine() {
     return this.#machine
+  }
+
+  get symbols() {
+    return this.#symbols
   }
 
   async init() {
@@ -37,6 +27,14 @@ export class MachineObserver extends Element {
     }
 
     this.#host = host
+    host.addEventListener("machine:reboot", () => this.rebuild(), { signal })
+    host.addEventListener("symbols:ready", () => this.rebuild(), { signal })
+
+    if (!host.symbols) {
+      return
+    }
+
+    this.#symbols = host.symbols
 
     if (host.machine) {
       this.#watch(host.machine)
@@ -46,13 +44,12 @@ export class MachineObserver extends Element {
         signal
       })
     }
-
-    host.addEventListener("machine:reboot", () => this.rebuild(), { signal })
   }
 
   dispose() {
     this.#host = null
     this.#machine = null
+    this.#symbols = null
   }
 
   watch() {}

@@ -187,7 +187,7 @@ test("the options move a listing to a name and fix it there", async function ({ 
     base = page.locator('colophon-disassembly input[name="base"]')
 
   await placeProgram(element)
-  await page.locator("colophon-disassembly colophon-options button").click()
+  await page.locator("colophon-disassembly colophon-options > button").click()
   await base.fill("_game_step")
   await base.press("Enter")
   await expect(listed(page).first()).toHaveText("&022B")
@@ -203,7 +203,7 @@ test("a name refused in the options is let go when the menu closes", async funct
     base = page.locator('colophon-disassembly input[name="base"]')
 
   await placeProgram(element)
-  await page.locator("colophon-disassembly colophon-options button").click()
+  await page.locator("colophon-disassembly colophon-options > button").click()
   await base.fill("_nowhere")
   await base.press("Enter")
   await expect(base).toHaveJSProperty("validationMessage", "unknown name")
@@ -219,7 +219,7 @@ test("Escape leaves an address typed in the options uncommitted", async function
     base = page.locator('colophon-disassembly input[name="base"]')
 
   await placeProgram(element)
-  await page.locator("colophon-disassembly colophon-options button").click()
+  await page.locator("colophon-disassembly colophon-options > button").click()
   await base.fill("&4001")
   await base.press("Escape")
   await expect(base).toHaveValue("&4004")
@@ -357,3 +357,25 @@ for (const [name, machine] of MACHINES) {
     await expect(problem).toBeHidden()
   })
 }
+
+test("a label typed behind the dots is the listing's heading, and a blank one is refused", async function ({
+  page
+}) {
+  await bootStopped(page, CPC_6128, "<colophon-disassembly></colophon-disassembly>")
+
+  const panel = page.locator("colophon-disassembly"),
+    label = panel.locator('input[name="label"]')
+
+  await panel.locator("colophon-options > button").click()
+  await expect(label).toHaveValue("Disassembly")
+  await label.fill(" ")
+  await label.press("Enter")
+  await label.fill("")
+  await label.press("Enter")
+  await expect(panel).not.toHaveAttribute("label")
+
+  await label.fill("Game step")
+  await label.press("Enter")
+  await expect(panel).toHaveAttribute("label", "Game step")
+  await expect(panel.locator("h2")).toHaveText("Game step")
+})

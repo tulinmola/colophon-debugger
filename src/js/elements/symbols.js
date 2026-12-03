@@ -36,7 +36,7 @@ class SymbolsElement extends MachineObserver {
   #starts = new Map()
 
   watch(machine) {
-    this.#entries = machine.symbols.all()
+    this.#entries = this.symbols.all()
 
     this.style.setProperty("--columns", `${ADDRESS}ch ${NAME}ch`)
     this.style.setProperty("--gap", `${GAP}ch`)
@@ -112,7 +112,10 @@ class SymbolsElement extends MachineObserver {
 
     event.preventDefault()
     Actions.create(event, [
-      { label: "Add breakpoint…", execute: () => BreakpointForm.create(machine, { address }) },
+      {
+        label: "Add breakpoint…",
+        execute: () => BreakpointForm.create(machine, this.symbols, { address })
+      },
       ...showing
     ])
   }
@@ -163,7 +166,7 @@ class SymbolsElement extends MachineObserver {
   }
 
   #mark(machine) {
-    const standing = machine.symbols.nearest(machine.z80.pc),
+    const standing = this.symbols.nearest(machine.z80.pc),
       row = standing ? this.#rows[this.#starts.get(standing.address)] : null
 
     if (row == this.#current) {

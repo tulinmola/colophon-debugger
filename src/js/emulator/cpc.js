@@ -11,18 +11,33 @@ import { Drive } from "./drive"
 import { Floppy } from "./floppy"
 import { GateArray } from "./gate_array"
 import { INSCRIPTIONS } from "./cpc_inscriptions"
+import { JOYSTICK_MATRIX } from "./cpc_joysticks"
+import { KEY_MATRIX } from "./cpc_keys"
 import { Machine } from "./machine"
 import { Upd765 } from "./upd765"
 import { createModule } from "./module"
-import { fileNameFrom } from "./file_name_from"
-import { insertTape } from "./insert_tape"
+import { fileNameFrom } from "../lang"
 import { readProblem } from "./read_problem"
-import { readSymbolFile } from "./read_symbol_file"
 
 const MODELS = {
-  cpc464: { romFile: "cpc464.rom", ramSize: 0x10000, discInterface: false },
-  cpc664: { romFile: "cpc664.rom", ramSize: 0x10000, discInterface: true },
-  cpc6128: { romFile: "cpc6128.rom", ramSize: 0x20000, discInterface: true }
+  cpc464: {
+    name: "CPC464",
+    romFile: "cpc464.rom",
+    ramSize: 0x10000,
+    builtInDiscInterface: false
+  },
+  cpc664: {
+    name: "CPC664",
+    romFile: "cpc664.rom",
+    ramSize: 0x10000,
+    builtInDiscInterface: true
+  },
+  cpc6128: {
+    name: "CPC6128",
+    romFile: "cpc6128.rom",
+    ramSize: 0x20000,
+    builtInDiscInterface: true
+  }
 }
 
 const DEFAULT_ROMS_URL = "/roms"
@@ -59,13 +74,22 @@ export class Cpc extends Machine {
   #gateArray
   #video
 
+  static snapshotFormats = ".sna"
+
+  static tapeDeck = DECK
+
+  static get models() {
+    return Object.entries(MODELS).map(function ([model, { name, builtInDiscInterface }]) {
+      return { model, name, builtInDiscInterface }
+    })
+  }
+
   static async create(
     model,
-    { crtcType, romsUrl, snapshotUrl, symbolsUrl, discUrls, tapeUrl, signal } = {}
+    { crtcType, discInterface = false, romsUrl, snapshotUrl, signal } = {}
   ) {
     const machine = MODELS[model],
       roms = romsUrl ?? DEFAULT_ROMS_URL,
-      discs = discUrls ?? [],
       module = await createModule(),
       response = await fetch(`${roms}/${machine.romFile}`, { signal }),
       rom = new Uint8Array(await response.arrayBuffer())
@@ -80,8 +104,6 @@ export class Cpc extends Machine {
 
     module.HEAPU8.set(rom, module._player_rom())
 
-    const discInterface = machine.discInterface || discs.some(url => url)
-
     if (discInterface) {
       const fitted = await fetch(`${roms}/${AMSDOS_ROM_FILE}`, { signal }),
         amsdos = new Uint8Array(await fitted.arrayBuffer())
@@ -93,37 +115,14 @@ export class Cpc extends Machine {
 
     const cpc = new Cpc(module, machine.ramSize, discInterface)
 
-    for (let drive = 0; drive < discs.length; drive++) {
-      const url = discs[drive]
-
-      if (!url) {
-        continue
-      }
-
-      const image = await fetch(url, { signal }),
-        bytes = new Uint8Array(await image.arrayBuffer()),
-        name = fileNameFrom(url)
-
-      if (!cpc.insertDisc(drive, bytes, name)) {
-        throw new Error(`${url} is not a disc this machine can read: ${cpc.discProblem}`)
-      }
-    }
-
-    if (tapeUrl) {
-      await insertTape(cpc, tapeUrl, signal)
-    }
-
     if (snapshotUrl) {
       const saved = await fetch(snapshotUrl, { signal }),
-        bytes = new Uint8Array(await saved.arrayBuffer())
+        bytes = new Uint8Array(await saved.arrayBuffer()),
+        name = fileNameFrom(snapshotUrl)
 
       if (!cpc.loadSnapshot(bytes)) {
-        throw new Error(`${snapshotUrl} is not a snapshot this machine can read`)
+        throw new Error(`${name} is not a snapshot this machine can read`)
       }
-    }
-
-    if (symbolsUrl) {
-      await readSymbolFile(cpc, symbolsUrl, signal)
     }
 
     return cpc
@@ -176,8 +175,12 @@ export class Cpc extends Machine {
     return INSCRIPTIONS
   }
 
-  get tapeDeck() {
-    return DECK
+  get keyMatrix() {
+    return KEY_MATRIX
+  }
+
+  get joystickMatrix() {
+    return JOYSTICK_MATRIX
   }
 
   get crtc() {

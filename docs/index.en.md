@@ -6,9 +6,9 @@ order: 2
 
 A colophon is written to be read, and a machine is meant to be watched. The player is where the emulator is put on a page, so that the account of a game and the game itself can be held against each other.
 
-Today that page is a debugger. It builds a machine, runs it at the speed the hardware ran, and lets a reader stop it between instructions and ask what it holds: the registers, the bytes, the counters of the chip drawing the picture, and the picture itself. [The debugger](debugger/index.en.md) sets out each of its panels and what each one reads.
+Today that page is a debugger. It builds a machine, runs it at the speed the hardware ran, and lets a reader stop it between instructions and ask what it holds: the registers, the bytes, the counters of the chip drawing the picture, and the picture itself. [The debugger](debugger/index.en.md) sets out each of its panels and what each one reads, and [the sessions](sessions.en.md) let a reader set one out without writing a page.
 
-There are two machines: [a CPC](cpc.en.md) and [a Spectrum](spectrum.en.md). Each has an element named for it, because a machine is a board with particular chips soldered to it and whatever builds one has to know which. The panels know only their own chip, so they watch either machine without being told which they are in.
+There are two machines: [a CPC](cpc.en.md) and [a Spectrum](spectrum.en.md). One element builds either, and its `machine` attribute names the board, because a machine is a board with particular chips soldered to it and whatever builds one has to know which. The panels know only their own chip, so they watch either machine without being told which they are in. What is fitted to a machine and connected to it, and the discs and tapes put into that, are [the hardware](hardware.en.md), written as elements of their own even where they came in the machine's case.
 
 ## Carrying it into a page
 
@@ -30,24 +30,27 @@ The debugger travels as two files, each pinned to a version that cannot change u
     ></script>
   </head>
   <body>
-    <colophon-cpc model="cpc6128" snapshot="game.sna">
+    <colophon-debugger machine="cpc6128" snapshot="game.sna">
+      <colophon-deck></colophon-deck>
+      <colophon-disc-interface>
+        <colophon-disc-drive unit="0"></colophon-disc-drive>
+        <colophon-disc-drive unit="1"></colophon-disc-drive>
+      </colophon-disc-interface>
       <colophon-controls></colophon-controls>
       <colophon-monitor zoom="1.5"></colophon-monitor>
       <colophon-volume></colophon-volume>
-      <div class="panels">
-        <colophon-z80></colophon-z80>
-        <colophon-disassembly></colophon-disassembly>
-      </div>
-    </colophon-cpc>
+      <colophon-z80></colophon-z80>
+      <colophon-disassembly></colophon-disassembly>
+    </colophon-debugger>
   </body>
 </html>
 ```
 
-The stylesheet dresses the page and not only the elements: it resets the document and sets the body's colour and type, which is why the page above holds nothing else. `panels` is the one class it offers the page, and it stacks what it holds into a column beside the monitor. [The controls](debugger/controls.en.md) take a line to themselves when they are placed directly inside the machine element, rather than standing in one of those columns.
+The stylesheet dresses the page and not only the elements: it resets the document and sets the body's colour and type, which is why the page above holds nothing else. Given no spot of their own, the panels stand in a row that wraps at the debugger's edge; how a page sets each one where it wants it is [where the panels stand](debugger/index.en.md#where-the-panels-stand), with the debugger.
 
-The machine is heard as it runs, once its reader has pressed something on the page; until then a notice in the corner of the window asks for a press, and `muted` on the machine element keeps it quiet. [When it is heard](cpc.en.md#when-the-machine-is-heard) is set out with the CPC's sound.
+The machine is heard as it runs, once its reader has pressed something on the page; until then a notice in the corner of the window asks for a press, and `muted` on the debugger keeps it quiet. [When it is heard](cpc.en.md#when-the-machine-is-heard) is set out with the CPC's sound.
 
-That page builds a CPC; a Spectrum is the same shape with [`<colophon-spectrum>`](spectrum.en.md) in its place and its own firmware in `/roms`.
+That page builds a CPC; a Spectrum is the same shape with `machine="spectrum48"`, [a deck and no disc interface](spectrum.en.md), and its own firmware in `/roms`.
 
 The rest is files standing where the page looks for them.
 
@@ -58,7 +61,7 @@ roms/cpc6128.rom    fetched from the root of the site
 roms/amsdos.rom     and this one, on any machine with a disc interface
 ```
 
-The snapshot is named by the `snapshot` attribute and fetched relative to the page, and a disc image named by `disc` is fetched the same way. The firmware is looked for in `/roms` at the root of the site, whatever the page's own address; a `roms` attribute on the machine element sends it elsewhere, and a relative one there is resolved against the page like any other link. Which machine's firmware is read follows from `model`. `amsdos.rom` is read alongside it wherever the disc interface is fitted, which the 664 and the 6128 have built in and a 464 gets only when it is given a disc.
+The snapshot is named by the `snapshot` attribute and fetched relative to the page, and a disc image [a drive](hardware.en.md) names is fetched the same way. The firmware is looked for in `/roms` at the root of the site, whatever the page's own address; a `roms` attribute on the debugger sends it elsewhere, and a relative one there is resolved against the page like any other link. Which machine's firmware is read follows from `machine`. `amsdos.rom` is read alongside it wherever a disc interface is fitted, as one is in the page above.
 
 Nothing is asked of the server but to hand files over, and any static server will do — one is needed all the same, because a browser will fetch neither a module nor a snapshot nor a disc image from a page opened straight off the filesystem.
 

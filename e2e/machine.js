@@ -5,25 +5,32 @@ import { html } from "../src/js/lang"
 // the same, so the module, the stylesheet and the firmware are the real ones.
 const BENCH = "/e2e-bench.html"
 
-export const CPC_6128 = { element: "colophon-cpc", attributes: 'model="cpc6128"' }
+const DECK = html`<colophon-deck></colophon-deck>`
+
+export const DISC_INTERFACE = html`<colophon-disc-interface>
+  <colophon-disc-drive unit="0"></colophon-disc-drive>
+  <colophon-disc-drive unit="1"></colophon-disc-drive>
+</colophon-disc-interface>`
+
+export const CPC_6128 = { attributes: 'machine="cpc6128"', hardware: DECK + DISC_INTERFACE }
 
 export const CPC_6128_NAMED = {
-  element: "colophon-cpc",
-  attributes: 'model="cpc6128" symbols="/abduction.noi"'
+  attributes: 'machine="cpc6128" symbols="/abduction.noi"',
+  hardware: DECK + DISC_INTERFACE
 }
 
 export const CPC_6128_ABDUCTION = {
-  element: "colophon-cpc",
-  attributes: 'model="cpc6128" snapshot="/abduction.sna" symbols="/abduction.noi"'
+  attributes: 'machine="cpc6128" snapshot="/abduction.sna" symbols="/abduction.noi"',
+  hardware: DECK + DISC_INTERFACE
 }
 
-export const CPC_464 = { element: "colophon-cpc", attributes: 'model="cpc464"' }
+export const CPC_464 = { attributes: 'machine="cpc464"', hardware: DECK }
 
-export const SPECTRUM_48 = { element: "colophon-spectrum", attributes: 'model="spectrum48"' }
+export const SPECTRUM_48 = { attributes: 'machine="spectrum48"', hardware: DECK }
 
-export const SPECTRUM_PLUS2 = { element: "colophon-spectrum", attributes: 'model="spectrumplus2"' }
+export const SPECTRUM_PLUS2 = { attributes: 'machine="spectrumplus2"', hardware: DECK }
 
-function markup({ element, attributes }, panels) {
+function markup({ attributes, hardware }, panels) {
   return html`<!doctype html>
     <html lang="en" dir="ltr">
       <head>
@@ -32,24 +39,24 @@ function markup({ element, attributes }, panels) {
         <link rel="stylesheet" href="/css/index.css" />
       </head>
       <body>
-        <${element} ${attributes}>${panels}</${element}>
+        <colophon-debugger ${attributes}>${hardware}${panels}</colophon-debugger>
         <script src="/js/index.js" type="module"></script>
       </body>
     </html>`
 }
 
-// Stopped, so that the test and not the clock decides when a frame is
-// presented.
-export async function bootStopped(page, machine, panels = "") {
+export async function openBench(page, machine, panels = "") {
   await page.route(`**${BENCH}`, function (route) {
     return route.fulfill({ contentType: "text/html", body: markup(machine, panels) })
   })
 
   await page.goto(BENCH)
 
-  const element = page.locator(machine.element)
+  return page.locator("colophon-debugger")
+}
 
-  await element.evaluate(function (host) {
+export function machineReady(element) {
+  return element.evaluate(function (host) {
     return new Promise(function (resolve) {
       if (host.machine) {
         resolve()
@@ -59,10 +66,60 @@ export async function bootStopped(page, machine, panels = "") {
       host.addEventListener("machine:ready", () => resolve(), { once: true })
     })
   })
+}
 
+export async function bootStopped(page, machine, panels = "") {
+  const element = await openBench(page, machine, panels)
+
+  await machineReady(element)
+  // A machine stopped before its first frame has run none of its firmware.
+  await expect.poll(() => element.evaluate(host => host.machine.frame)).toBeGreaterThan(1)
   await element.evaluate(host => host.machine.stop())
 
   return element
+}
+
+export function countReboots(element) {
+  return element.evaluate(function (host) {
+    host.reboots = 0
+    host.addEventListener("machine:reboot", () => host.reboots++)
+  })
+}
+
+export function drawersOf(element) {
+  return element.evaluate(function (host) {
+    const { machine } = host
+
+    return machine.drives.map((drive, unit) => (drive.floppy ? machine.discName(unit) : null))
+  })
+}
+
+export function panelBoxes(element) {
+  return element.evaluate(function (host) {
+    const box = host.getBoundingClientRect(),
+      spotOrigin = { x: box.left + host.clientLeft, y: box.top + host.clientTop }
+
+    return host.panels.map(function (panel) {
+      const { left, right, top, bottom } = panel.getBoundingClientRect()
+
+      return {
+        name: panel.localName,
+        left: Math.round(left - spotOrigin.x),
+        right: Math.round(right - spotOrigin.x),
+        top: Math.round(top - spotOrigin.y),
+        bottom: Math.round(bottom - spotOrigin.y)
+      }
+    })
+  })
+}
+
+export function collectFailures(page, type) {
+  return page.addInitScript(function (watched) {
+    window.failures = []
+    window.addEventListener(watched, event => window.failures.push(event.detail.message), {
+      capture: true
+    })
+  }, type)
 }
 
 export function pressed(element, key) {

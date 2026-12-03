@@ -9,52 +9,62 @@
     <meta name="theme-color" content="#000000" />
   </head>
   <body>
-    <colophon-cpc model="cpc6128" crtc-type="0" snapshot="/abduction.sna" symbols="/abduction.noi">
-      <div class="panels">
-        <colophon-controls></colophon-controls>
-        <colophon-monitor zoom="1.5"></colophon-monitor>
-        <colophon-volume></colophon-volume>
-        <colophon-cpc-screen
-          label="HUD screen"
-          view="beam heat"
-          base="&8000"
-          width="100"
-          height="40"
-          rasters="2"
-          mode="0"
-          palette="&1F &14 &04 &0E &18 &0C &0D &16 &00 &15 &07 &0F &13 &1A &0A &0B"
-        ></colophon-cpc-screen>
-        <colophon-cpc-screen
-          label="Game screen"
-          view="beam heat"
-          base="&C000"
-          width="102"
-          height="160"
-          mode="0"
-          palette="&1F &14 &04 &0E &18 &0C &0D &16 &00 &15 &07 &0F &13 &1A &0A &0B"
-        ></colophon-cpc-screen>
-      </div>
-      <div class="panels">
-        <colophon-z80></colophon-z80>
-        <colophon-disassembly></colophon-disassembly>
-        <colophon-breakpoints></colophon-breakpoints>
-        <colophon-profile start="_game_step"></colophon-profile>
-      </div>
-      <div class="panels">
-        <colophon-memory></colophon-memory>
-        <colophon-memory
-          label="Entities"
-          base="_entities"
-          width="42"
-          lines="12"
-          noscroll
-        ></colophon-memory>
-        <colophon-symbols></colophon-symbols>
-        <colophon-gate-array></colophon-gate-array>
-        <colophon-crtc></colophon-crtc>
-        <colophon-keyboard></colophon-keyboard>
-      </div>
-    </colophon-cpc>
+    <colophon-debugger
+      machine="cpc6128"
+      crtc-type="0"
+      snapshot="/abduction.sna"
+      symbols="/abduction.noi"
+    >
+      <colophon-deck></colophon-deck>
+      <colophon-disc-interface>
+        <colophon-disc-drive unit="0"></colophon-disc-drive>
+        <colophon-disc-drive unit="1"></colophon-disc-drive>
+      </colophon-disc-interface>
+      <colophon-controls style="left: 1rem; top: 1rem"></colophon-controls>
+      <colophon-monitor style="left: 1rem; top: 8.8125rem" zoom="1.5"></colophon-monitor>
+      <colophon-volume style="left: 1rem; top: 37.9375rem"></colophon-volume>
+      <colophon-cpc-screen
+        style="left: 1rem; top: 45.875rem"
+        label="HUD screen"
+        view="beam heat"
+        base="&8000"
+        width="100"
+        height="40"
+        rasters="2"
+        mode="0"
+        palette="&1F &14 &04 &0E &18 &0C &0D &16 &00 &15 &07 &0F &13 &1A &0A &0B"
+      ></colophon-cpc-screen>
+      <colophon-cpc-screen
+        style="left: 1rem; top: 52rem"
+        label="Game screen"
+        view="beam heat"
+        base="&C000"
+        width="102"
+        height="160"
+        mode="0"
+        palette="&1F &14 &04 &0E &18 &0C &0D &16 &00 &15 &07 &0F &13 &1A &0A &0B"
+      ></colophon-cpc-screen>
+      <colophon-z80 style="left: 39.625rem; top: 1rem"></colophon-z80>
+      <colophon-disassembly style="left: 39.625rem; top: 16.4375rem"></colophon-disassembly>
+      <colophon-breakpoints style="left: 39.625rem; top: 35.0625rem"></colophon-breakpoints>
+      <colophon-profile
+        style="left: 39.625rem; top: 46.1875rem"
+        start="_game_step"
+      ></colophon-profile>
+      <colophon-memory style="left: 75.875rem; top: 1rem"></colophon-memory>
+      <colophon-memory
+        style="left: 75.875rem; top: 21.3125rem"
+        label="Entities"
+        base="_entities"
+        width="42"
+        lines="12"
+        noscroll
+      ></colophon-memory>
+      <colophon-symbols style="left: 75.875rem; top: 37.875rem"></colophon-symbols>
+      <colophon-gate-array style="left: 75.875rem; top: 56.5rem"></colophon-gate-array>
+      <colophon-crtc style="left: 75.875rem; top: 69.4375rem"></colophon-crtc>
+      <colophon-keyboard style="left: 75.875rem; top: 80.875rem"></colophon-keyboard>
+    </colophon-debugger>
 
     <script src="/js/index.js" type="module"></script>
   </body>

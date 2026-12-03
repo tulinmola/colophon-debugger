@@ -131,11 +131,11 @@ class BreakpointsElement extends MachineObserver {
 
     switch (button.dataset.action) {
       case "add":
-        BreakpointForm.create(this.machine)
+        BreakpointForm.create(this.machine, this.symbols)
         break
 
       case "edit":
-        BreakpointForm.create(this.machine, this.#entryOf(button))
+        BreakpointForm.create(this.machine, this.symbols, this.#entryOf(button))
         break
 
       case "delete": {
@@ -180,7 +180,7 @@ class BreakpointsElement extends MachineObserver {
 
       seen.add(key)
       write(found.at, span(entry))
-      writeFitted(found.name, entry.label || describe(machine.symbols, entry.address), NAME)
+      writeFitted(found.name, entry.label || describe(this.symbols, entry.address), NAME)
       write(found.kind, entry.kind)
       writeValue(found.armed, entry.enabled)
 

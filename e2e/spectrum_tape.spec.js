@@ -1,6 +1,7 @@
 import { LEADER_FRAMES, deckOf, headerlessTap, insertTape, multiloadTzx } from "./tape"
-import { SPECTRUM_48, bootStopped } from "./machine"
+import { SPECTRUM_48, bootStopped, machineReady, openBench } from "./machine"
 import { expect, test } from "@playwright/test"
+import { html } from "../src/js/lang"
 
 // LD-BYTES, which every Spectrum loader reaches in the end: IX where the
 // bytes go, DE how many, A the flag byte the block must open with, and carry
@@ -16,11 +17,10 @@ const AT = 0x8000,
   PARK_AT = 0xa000,
   STACK = 0xbffe
 
-// A jump to itself. A HALT will not do: the loader returns with interrupts
-// enabled, so the next one resumes the processor into RAM and on into the
-// reset vector, and a halted processor cannot be sent back to the loader by
-// writing its counter.
-const PARK = [0x18, 0xfe]
+// A HALT will not do: the loader returns with interrupts enabled, so the next
+// one resumes the processor into RAM and on into the reset vector, and a halted
+// processor cannot be sent back to the loader by writing its counter.
+const JR_HERE = [0x18, 0xfe]
 
 const RECORDED = [0xa5, 0x5a, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20]
 
@@ -66,7 +66,14 @@ function callLoader(element, destination, length) {
 
       machine.tape.play()
     },
-    { at: destination, parkAt: PARK_AT, park: PARK, stack: STACK, entry: LD_BYTES, bytes: length }
+    {
+      at: destination,
+      parkAt: PARK_AT,
+      park: JR_HERE,
+      stack: STACK,
+      entry: LD_BYTES,
+      bytes: length
+    }
   )
 }
 
@@ -305,24 +312,39 @@ test("a mark between two parts stops the reel until it is played again", async f
   expect(await loaded(element, BEHIND_AT, BEHIND_THE_MARK.length)).toEqual(BEHIND_THE_MARK)
 })
 
-test("a tape the element names is in the deck by the time a panel watches", async function ({
-  page
-}) {
+test("a tape a page puts in the deck is there before the machine runs", async function ({ page }) {
   await page.route("**/e2e-tape.tzx", function (route) {
     const image = Buffer.from(multiloadTzx([RECORDED]))
 
     return route.fulfill({ contentType: "application/octet-stream", body: image })
   })
 
-  const machine = {
-      element: "colophon-spectrum",
-      attributes: 'model="spectrum48" tape="/e2e-tape.tzx"'
-    },
-    element = await bootStopped(page, machine)
+  await page.addInitScript(function () {
+    document.addEventListener(
+      "machine:ready",
+      function (event) {
+        const { tape, ticks } = event.target.machine
 
-  const held = await deckOf(element)
+        window.deckAtReady = {
+          loaded: tape.loaded,
+          playing: tape.playing,
+          name: tape.name,
+          ticks: Number(ticks)
+        }
+      },
+      { capture: true, once: true }
+    )
+  })
 
-  expect(held.loaded).toBe(true)
-  expect(held.playing).toBe(false)
-  expect(held.name).toBe("e2e-tape.tzx")
+  const hardware = html`<colophon-deck src="/e2e-tape.tzx"></colophon-deck>`,
+    element = await openBench(page, { ...SPECTRUM_48, hardware })
+
+  await machineReady(element)
+
+  expect(await page.evaluate(() => window.deckAtReady)).toEqual({
+    loaded: true,
+    playing: false,
+    name: "e2e-tape.tzx",
+    ticks: 0
+  })
 })

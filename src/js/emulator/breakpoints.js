@@ -1,10 +1,11 @@
 const KINDS = { execute: 1, read: 2, write: 4 }
 
-export class Breakpoints {
+export class Breakpoints extends EventTarget {
   #entries = new Map()
   #module
 
   constructor(module) {
+    super()
     this.#module = module
   }
 
@@ -75,5 +76,8 @@ export class Breakpoints {
         this.#module._player_set_breakpoint(address, until, KINDS[kind])
       }
     }
+
+    const changed = new Event("breakpoints:changed")
+    this.dispatchEvent(changed)
   }
 }

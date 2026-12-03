@@ -20,7 +20,7 @@ The three dots at the heading's right offer the zoom and the recorder. The zoom 
 
 ## Recording
 
-`Start recording` stands under `Record` at the foot of the options; it begins, and `Stop recording`, which takes its place, ends it and writes the video in a format the browser can make. While it runs the three dots are red, so a recording is never left going unnoticed. Only the monitor's picture is kept: the heading and the options stay outside it. A browser that cannot record a canvas leaves the item disabled.
+`Start recording` stands under `Record` in the options; it begins, and `Stop recording`, which takes its place, ends it and writes the video in a format the browser can make. While it runs the three dots are red, so a recording is never left going unnoticed. Only the monitor's picture is kept: the heading and the options stay outside it. A browser that cannot record a canvas leaves the item disabled.
 
 The recording is the square-pixel size at which the element presents the monitor when `zoom` is `1` — 384 by 272 for a CPC, 352 by 264 for a Spectrum. Changing `zoom` changes the page and not the file.
 

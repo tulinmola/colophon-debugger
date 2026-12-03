@@ -30,7 +30,10 @@ class CrtcElement extends MachineObserver {
 
   watch(machine) {
     this.innerHTML = html`
-      <h2><abbr title="Cathode Ray Tube Controller">CRTC</abbr> <span></span></h2>
+      <header>
+        <h2><abbr title="Cathode Ray Tube Controller">CRTC</abbr> <span></span></h2>
+        <colophon-options label="CRTC options"></colophon-options>
+      </header>
       <form>
         <div class="fields counters">
           ${[
@@ -78,7 +81,7 @@ class CrtcElement extends MachineObserver {
     write(chipName, `${crtc.type} ${crtc.part}`)
 
     this.#counterNames = crtc.counterNames
-    this.#form = this.querySelector("form")
+    this.#form = this.querySelector(":scope > form")
 
     for (const input of this.#form.querySelectorAll(".counters input")) {
       input.closest("label").hidden = !this.#counterNames.includes(input.name)

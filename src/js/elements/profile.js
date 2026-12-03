@@ -395,7 +395,10 @@ class ProfileElement extends MachineObserver {
 
     event.preventDefault()
     Actions.create(event, [
-      { label: "Add breakpoint…", execute: () => BreakpointForm.create(machine, { address }) },
+      {
+        label: "Add breakpoint…",
+        execute: () => BreakpointForm.create(machine, this.symbols, { address })
+      },
       ...showing
     ])
   }
@@ -423,7 +426,7 @@ class ProfileElement extends MachineObserver {
   }
 
   #commitAddress(control) {
-    const symbols = this.machine.symbols,
+    const { symbols } = this,
       typed = control.value
 
     if (typed == "") {
@@ -451,7 +454,7 @@ class ProfileElement extends MachineObserver {
   }
 
   #follow(machine) {
-    const { symbols } = machine,
+    const { symbols } = this,
       declared = this.getAttribute("start"),
       start = declared == null ? null : symbols.addressOf(declared),
       mode = this.getAttribute("mode") ?? DEFAULT_MODE,
@@ -468,8 +471,8 @@ class ProfileElement extends MachineObserver {
       shownMode = mode ?? this.getAttribute("mode") ?? DEFAULT_MODE,
       until = shownMode == "until"
 
-    showAddress(machine.symbols, elements.start, this.#startAddress, start)
-    showAddress(machine.symbols, elements.end, this.#endAddress, end)
+    showAddress(this.symbols, elements.start, this.#startAddress, start)
+    showAddress(this.symbols, elements.end, this.#endAddress, end)
 
     if (elements.mode.value != shownMode) {
       elements.mode.value = shownMode
@@ -499,10 +502,15 @@ class ProfileElement extends MachineObserver {
     this.#replayed = replayed
 
     const ticksPerMicrosecond = machine.clockHertz / 1000000,
-      { symbols } = machine,
+      { symbols } = this,
+      namedAddresses = symbols.all().map(entry => entry.address),
       seen = new Set(),
       span = profilingFrame
-        ? machine.profile(profilingFrame.tick, profilingFrame.tick + profilingFrame.ticks)
+        ? machine.profile(
+            profilingFrame.tick,
+            profilingFrame.tick + profilingFrame.ticks,
+            namedAddresses
+          )
         : null,
       rows = span ? rowsOf(span) : []
 

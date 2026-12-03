@@ -14,7 +14,11 @@ import { Struct } from "./struct"
 // of what stops it: drive.c has no mechanical stop past that.
 const CYLINDERS = FLOPPY_MAX_CYLINDERS
 
+const AMSDOS_LETTERS = ["A", "B"]
+
 export class Drive extends Struct {
+  static letters = AMSDOS_LETTERS
+
   #floppy
   #module
   #unit
@@ -24,6 +28,10 @@ export class Drive extends Struct {
     this.#module = module
     this.#unit = unit
     this.#floppy = floppy
+  }
+
+  get letter() {
+    return AMSDOS_LETTERS[this.#unit]
   }
 
   get floppy() {

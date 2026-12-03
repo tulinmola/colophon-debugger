@@ -1,17 +1,21 @@
 import { JOYSTICK_MATRIX as CPC_JOYSTICK_MATRIX } from "./cpc_joysticks"
-import { KEY_MATRIX as CPC_KEY_MATRIX } from "./cpc_keys"
 import { Cpc } from "./cpc"
 import { CpcScreen } from "./cpc_screen"
-import { KEY_MATRIX as SPECTRUM_KEY_MATRIX } from "./spectrum_keys"
+import { Crtc } from "./crtc"
+import { Drive } from "./drive"
 import { Spectrum } from "./spectrum"
+import { createMachine } from "./create_machine"
 import { disassemble } from "./z80_disassemble"
+import { readMedium } from "./read_medium"
 
 export {
   CPC_JOYSTICK_MATRIX,
-  CPC_KEY_MATRIX,
   Cpc,
   CpcScreen,
-  SPECTRUM_KEY_MATRIX,
+  Crtc,
+  Drive,
   Spectrum,
-  disassemble
+  createMachine,
+  disassemble,
+  readMedium
 }

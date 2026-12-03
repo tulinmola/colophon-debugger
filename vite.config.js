@@ -13,7 +13,7 @@ function pages() {
     .filter(name => name.endsWith(".html"))
     .map(name => resolve(BENCHES, name))
 
-  return [resolve(ROOT, "index.html"), ...benches]
+  return [resolve(ROOT, "index.html"), resolve(ROOT, "sessions.html"), ...benches]
 }
 
 export default defineConfig(function ({ mode }) {

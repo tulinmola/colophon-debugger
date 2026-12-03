@@ -150,7 +150,7 @@ test("the strip fits the longest profiling frame, or stands as many frames tall 
   expect(tallest).toBeLessThanOrEqual(1)
   expect(tallest).toBeGreaterThan((fitted.frames - 1) / fitted.frames)
 
-  await profile.locator("colophon-options button").click()
+  await profile.locator("colophon-options > button").click()
 
   const frames = profile.locator('input[name="frames"]')
 

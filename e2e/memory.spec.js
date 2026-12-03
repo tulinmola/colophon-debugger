@@ -34,7 +34,7 @@ test("a dump stands as its attributes shape it, from exactly its base, and write
   await expect(addresses(memory)).toHaveText(["4100", "4108"])
   expect(await first.evaluate(row => row.isConnected)).toBe(true)
 
-  await memory.locator("colophon-options button").click()
+  await memory.locator("colophon-options > button").click()
 
   const lines = memory.locator('input[name="lines"]')
 
@@ -152,7 +152,7 @@ test("the Scroll switch and noscroll keep each other in step, with the menu left
     scroll = memory.locator("label.toggle", { hasText: "Scroll" }),
     box = memory.locator('input[name="scroll"]')
 
-  await memory.locator("colophon-options button").click()
+  await memory.locator("colophon-options > button").click()
   await expect(box).not.toBeChecked()
   await scroll.click()
   await expect(memory).not.toHaveAttribute("noscroll")
@@ -242,4 +242,26 @@ test("typing through the last byte of the banks ends the edit there", async func
   await expect(memory.locator(".bytes span").nth(3)).toHaveText("AB")
   await expect(addresses(memory)).toHaveText(["1FFFC"])
   expect(await element.evaluate(host => host.machine.ram[0x1ffff])).toBe(0xab)
+})
+
+test("a label typed behind the dots is the panel's heading, and a blank one is refused", async function ({
+  page
+}) {
+  await bootStopped(page, CPC_6128, "<colophon-memory></colophon-memory>")
+
+  const panel = page.locator("colophon-memory"),
+    label = panel.locator('input[name="label"]')
+
+  await panel.locator("colophon-options > button").click()
+  await expect(label).toHaveValue("Memory")
+  await label.fill(" ")
+  await label.press("Enter")
+  await label.fill("")
+  await label.press("Enter")
+  await expect(panel).not.toHaveAttribute("label")
+
+  await label.fill("Entities")
+  await label.press("Enter")
+  await expect(panel).toHaveAttribute("label", "Entities")
+  await expect(panel.locator("h2")).toHaveText("Entities")
 })

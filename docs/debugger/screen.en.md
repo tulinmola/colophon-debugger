@@ -50,15 +50,15 @@ Only the machine's own reading is bound by what its video hardware can address, 
 
 ## The options
 
-The three dots at the heading's right hold the zoom, the views, the mode, the geometry and the recorder. Every setting among them is the attribute above under another name: what is set there is what the element ends up carrying, and a screen tuned until it reads can be copied off the page as the markup that would declare it.
+The three dots at the heading's right hold the label, the zoom, the views, the mode, the geometry and the recorder. Every setting among them is the attribute above under another name: what is set there is what the element ends up carrying, and a screen tuned until it reads can be copied off the page as the markup that would declare it.
 
-The zoom and the views the panel follows where it stands — the picture is resized, a layer is laid on or taken away — so the menu stays open while they are turned. Its switches show them however they were set, from the menu or on the element; a zoom the menu does not offer marks none of its choices. The reading, the base, the width, the height, the rasters and the mode read memory differently, so the panel is built again around them and the menu closes as it goes. `Rasters` stands among them only while the reading is `video`, and leaves the menu when another is chosen.
+The zoom and the views the panel follows where it stands — the picture is resized, a layer is laid on or taken away — so the menu stays open while they are turned. Its switches show them however they were set, from the menu or on the element; a zoom the menu does not offer marks none of its choices. The reading, the base, the width, the height, the rasters and the mode read memory differently, so the panel is built again around them and the menu closes as it goes. `Rasters` stands among them only while the reading is `video`, and leaves the menu when another is chosen. A label is a new heading, and the panel is built again under it in the same way.
 
 The palette is not offered there. Sixteen colour codes are a table rather than a setting, and they are declared on the page.
 
 ## Recording
 
-`Start recording` stands under `Record` at the foot of the options; it begins a recording, and `Stop recording`, which takes its place, ends it and writes the video. While it runs the three dots are red, so a recording is never left going unnoticed. The picture alone is kept, without the heading or the options. Beam and heat views are part of that picture, so every layer seen on the page appears in the recording. A browser that cannot record a canvas leaves the item disabled.
+`Start recording` stands under `Record` in the options; it begins a recording, and `Stop recording`, which takes its place, ends it and writes the video. While it runs the three dots are red, so a recording is never left going unnoticed. The picture alone is kept, without the heading or the options. Beam and heat views are part of that picture, so every layer seen on the page appears in the recording. A browser that cannot record a canvas leaves the item disabled.
 
 The recording has one square pixel for every two samples across and every line down. `zoom` changes only how large the panel stands on the page; it does not change the file.
 

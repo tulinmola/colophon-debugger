@@ -17,13 +17,14 @@ class OptionsElement extends Element {
 
     this.innerHTML = html`
       <button type="button" title="${label}"><span aria-hidden="true">⋮</span></button>
-      <form popover></form>
+      <form popover><button type="button" class="close">Close</button></form>
     `
 
     const button = this.querySelector("button"),
-      form = this.querySelector("form")
+      form = this.querySelector("form"),
+      close = form.querySelector(".close")
 
-    form.append(...written)
+    form.prepend(...written)
     button.popoverTargetElement = form
     this.#button = button
     this.#form = form
@@ -32,6 +33,14 @@ class OptionsElement extends Element {
     form.addEventListener("beforetoggle", this.onBeforeToggle.bind(this), { signal })
     form.addEventListener("toggle", this.onToggle.bind(this), { signal })
     form.addEventListener("submit", this.onSubmit.bind(this), { signal })
+    close.addEventListener("click", this.onClose.bind(this), { signal })
+  }
+
+  onClose() {
+    this.#form.hidePopover()
+
+    const closing = new Event("panel:close", { bubbles: true })
+    this.dispatchEvent(closing)
   }
 
   onBeforeToggle(event) {

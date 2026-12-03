@@ -46,7 +46,10 @@ class KeyboardElement extends MachineObserver {
       )
 
     this.innerHTML = html`
-      <h2>Keyboard</h2>
+      <header>
+        <h2>Keyboard</h2>
+        <colophon-options label="Keyboard options"></colophon-options>
+      </header>
       <form>
         <table>
           <thead>
@@ -62,7 +65,7 @@ class KeyboardElement extends MachineObserver {
       </form>
     `
 
-    this.#form = this.querySelector("form")
+    this.#form = this.querySelector(":scope > form")
 
     const { signal } = this
     this.addEventListener("keydown", this.onKeyDown.bind(this), { signal })

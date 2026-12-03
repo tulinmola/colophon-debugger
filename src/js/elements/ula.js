@@ -17,7 +17,10 @@ class UlaElement extends MachineObserver {
 
   watch(machine) {
     this.innerHTML = html`
-      <h2><abbr title="Uncommitted Logic Array">ULA</abbr> <span></span></h2>
+      <header>
+        <h2><abbr title="Uncommitted Logic Array">ULA</abbr> <span></span></h2>
+        <colophon-options label="ULA options"></colophon-options>
+      </header>
       <form>
         <div class="fields">
           ${renderField("frameTick", "Frame T-state", "[0-9]{1,5}")}
@@ -37,7 +40,7 @@ class UlaElement extends MachineObserver {
 
     write(chipName, machine.ula.part)
 
-    this.#form = this.querySelector("form")
+    this.#form = this.querySelector(":scope > form")
 
     const { signal } = this
     this.addEventListener("keydown", this.onKeyDown.bind(this), { signal })

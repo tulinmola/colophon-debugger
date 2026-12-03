@@ -82,6 +82,17 @@ class MemoryElement extends MachineObserver {
         <colophon-options label="Memory options">
           <div class="fields">
             <label>
+              Label
+              <input
+                name="label"
+                aria-label="Label"
+                maxlength="32"
+                required
+                pattern=".*[^ ].*"
+                value="${escapeHtml(label)}"
+              />
+            </label>
+            <label>
               Lines
               <input
                 name="lines"
@@ -206,7 +217,7 @@ class MemoryElement extends MachineObserver {
     if (inProcessorSpace) {
       items.push({
         label: "Add breakpoint…",
-        execute: () => BreakpointForm.create(machine, { address: at })
+        execute: () => BreakpointForm.create(machine, this.symbols, { address: at })
       })
     } else if (machine.findWrite(at, machine.ticks)) {
       items.push({ label: "Rewind to the write", execute: () => machine.rewindToWriter(at) })
@@ -254,6 +265,12 @@ class MemoryElement extends MachineObserver {
 
       case "scroll":
         this.toggleAttribute("noscroll", !control.checked)
+        break
+
+      case "label":
+        if (control.checkValidity()) {
+          this.setAttribute("label", control.value)
+        }
         break
 
       case "lines":
@@ -326,7 +343,7 @@ class MemoryElement extends MachineObserver {
     }
 
     const typed = control.value,
-      symbols = this.machine.symbols,
+      { symbols } = this,
       address = symbols.addressOf(typed)
 
     if (address == null) {
@@ -436,7 +453,7 @@ class MemoryElement extends MachineObserver {
   #follow() {
     const fields = this.#form.elements,
       declared = this.getAttribute("base") ?? "&0000",
-      address = this.machine.symbols.addressOf(declared),
+      address = this.symbols.addressOf(declared),
       space = this.getAttribute("space") ?? DEFAULT_SPACE,
       moving = space != fields.space.value || this.#clamp(address) != this.#base
 

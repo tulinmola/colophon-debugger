@@ -42,7 +42,10 @@ class CpcJoystickElement extends MachineObserver {
   // which take no colour: a held arrow would not turn dark on its disc.
   watch(machine) {
     this.innerHTML = html`
-      <h2>Joystick 0</h2>
+      <header>
+        <h2>Joystick 0</h2>
+        <colophon-options label="Joystick options"></colophon-options>
+      </header>
       <div class="pad">
         <div class="stick">
           <span data-switch="up">▲</span>

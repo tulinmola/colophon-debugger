@@ -245,7 +245,7 @@ function hearFrames(machine, frames) {
 }
 
 function channelOf(heard, channels, channel) {
-  return heard.filter((sample, index) => index % channels == channel)
+  return heard.filter((_, index) => index % channels == channel)
 }
 
 // Counted as the times it rises through the middle of its swing, over the
@@ -478,7 +478,7 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
         [deepest] = again.children
 
       expect(cuts.length).toBeGreaterThan(20)
-      expect(cuts.map(cut => cut.opens)).toEqual(cuts.map((cut, index) => index % 2 == 0))
+      expect(cuts.map(cut => cut.opens)).toEqual(cuts.map((_, index) => index % 2 == 0))
       expect(called.entry).toBe(CALLED_AT)
       expect([again.reached, again.entry, deepest.reached, deepest.entry]).toEqual([
         "call",
@@ -536,7 +536,7 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
         stretch = begunIn(span)
 
       expect(cuts.length).toBeGreaterThan(20)
-      expect(cuts.map(cut => cut.opens)).toEqual(cuts.map((cut, index) => index % 2 == 0))
+      expect(cuts.map(cut => cut.opens)).toEqual(cuts.map((_, index) => index % 2 == 0))
       expect(stretch.entry).toBe(CALLING_AT)
       expect(stretch.children.map(child => [child.reached, child.entry])).toEqual([
         ["call", CALLED_AT]
@@ -599,12 +599,11 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
 
     it("set a call under its caller, a jump to a name under the routine it leaves, and an interrupt under the span", function () {
       load(machine, JUMPING_CALL, JUMPING_CALL_AT)
-      machine.symbols.add([{ name: "waiting", address: JUMPED_TO }])
       machine.profiling = { start: JUMPING_CALL_AT, mode: "pass" }
       machine.runFrames(4)
 
       const cuts = machine.profilingCuts(),
-        span = machine.profile(cuts.at(-3).tick, cuts.at(-2).tick),
+        span = machine.profile(cuts.at(-3).tick, cuts.at(-2).tick, [JUMPED_TO]),
         begun = begunIn(span),
         interrupt = span.children.find(child => child.reached == "interrupt"),
         [called] = begun.children,
@@ -620,12 +619,11 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
 
     it("see a routine run on into a name, whatever interrupt is taken on the way", function () {
       load(machine, CALL_INTO_A_NAME, CALL_INTO_A_NAME_AT)
-      machine.symbols.add([{ name: "returning", address: RAN_INTO }])
       machine.profiling = { start: CALLING_INTO_AT, mode: "pass" }
       machine.runFrames(10)
 
       const cuts = machine.profilingCuts(),
-        span = machine.profile(cuts[0].tick, cuts.at(-1).tick),
+        span = machine.profile(cuts[0].tick, cuts.at(-1).tick, [RAN_INTO]),
         [called] = begunIn(span).children,
         [ranInto] = called.children,
         taken = span.children.filter(child => child.reached == "interrupt")
@@ -642,14 +640,13 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
 
     it("count each tick against the routine a step would", function () {
       load(machine, JUMPING_CALL, JUMPING_CALL_AT)
-      machine.symbols.add([{ name: "waiting", address: JUMPED_TO }])
       machine.profiling = { start: JUMPING_CALL_AT, mode: "pass" }
       machine.runFrames(4)
 
       const cuts = machine.profilingCuts(),
         begins = cuts.at(-3).tick,
         ends = cuts.at(-2).tick,
-        span = machine.profile(begins, ends),
+        span = machine.profile(begins, ends, [JUMPED_TO]),
         begun = begunIn(span),
         [called] = begun.children,
         [jumped] = called.children,

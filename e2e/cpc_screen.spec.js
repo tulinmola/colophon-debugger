@@ -52,3 +52,25 @@ test("a screen read linearly selects Linear, and has no rasters to set", async f
   await expect(screen.locator('select[name="reading"]')).toHaveValue("linear")
   await expect(screen.locator('input[name="rasters"]')).toHaveCount(0)
 })
+
+test("a label typed behind the dots is the screen's heading, and a blank one is refused", async function ({
+  page
+}) {
+  await bootStopped(page, CPC_6128, "<colophon-cpc-screen></colophon-cpc-screen>")
+
+  const panel = page.locator("colophon-cpc-screen"),
+    label = panel.locator('input[name="label"]')
+
+  await panel.locator("colophon-options > button").click()
+  await expect(label).toHaveValue("Screen &C000")
+  await label.fill(" ")
+  await label.press("Enter")
+  await label.fill("")
+  await label.press("Enter")
+  await expect(panel).not.toHaveAttribute("label")
+
+  await label.fill("HUD")
+  await label.press("Enter")
+  await expect(panel).toHaveAttribute("label", "HUD")
+  await expect(panel.locator("h2")).toHaveText("HUD")
+})

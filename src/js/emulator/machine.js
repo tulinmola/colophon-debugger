@@ -1,6 +1,5 @@
 import { Breakpoints } from "./breakpoints"
 import { Keyboard } from "./keyboard"
-import { SymbolTable } from "../symbols"
 import { Tape } from "./tape"
 import { Z80 } from "./z80"
 import { disassemble } from "./z80_disassemble"
@@ -50,8 +49,6 @@ export class Machine extends EventTarget {
 
   // How many of the machine's milliseconds are run for each of the reader's.
   speed = 1
-
-  symbols = new SymbolTable()
 
   trap = null
 
@@ -111,6 +108,10 @@ export class Machine extends EventTarget {
   // Null until a machine has stood with a deck to put a tape in.
   get tape() {
     return this.#tape
+  }
+
+  get tapeDeck() {
+    return this.constructor.tapeDeck
   }
 
   get palette() {
@@ -334,13 +335,13 @@ export class Machine extends EventTarget {
     return cuts
   }
 
-  profile(from, until) {
+  profile(from, until, namedAddresses = []) {
     const module = this.#module,
       names = this.#profiledNames
 
     names.fill(0)
 
-    for (const { address } of this.symbols.all()) {
+    for (const address of namedAddresses) {
       names[address] = 1
     }
 

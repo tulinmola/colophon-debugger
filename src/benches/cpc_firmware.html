@@ -9,34 +9,35 @@
     <meta name="theme-color" content="#000000" />
   </head>
   <body>
-    <colophon-cpc model="cpc6128" crtc-type="0">
-      <div class="panels">
-        <colophon-controls></colophon-controls>
-        <colophon-monitor zoom="1.5"></colophon-monitor>
-        <colophon-volume></colophon-volume>
-        <colophon-cpc-screen view="heat" base="&C000"></colophon-cpc-screen>
-        <colophon-cpc-joystick></colophon-cpc-joystick>
-      </div>
-      <div class="panels">
-        <colophon-z80></colophon-z80>
-        <colophon-disassembly></colophon-disassembly>
-        <colophon-breakpoints></colophon-breakpoints>
-        <colophon-profile></colophon-profile>
-      </div>
-      <div class="panels">
-        <colophon-memory></colophon-memory>
-        <colophon-gate-array></colophon-gate-array>
-        <colophon-crtc></colophon-crtc>
-        <colophon-keyboard></colophon-keyboard>
-      </div>
-      <div class="panels">
-        <colophon-tape></colophon-tape>
-        <colophon-disc></colophon-disc>
-        <colophon-drive drive="a"></colophon-drive>
-        <colophon-upd765></colophon-upd765>
-        <colophon-track drive="a"></colophon-track>
-      </div>
-    </colophon-cpc>
+    <colophon-debugger machine="cpc6128" crtc-type="0">
+      <colophon-deck></colophon-deck>
+      <colophon-disc-interface>
+        <colophon-disc-drive unit="0"></colophon-disc-drive>
+        <colophon-disc-drive unit="1"></colophon-disc-drive>
+      </colophon-disc-interface>
+      <colophon-controls style="left: 1rem; top: 1rem"></colophon-controls>
+      <colophon-monitor style="left: 1rem; top: 8.8125rem" zoom="1.5"></colophon-monitor>
+      <colophon-volume style="left: 1rem; top: 37.9375rem"></colophon-volume>
+      <colophon-cpc-screen
+        style="left: 1rem; top: 45.875rem"
+        view="heat"
+        base="&C000"
+      ></colophon-cpc-screen>
+      <colophon-cpc-joystick style="left: 1rem; top: 62rem"></colophon-cpc-joystick>
+      <colophon-z80 style="left: 39.625rem; top: 1rem"></colophon-z80>
+      <colophon-disassembly style="left: 39.625rem; top: 16.4375rem"></colophon-disassembly>
+      <colophon-breakpoints style="left: 39.625rem; top: 35.0625rem"></colophon-breakpoints>
+      <colophon-profile style="left: 39.625rem; top: 46.1875rem"></colophon-profile>
+      <colophon-memory style="left: 75.875rem; top: 1rem"></colophon-memory>
+      <colophon-gate-array style="left: 75.875rem; top: 21.3125rem"></colophon-gate-array>
+      <colophon-crtc style="left: 75.875rem; top: 34.25rem"></colophon-crtc>
+      <colophon-keyboard style="left: 75.875rem; top: 45.6875rem"></colophon-keyboard>
+      <colophon-tape style="left: 113.625rem; top: 1rem"></colophon-tape>
+      <colophon-disc style="left: 113.625rem; top: 5.75rem"></colophon-disc>
+      <colophon-drive style="left: 113.625rem; top: 12.1875rem" unit="0"></colophon-drive>
+      <colophon-upd765 style="left: 113.625rem; top: 18.5rem"></colophon-upd765>
+      <colophon-track style="left: 113.625rem; top: 37.4375rem" unit="0"></colophon-track>
+    </colophon-debugger>
 
     <script src="/js/index.js" type="module"></script>
   </body>

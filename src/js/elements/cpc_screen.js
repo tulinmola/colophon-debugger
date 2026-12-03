@@ -102,6 +102,19 @@ class CpcScreenElement extends MachineObserver {
       <header>
         <h2>${escapeHtml(label)}</h2>
         <colophon-options label="Screen options">
+          <div class="fields">
+            <label>
+              Label
+              <input
+                name="label"
+                aria-label="Label"
+                maxlength="32"
+                required
+                pattern=".*[^ ].*"
+                value="${escapeHtml(label)}"
+              />
+            </label>
+          </div>
           <fieldset>
             <legend>Zoom</legend>
             ${Array.from(zooms, each => renderActionZoom(each, zoom)).join("")}
@@ -272,7 +285,7 @@ class CpcScreenElement extends MachineObserver {
       items = [
         {
           label: "Add breakpoint…",
-          execute: () => BreakpointForm.create(machine, { address: at })
+          execute: () => BreakpointForm.create(machine, this.symbols, { address: at })
         },
         ...showing
       ]

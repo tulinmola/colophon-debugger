@@ -1,30 +1,33 @@
 ---
 title: The Spectrum
-description: The element that builds a ZX Spectrum, holds it for every panel watching it, and carries the keyboard and the sound.
+description: A ZX Spectrum as the debugger builds it, holds it for every panel watching it, and carries its keyboard and its sound.
 order: 2
 ---
 
-`<colophon-spectrum>` builds a machine and holds it, exactly as [`<colophon-cpc>`](cpc.en.md) does. It is the second machine, and it arrived beside the first rather than underneath it: there is no element here that builds _a machine_ in the abstract, because a machine is a board with particular chips soldered to it and the element that builds one has to know which.
+`<colophon-debugger machine="spectrum48">` builds a ZX Spectrum and holds it, as it [builds a CPC](cpc.en.md). It is the second machine, a second value of `machine` rather than a second kind of page: a machine is a board with particular chips soldered to it, and the model names the board the debugger has to build.
 
 What was promised of the panels held. The processor, the memory, the disassembly, the keyboard and the marks a machine stops on watch chips rather than boards, so every one of them came to this machine; what each needed was to be handed the machine's own numbers — the window its monitor paints, the legends on its keys, the width of its memory — instead of assuming a CPC's.
 
 ```html
-<colophon-spectrum model="spectrum48">
+<colophon-debugger machine="spectrum48">
+  <colophon-deck></colophon-deck>
   <!-- panels -->
-</colophon-spectrum>
+</colophon-debugger>
 ```
 
-| Attribute  | Default      | Read                                                                                                                                                                                                                                                |
-| ---------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `model`    | `spectrum48` | `spectrum48`, the 48K, or `spectrumplus2`, Amstrad's grey +2: [the two Spectrums the emulator builds](../emulator/machine.en.md#the-zx-spectrum).                                                                                                   |
-| `snapshot` | —            | A snapshot to start from, fetched relative to the page and known by its name: one ending `.z80` or `.szx` is read as that format, and any other as an SNA. Without one the machine boots from reset and arrives at its prompt, or a +2 at its menu. |
-| `symbols`  | —            | A file of named addresses, fetched relative to the page, under which the program can be read back. [Which dialect it is in](debugger/symbols.en.md#the-files-it-reads) is settled by the file itself rather than by what it is called.              |
-| `tape`     | —            | A `.tap`, `.tzx` or `.cdt` to put in the deck, fetched relative to the page. It goes in stopped: [pressing PLAY](debugger/tape.en.md#who-turns-the-reel) is the reader's.                                                                           |
-| `roms`     | `/roms`      | Where the firmware is looked for. The default stands at the root of the site whatever the page's own address; a relative value here is resolved against the page.                                                                                   |
-| `volume`   | `0`          | The volume the machine is heard at, in decibels: `0` is the machine as it sounds, and `-60` or anything below it is silence. [The volume panel](debugger/volume.en.md) shows it and sets it.                                                        |
-| `muted`    | —            | Present, the machine is not heard at all, and no notice asks the reader for a press. Taken off, it is heard as soon as the page lets it be.                                                                                                         |
+| Attribute  | Default   | Read                                                                                                                                                                                                                                                |
+| ---------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `machine`  | `cpc6128` | `spectrum48`, the 48K, or `spectrumplus2`, Amstrad's grey +2: [the two Spectrums the emulator builds](../emulator/machine.en.md#the-zx-spectrum). Without it the debugger builds [a CPC](cpc.en.md).                                                |
+| `snapshot` | —         | A snapshot to start from, fetched relative to the page and known by its name: one ending `.z80` or `.szx` is read as that format, and any other as an SNA. Without one the machine boots from reset and arrives at its prompt, or a +2 at its menu. |
+| `roms`     | `/roms`   | Where the firmware is looked for. The default stands at the root of the site whatever the page's own address; a relative value here is resolved against the page.                                                                                   |
+| `volume`   | `0`       | The volume the machine is heard at, in decibels: `0` is the machine as it sounds, and `-60` or anything below it is silence. [The volume panel](debugger/volume.en.md) shows it and sets it.                                                        |
+| `muted`    | —         | Present, the machine is not heard at all, and no notice asks the reader for a press. Taken off, it is heard as soon as the page lets it be.                                                                                                         |
 
-Change any of these but `volume` and `muted` on a living page and the machine reboots, and the element announces `machine:reboot` for every panel to rebuild by — the same rule the CPC element follows, for the same reason.
+Change any of these but `volume` and `muted` on a living page and the machine reboots, and the element announces `machine:reboot` for every panel to rebuild by — the same rule a CPC follows, for the same reason.
+
+The deck is [hardware](hardware.en.md) of its own, written inside the debugger, and a tape goes into it there: the +2 has one in its case, and a 48K's was a recorder plugged into its EAR and MIC sockets. The names a program was written with are [the debugger's](debugger/index.en.md#the-names-a-program-was-written-with).
+
+A machine that cannot be built is announced with `machine:failed`, as [the CPC's](cpc.en.md) is. A snapshot at a `blob:` URL is known by the name in its fragment, `blob:…#game.z80`, since there is no path to read one from.
 
 The element takes focus, and gives itself a `tabindex` if the page has not given it one.
 
@@ -46,7 +49,7 @@ A 48K boots its firmware, shows the copyright line Sinclair put in it, takes wha
 
 Every panel but the ones that watch a CPC's own chips answers here: [the controls](debugger/controls.en.md), [the monitor](debugger/monitor.en.md), [the volume](debugger/volume.en.md), [the ULA](debugger/ula.en.md), [the Z80](debugger/z80.en.md), [the disassembly](debugger/disassembly.en.md), [the memory](debugger/memory.en.md), [the keyboard](debugger/keyboard.en.md), [the tape](debugger/tape.en.md), [the breakpoints](debugger/breakpoints.en.md) and [the profile](debugger/profile.en.md). The memory panel's physical space begins where the machine's RAM begins, which on a 48K is `&4000`: nothing answers below it, so physical zero is the first byte the processor can write. A +2's holds its eight banks in order, bank 0 first, whichever of them the processor sees at the time.
 
-It loads from tape — `.tap` and `.tzx`, and the `.cdt` that is a `.tzx` under another name — and [the deck](debugger/tape.en.md) is the reader's to turn, because this machine has no motor line to turn it with. It sounds, through a 48K's loudspeaker or a +2's television, as [the next section](#the-sound) sets out. A +2 has two joystick sockets on its side, and nothing here drives them. [The screen](debugger/screen.en.md) is the CPC's alone, because reading a region of memory as a picture means reading it in that machine's own arrangement, and a Spectrum's is not the CPC's.
+It loads from tape — `.tap` and `.tzx`, and the `.cdt` that is a `.tzx` under another name — and its deck is the reader's to turn from [the tape panel](debugger/tape.en.md), because this machine has no motor line to turn it with. It sounds, through a 48K's loudspeaker or a +2's television, as [the next section](#the-sound) sets out. A +2 has two joystick sockets on its side, and nothing here drives them. [The screen](debugger/screen.en.md) is the CPC's alone, because reading a region of memory as a picture means reading it in that machine's own arrangement, and a Spectrum's is not the CPC's.
 
 ## The sound
 

@@ -10,18 +10,18 @@ import {
   SPECTRUM_PLUS2_RASTER_WIDTH
 } from "./layout"
 import { INSCRIPTIONS } from "./spectrum_inscriptions"
+import { KEY_MATRIX } from "./spectrum_keys"
 import { Machine } from "./machine"
 import { Ula } from "./ula"
 import { createModule } from "./module"
-import { fileNameFrom } from "./file_name_from"
-import { insertTape } from "./insert_tape"
-import { readSymbolFile } from "./read_symbol_file"
+import { fileNameFrom } from "../lang"
 
 // Each picture is the window the emulator crops its own screenshots of that
 // model to, and the reason the two can be compared pixel for pixel. A +2's two
 // ROMs are the halves of one chip, the 128's below the 48K's.
 const MODELS = {
   spectrum48: {
+    name: "ZX Spectrum 48K",
     spectrumModel: SPECTRUM_48K,
     romFiles: ["spectrum48.rom"],
     ramSize: 0xc000,
@@ -38,6 +38,7 @@ const MODELS = {
     ulaPart: "Ferranti 6C001"
   },
   spectrumplus2: {
+    name: "ZX Spectrum +2",
     spectrumModel: SPECTRUM_PLUS2,
     romFiles: ["spectrumplus2-0.rom", "spectrumplus2-1.rom"],
     ramSize: 0x20000,
@@ -62,11 +63,23 @@ const COLOUR_CODES = 16
 // A Spectrum has no motor line, so the reel is the reader's to turn.
 const DECK = { formats: ".tap,.tzx,.cdt", driven: false }
 
+const JOYSTICK_MATRIX = []
+
 export class Spectrum extends Machine {
   #model
   #ula
 
-  static async create(model, { romsUrl, snapshotUrl, symbolsUrl, tapeUrl, signal } = {}) {
+  static snapshotFormats = ".sna,.z80,.szx"
+
+  static tapeDeck = DECK
+
+  static get models() {
+    return Object.entries(MODELS).map(function ([model, { name }]) {
+      return { model, name, builtInDiscInterface: false }
+    })
+  }
+
+  static async create(model, { romsUrl, snapshotUrl, signal } = {}) {
     const machine = MODELS[model],
       roms = romsUrl ?? DEFAULT_ROMS_URL,
       module = await createModule()
@@ -92,22 +105,14 @@ export class Spectrum extends Machine {
 
     const spectrum = new Spectrum(module, model)
 
-    if (tapeUrl) {
-      await insertTape(spectrum, tapeUrl, signal)
-    }
-
     if (snapshotUrl) {
       const saved = await fetch(snapshotUrl, { signal }),
         bytes = new Uint8Array(await saved.arrayBuffer()),
         name = fileNameFrom(snapshotUrl)
 
       if (!spectrum.#loadNamed(bytes, name)) {
-        throw new Error(`${snapshotUrl} is not a snapshot this machine can read`)
+        throw new Error(`${name} is not a snapshot this machine can read`)
       }
-    }
-
-    if (symbolsUrl) {
-      await readSymbolFile(spectrum, symbolsUrl, signal)
     }
 
     return spectrum
@@ -170,8 +175,12 @@ export class Spectrum extends Machine {
     return INSCRIPTIONS
   }
 
-  get tapeDeck() {
-    return DECK
+  get keyMatrix() {
+    return KEY_MATRIX
+  }
+
+  get joystickMatrix() {
+    return JOYSTICK_MATRIX
   }
 
   get ula() {

@@ -1,8 +1,6 @@
 import { download, html, write, writeFitted, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
-const LETTERS = ["A", "B"]
-
 const NAME = 20
 
 const ACTIONS = [
@@ -51,9 +49,12 @@ class DiscElement extends MachineObserver {
 
   watch(machine) {
     this.innerHTML = html`
-      <h2>Discs</h2>
+      <header>
+        <h2>Discs</h2>
+        <colophon-options label="Discs options"></colophon-options>
+      </header>
       <ul>
-        ${machine.drives.map((drive, unit) => renderDrawer(LETTERS[unit], unit)).join("")}
+        ${machine.drives.map((drive, unit) => renderDrawer(drive.letter, unit)).join("")}
       </ul>
       ${
         machine.discInterface
@@ -77,8 +78,10 @@ class DiscElement extends MachineObserver {
     this.#picker = this.querySelector('input[type="file"]')
     this.#problem = this.querySelector('p[role="status"]')
 
-    const { signal } = this
-    this.addEventListener("click", this.onClick.bind(this), { signal })
+    const { signal } = this,
+      drawers = this.querySelector("ul")
+
+    drawers.addEventListener("click", this.onClick.bind(this), { signal })
     this.addEventListener("change", this.onChanged.bind(this), { signal })
 
     machine.addEventListener("machine:changed", () => this.#render(machine), { signal })

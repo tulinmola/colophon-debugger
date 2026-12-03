@@ -46,6 +46,8 @@ const COUNTERS_BY_TYPE = [
   PARTS_BY_TYPE = ["HD6845S/UM6845", "UM6845R", "MC6845", "Amstrad 40489", "Amstrad 40226"]
 
 export class Crtc extends Struct {
+  static parts = PARTS_BY_TYPE
+
   constructor(module, pointer, capture) {
     super(module, pointer, CRTC_SIZE, capture)
   }

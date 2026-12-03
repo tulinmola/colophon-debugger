@@ -1,6 +1,7 @@
-import { CPC_464, bootStopped } from "./machine"
+import { CPC_464, bootStopped, machineReady, openBench } from "./machine"
 import { LEADER_FRAMES, deckOf, headerlessTap, insertTape, multiloadTzx } from "./tape"
 import { expect, test } from "@playwright/test"
+import { html } from "../src/js/lang"
 
 const RECORDED = [0xa5, 0x5a, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20]
 
@@ -128,28 +129,41 @@ test("a moment before the tape went in stands at an empty deck", async function 
   expect(stood.at).toBe(0)
 })
 
-// A tape named in the element's own attributes is fetched while the machine
-// is being built, and goes in stopped: the motor has not been asked for yet.
-test("a tape the element names is in the deck by the time a panel watches", async function ({
-  page
-}) {
+test("a tape a page puts in the deck is there before the machine runs", async function ({ page }) {
   await page.route("**/e2e-tape.cdt", function (route) {
     const image = Buffer.from(multiloadTzx([RECORDED]))
 
     return route.fulfill({ contentType: "application/octet-stream", body: image })
   })
 
-  const machine = {
-      element: "colophon-cpc",
-      attributes: 'model="cpc464" tape="/e2e-tape.cdt"'
-    },
-    element = await bootStopped(page, machine)
+  await page.addInitScript(function () {
+    document.addEventListener(
+      "machine:ready",
+      function (event) {
+        const { tape, ticks } = event.target.machine
 
-  const held = await deckOf(element)
+        window.deckAtReady = {
+          loaded: tape.loaded,
+          playing: tape.playing,
+          name: tape.name,
+          ticks: Number(ticks)
+        }
+      },
+      { capture: true, once: true }
+    )
+  })
 
-  expect(held.loaded).toBe(true)
-  expect(held.playing).toBe(false)
-  expect(held.name).toBe("e2e-tape.cdt")
+  const hardware = html`<colophon-deck src="/e2e-tape.cdt"></colophon-deck>`,
+    element = await openBench(page, { ...CPC_464, hardware })
+
+  await machineReady(element)
+
+  expect(await page.evaluate(() => window.deckAtReady)).toEqual({
+    loaded: true,
+    playing: false,
+    name: "e2e-tape.cdt",
+    ticks: 0
+  })
 })
 
 test("a Spectrum's own tape is refused by this deck", async function ({ page }) {

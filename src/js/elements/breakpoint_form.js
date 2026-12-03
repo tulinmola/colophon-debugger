@@ -20,15 +20,17 @@ function span(from, until) {
 class BreakpointFormElement extends Element {
   breakpoint = {}
   machine = null
+  symbols = null
 
   #dialog
   #form
   #standing = null
 
-  static create(machine, breakpoint = {}) {
+  static create(machine, symbols, breakpoint = {}) {
     const form = document.createElement("colophon-breakpoint-form")
 
     form.machine = machine
+    form.symbols = symbols
     form.breakpoint = breakpoint
     document.body.append(form)
   }
@@ -132,7 +134,7 @@ class BreakpointFormElement extends Element {
 
     const machine = this.machine,
       fields = form.elements,
-      at = machine.symbols.addressOf(fields.at.value.trim()),
+      at = this.symbols.addressOf(fields.at.value.trim()),
       to = fields.to.value.trim()
 
     if (at == null) {

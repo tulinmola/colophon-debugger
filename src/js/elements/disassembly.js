@@ -35,7 +35,7 @@ const STEP_OVER = html`<svg class="icon" viewBox="0 0 12 12" aria-hidden="true" 
 function renderRow() {
   return html`<div class="label" hidden></div>
     <div class="instruction">
-      <input type="checkbox" class="armed" aria-label="Armed" disabled />
+      <input type="checkbox" class="armed" name="armed" aria-label="Armed" disabled />
       <span class="at"></span>
       <span class="bytes"></span>
       <span class="text"></span>
@@ -107,7 +107,7 @@ class DisassemblyElement extends MachineObserver {
   watch(machine) {
     const lines = Number(this.getAttribute("lines") ?? DEFAULT_LINES),
       base = this.getAttribute("base"),
-      start = base == null ? machine.z80.pc : machine.symbols.addressOf(base),
+      start = base == null ? machine.z80.pc : this.symbols.addressOf(base),
       label = this.getAttribute("label") ?? "Disassembly",
       fixed = this.hasAttribute("fixed"),
       rows = Array.from({ length: lines }, renderRow),
@@ -132,6 +132,17 @@ class DisassemblyElement extends MachineObserver {
         <colophon-options label="Disassembly options">
           <div class="fields">
             <label>
+              Label
+              <input
+                name="label"
+                aria-label="Label"
+                maxlength="32"
+                required
+                pattern=".*[^ ].*"
+                value="${escapeHtml(label)}"
+              />
+            </label>
+            <label>
               Lines
               <input
                 name="lines"
@@ -155,7 +166,7 @@ class DisassemblyElement extends MachineObserver {
           <label class="toggle" title="Keep the listing where it stands while the processor moves">
             <input type="checkbox" name="fixed" ${fixed ? "checked" : ""} /> Fixed
           </label>
-          ${machine.symbols.size > 0 ? toggle : ""}
+          ${this.symbols.size > 0 ? toggle : ""}
         </colophon-options>
       </header>
       <div class="listing">${rows.join("")}</div>
@@ -185,30 +196,30 @@ class DisassemblyElement extends MachineObserver {
   onChanged(event) {
     const control = event.target
 
-    if (control.name == "lines") {
-      if (control.checkValidity()) {
-        this.setAttribute("lines", control.value)
-      }
-      return
+    switch (control.name) {
+      case "label":
+      case "lines":
+        if (control.checkValidity()) {
+          this.setAttribute(control.name, control.value)
+        }
+        break
+
+      case "base":
+        this.#commitBase(control)
+        break
+
+      case "fixed":
+      case "symbols":
+        this.#render(this.machine)
+        break
+
+      case "armed":
+        this.#arm(control)
+        break
+
+      default:
+        break
     }
-
-    if (control.name == "base") {
-      this.#commitBase(control)
-      return
-    }
-
-    const machine = this.machine,
-      row = this.#rows.find(found => found.armed == control)
-
-    if (!row) {
-      this.#render(machine)
-      return
-    }
-
-    const covering = machine.breakpoints.covering(row.address, "execute")
-
-    machine.breakpoints.enable(covering.address, covering.kind, control.checked)
-    machine.changed()
   }
 
   onClick(event) {
@@ -260,7 +271,7 @@ class DisassemblyElement extends MachineObserver {
     Actions.create(event, [
       {
         label: "Add breakpoint…",
-        execute: () => BreakpointForm.create(machine, { address: row.address })
+        execute: () => BreakpointForm.create(machine, this.symbols, { address: row.address })
       },
       ...showing
     ])
@@ -287,13 +298,22 @@ class DisassemblyElement extends MachineObserver {
     }
   }
 
+  #arm(control) {
+    const machine = this.machine,
+      row = this.#rows.find(each => each.armed == control),
+      covering = machine.breakpoints.covering(row.address, "execute")
+
+    machine.breakpoints.enable(covering.address, covering.kind, control.checked)
+    machine.changed()
+  }
+
   #commitBase(control) {
     if (!control.checkValidity()) {
       return
     }
 
     const typed = control.value.trim(),
-      address = this.machine.symbols.addressOf(typed)
+      address = this.symbols.addressOf(typed)
 
     if (address == null) {
       control.setCustomValidity("unknown name")
@@ -364,7 +384,7 @@ class DisassemblyElement extends MachineObserver {
 
   #read(machine, top, naming) {
     const peek = address => machine.peek(address),
-      symbols = machine.symbols,
+      { symbols } = this,
       nameOf = naming ? address => symbols.namesAt(address)[0] : null,
       standing = naming ? symbols.nearest(top) : null,
       listing = []

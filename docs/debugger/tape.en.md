@@ -6,7 +6,7 @@ order: 22
 
 A tape is played, not read. Nothing here hands the machine a byte: what reaches it are the edges those bytes were recorded as, and a loader measures the time between them and decides for itself what it has heard. That is why what this panel shows moving is a reel, and not a file it has opened.
 
-`<colophon-tape>` is the deck. It shows what is in it, turns the reel, and is where a tape goes in and comes out.
+`<colophon-tape>` is the panel of [the deck](../hardware.en.md). It shows what is in it, turns the reel, and is where a tape goes in and comes out.
 
 ```html
 <colophon-tape></colophon-tape>
@@ -54,7 +54,7 @@ A tape is somebody else's file and is trusted for nothing. The blocks that recor
 
 A refusal is printed under the deck in plain words, and it is the whole tape and not one block. A tape that cannot be played leaves the deck empty, and it has to: the bytes the picker just delivered are the very bytes the tape that was in there was being read from. An image too large for the room a tape is given is refused before anything is written at all, so on that road the tape that was in the deck is still in it and still where it stood.
 
-A tape named in [a CPC's](../cpc.en.md) or [a Spectrum's own attributes](../spectrum.en.md) is refused on another road. It is read while the machine is being built, so a bad one stops the building: no machine arrives, no panel begins watching, and the page stands empty with the reason thrown into the browser's console.
+A tape [a page puts in](../hardware.en.md) is refused on another road. One standing there when the machine is built is read while it is being built, so a bad one stops the building: no machine arrives, no panel begins watching, and the page stands empty with the reason thrown into the browser's console. One the page puts in later is refused [with `medium:failed`](../hardware.en.md#when-it-is-refused), and the machine runs on.
 
 ## A multiload waits for PLAY
 

@@ -1,4 +1,4 @@
 import { SymbolTable } from "./symbol_table"
-import { readSymbols } from "./read"
+import { readSymbolFile } from "./read_symbol_file"
 
-export { SymbolTable, readSymbols }
+export { SymbolTable, readSymbolFile }

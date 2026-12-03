@@ -1,9 +1,7 @@
 import { bit, html, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
-const UNITS = { a: 0, b: 1 }
-
-const DEFAULT_DRIVE = "a"
+const DEFAULT_UNIT = 0
 
 const SHUGART_LINES = [
   { label: "MOTOR", meaning: "Motor on, as the machine drives it", name: "motor" },
@@ -83,25 +81,29 @@ const EDITABLE = new Map(
 )
 
 class DriveElement extends MachineObserver {
-  static observedAttributes = ["drive"]
+  static observedAttributes = ["unit"]
 
   #form
   #unit
 
   watch(machine) {
-    const letter = this.getAttribute("drive") ?? DEFAULT_DRIVE
+    const unit = Number(this.getAttribute("unit") ?? DEFAULT_UNIT),
+      { letter } = machine.drives[unit]
 
-    this.#unit = UNITS[letter.toLowerCase()]
+    this.#unit = unit
 
     this.innerHTML = html`
-      <h2>Drive ${letter.toUpperCase()}</h2>
+      <header>
+        <h2>Drive ${letter}</h2>
+        <colophon-options label="Drive options"></colophon-options>
+      </header>
       <form>
         <div class="fields indicators">${SHUGART_LINES.map(renderReading).join("")}</div>
         <div class="fields indicators">${READINGS.map(renderReading).join("")}</div>
       </form>
     `
 
-    this.#form = this.querySelector("form")
+    this.#form = this.querySelector(":scope > form")
 
     const { signal } = this
     this.addEventListener("focusin", this.onFocusIn.bind(this), { signal })

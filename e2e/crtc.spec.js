@@ -1,8 +1,8 @@
+import { CPC_6128, bootStopped } from "./machine"
 import { expect, test } from "@playwright/test"
-import { bootStopped } from "./machine"
 
-const CPC_6128_TYPE_1 = { element: "colophon-cpc", attributes: 'model="cpc6128" crtc-type="1"' },
-  CPC_6128_TYPE_2 = { element: "colophon-cpc", attributes: 'model="cpc6128" crtc-type="2"' }
+const CPC_6128_TYPE_1 = { ...CPC_6128, attributes: 'machine="cpc6128" crtc-type="1"' },
+  CPC_6128_TYPE_2 = { ...CPC_6128, attributes: 'machine="cpc6128" crtc-type="2"' }
 
 function crtcType(element) {
   return element.evaluate(host => host.machine.crtc.type)

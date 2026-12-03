@@ -34,7 +34,10 @@ class VolumeElement extends MachineObserver {
       { amplifier } = this.host
 
     this.innerHTML = html`
-      <h2>Volume</h2>
+      <header>
+        <h2>Volume</h2>
+        <colophon-options label="Volume options"></colophon-options>
+      </header>
       <div class="levels">
         <input
           type="range"

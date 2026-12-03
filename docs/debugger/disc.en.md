@@ -34,7 +34,7 @@ An image is somebody else's file and is trusted for nothing. [The reader proves 
 
 A refusal is printed under the drawers in the reader's own words — `a sector's data runs past the end of the image`, `the image does not begin like a disc image` — and it leaves that drawer empty. It has to: the bytes the picker just delivered are the very bytes the disc that was in there was reading from, so the old disc cannot survive a new image being laid over it.
 
-A disc named in [the element's own attributes](../cpc.en.md) is refused on another road. It is read while the machine is being built, so a bad one stops the building: no machine arrives, no panel begins watching, and the page stands empty with the reason thrown into the browser's console. That is what a bad snapshot does too.
+A disc [a page puts in](../hardware.en.md) is refused on another road. One standing there when the machine is built is read while it is being built, so a bad one stops the building: no machine arrives, no panel begins watching, and the page stands empty with the reason thrown into the browser's console. That is what a bad snapshot does too. One the page puts in later is refused [with `medium:failed`](../hardware.en.md#when-it-is-refused), and the machine runs on.
 
 One sentence there is the player's own rather than the machine's. A disc is given a megabyte of room, which is five times what a CPC's own discs need and enough for the extended images of protected ones; an image past it is refused before a byte of it is written anywhere.
 
@@ -50,4 +50,4 @@ The drive and the controller rewind with everything else; [the medium does not](
 
 ## Without a disc interface
 
-The 664 and the 6128 have the interface built in. A 464 does not, and gets one plugged into it — with the AMSDOS ROM it brings — only when [the element is given a disc](../cpc.en.md) to start with. A machine with no interface says so under its drawers, and a disc put into one does not even turn: the motor line runs from a port only the interface answers at, so nothing can start it.
+The 664 and the 6128 have the interface in their case, and a 464 had one plugged into it, with the AMSDOS ROM it brings; here a machine has one wherever [the page fits one](../hardware.en.md), whatever its model. A machine with no interface says so under its drawers, and a disc put into one does not even turn: the motor line runs from a port only the interface answers at, so nothing can start it.

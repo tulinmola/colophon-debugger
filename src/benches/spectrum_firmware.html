@@ -9,25 +9,20 @@
     <meta name="theme-color" content="#000000" />
   </head>
   <body>
-    <colophon-spectrum model="spectrum48">
-      <div class="panels">
-        <colophon-controls></colophon-controls>
-        <colophon-monitor zoom="2"></colophon-monitor>
-        <colophon-volume></colophon-volume>
-        <colophon-tape></colophon-tape>
-      </div>
-      <div class="panels">
-        <colophon-z80></colophon-z80>
-        <colophon-disassembly></colophon-disassembly>
-        <colophon-breakpoints></colophon-breakpoints>
-        <colophon-profile></colophon-profile>
-      </div>
-      <div class="panels">
-        <colophon-memory></colophon-memory>
-        <colophon-ula></colophon-ula>
-        <colophon-keyboard></colophon-keyboard>
-      </div>
-    </colophon-spectrum>
+    <colophon-debugger machine="spectrum48">
+      <colophon-deck></colophon-deck>
+      <colophon-controls style="left: 1rem; top: 1rem"></colophon-controls>
+      <colophon-monitor style="left: 1rem; top: 8.8125rem" zoom="2"></colophon-monitor>
+      <colophon-volume style="left: 1rem; top: 45.4375rem"></colophon-volume>
+      <colophon-tape style="left: 1rem; top: 52.0625rem"></colophon-tape>
+      <colophon-z80 style="left: 47.625rem; top: 1rem"></colophon-z80>
+      <colophon-disassembly style="left: 47.625rem; top: 16.4375rem"></colophon-disassembly>
+      <colophon-breakpoints style="left: 47.625rem; top: 35.0625rem"></colophon-breakpoints>
+      <colophon-profile style="left: 47.625rem; top: 46.1875rem"></colophon-profile>
+      <colophon-memory style="left: 83.875rem; top: 1rem"></colophon-memory>
+      <colophon-ula style="left: 83.875rem; top: 21.3125rem"></colophon-ula>
+      <colophon-keyboard style="left: 83.875rem; top: 28.9375rem"></colophon-keyboard>
+    </colophon-debugger>
 
     <script src="/js/index.js" type="module"></script>
   </body>

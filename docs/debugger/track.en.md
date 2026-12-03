@@ -7,12 +7,12 @@ order: 21
 A disc is not a file, and the moment it matters that it is not is when a program is protected. `<colophon-track>` reads one track the way a head finds it: the sectors in the order they come round, what each announces about itself, and what is really recorded behind that announcement.
 
 ```html
-<colophon-track drive="a"></colophon-track>
+<colophon-track unit="0"></colophon-track>
 ```
 
 | Attribute  | Default    | Read                                                                                                  |
 | ---------- | ---------- | ----------------------------------------------------------------------------------------------------- |
-| `drive`    | `a`        | Which drive's disc to read.                                                                           |
+| `unit`     | `0`        | The unit of the drive whose disc to read: `0` for drive A, `1` for drive B.                           |
 | `cylinder` | the head's | Stand on one cylinder and stay there while the head moves off it. Absent, the panel follows the head. |
 | `side`     | the head's | The same for the side.                                                                                |
 | `lines`    | `10`       | How many sectors are shown before the list scrolls.                                                   |

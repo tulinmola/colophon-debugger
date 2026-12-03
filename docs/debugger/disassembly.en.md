@@ -18,7 +18,7 @@ order: 13
 | `fixed`   | absent              | Keeps the listing where it begins, however the processor moves.                                                                             |
 | `label`   | `Disassembly`       | The panel's heading, which is what tells several of them apart.                                                                             |
 
-The three dots at the heading's right hold `Lines`, `Base` and `Fixed`. `Lines` builds the panel again at the height asked for, beginning where `base` says. `Base` and `Fixed` move nothing but the listing, and are the reader's to change while the machine runs: the attributes say where a panel starts, and the reader takes it from there. `Base` always shows where the listing begins now, and takes a name as readily as an address; a name the machine was not given is refused where it is typed, and let go when the menu closes.
+The three dots at the heading's right hold `Label`, `Lines`, `Base` and `Fixed`. `Label` and `Lines` build the panel again under the name or at the height asked for, beginning where `base` says. `Base` and `Fixed` move nothing but the listing, and are the reader's to change while the machine runs: the attributes say where a panel starts, and the reader takes it from there. `Base` always shows where the listing begins now, and takes a name as readily as an address; a name the debugger does not hold is refused where it is typed, and let go when the menu closes.
 
 It reads through the processor's own view of memory, so what it shows is what the processor would fetch. Where a ROM is paged in, the ROM's instructions are what appear: a listing fixed on a routine in the lowest sixteen kilobytes of a CPC shows the firmware whenever the firmware is paged in over it.
 
@@ -72,7 +72,7 @@ One pair of bytes is read back under a name no datasheet gives it. `ED FF` is un
 
 ## The names
 
-Where the machine has been given [a symbol file](symbols.en.md), a `Symbols` switch stands among the panel's options and the listing is read back under the program's own names. Without one the switch is not there at all, and the panel is what it has always been.
+Where the debugger holds [the names of a symbol file](symbols.en.md), a `Symbols` switch stands among the panel's options and the listing is read back under the program's own names. Without one the switch is not there at all, and the panel is what it has always been.
 
 An operand is written as the name of the address it holds: `CALL _renderer_init` where the file has a name for it, `CALL &25C9` where it has none. Every sixteen-bit operand a Z80 instruction carries is an address, so a jump, a call and the address a register pair is loaded from are all read the same way. A byte never is one, and is left as a number.
 

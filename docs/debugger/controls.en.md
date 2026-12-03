@@ -18,7 +18,7 @@ order: 5
 | Slider                                 | Stops the machine and stands it at any moment [the record](record.en.md) holds. |
 | `Now`                                  | Back to the newest moment the record reached.                                   |
 
-The keys are the first line and [the record](record.en.md) is the second: what it reads, and the slider it is read on. The panel takes a line to itself rather than standing in a column of others, and is as wide as what it holds, like every panel here.
+The keys are the first line and [the record](record.en.md) is the second: what it reads, and the slider it is read on. The panel is as wide as what it holds, like every panel here.
 
 The first key wears the machine's state as its sign: ▶ while the machine stands and ▮▮ while it runs, so it always offers whichever the machine is not doing and never stands there doing nothing. While the machine runs the element carries a `running` attribute, and while it stands anywhere but the present it carries a `rewound` one, so a page dressing its own controls has both handles.
 

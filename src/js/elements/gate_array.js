@@ -61,7 +61,10 @@ class GateArrayElement extends MachineObserver {
     const inks = Array.from({ length: PENS + 1 }, renderInk)
 
     this.innerHTML = html`
-      <h2>Gate Array 40010</h2>
+      <header>
+        <h2>Gate Array 40010</h2>
+        <colophon-options label="Gate Array options"></colophon-options>
+      </header>
       <form>
         <div class="fields inks">${inks.join("")}</div>
         <div class="fields pairs">
@@ -100,7 +103,7 @@ class GateArrayElement extends MachineObserver {
       </form>
     `
 
-    this.#form = this.querySelector("form")
+    this.#form = this.querySelector(":scope > form")
     this.#swatches = Array.from(this.querySelectorAll(".swatch"))
     this.#shown = new Int16Array(PENS + 1).fill(-1)
 

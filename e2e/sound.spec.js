@@ -224,7 +224,7 @@ test("a machine's volume set on its element shows on the volume panel and reache
 })
 
 for (const machine of [CPC_6128, SPECTRUM_48, SPECTRUM_PLUS2]) {
-  test(`a <${machine.element} ${machine.attributes}> is heard from the first press on it, with no panel placed in it`, async function ({
+  test(`a <colophon-debugger ${machine.attributes}> is heard from the first press on it, with no panel placed in it`, async function ({
     page
   }) {
     const element = await bootRunning(page, machine, "")
@@ -250,7 +250,7 @@ test("a page not yet pressed is told so, and heard from the first click anywhere
 
   expect(
     await page.evaluate(
-      ({ x, y }) => document.elementFromPoint(x, y).closest("colophon-cpc"),
+      ({ x, y }) => document.elementFromPoint(x, y).closest("colophon-debugger"),
       beside
     )
   ).toBeNull()
@@ -282,8 +282,11 @@ test("a machine built on a page pressed already is heard with no press, and tell
   const element = await bootStopped(page, withAttributes(CPC_6128, "muted"))
 
   await element.click()
-  await page.evaluate(function ({ element: name, attributes }) {
-    document.body.insertAdjacentHTML("beforeend", `<${name} ${attributes}></${name}>`)
+  await page.evaluate(function ({ attributes }) {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<colophon-debugger ${attributes}></colophon-debugger>`
+    )
   }, SPECTRUM_48)
 
   await expectDelivering(page)
@@ -322,7 +325,7 @@ test("a machine rebooted on a page not yet pressed lays one notice", async funct
   await element.evaluate(function (host) {
     return new Promise(function (resolve) {
       host.addEventListener("machine:ready", () => resolve(), { once: true })
-      host.setAttribute("model", "cpc464")
+      host.setAttribute("machine", "cpc464")
     })
   })
 

@@ -28,7 +28,10 @@ class TapeElement extends MachineObserver {
     this.#driven = driven
 
     this.innerHTML = html`
-      <h2>Tape</h2>
+      <header>
+        <h2>Tape</h2>
+        <colophon-options label="Tape options"></colophon-options>
+      </header>
       <div class="deck">
         <output name="name" aria-label="The tape in the deck" aria-live="off"> </output>
         <progress
@@ -64,8 +67,10 @@ class TapeElement extends MachineObserver {
 
     this.#picker.accept = formats
 
-    const { signal } = this
-    this.addEventListener("click", this.onClick.bind(this), { signal })
+    const { signal } = this,
+      deck = this.querySelector(".deck")
+
+    deck.addEventListener("click", this.onClick.bind(this), { signal })
     this.addEventListener("change", this.onChanged.bind(this), { signal })
 
     machine.addEventListener("machine:changed", () => this.#render(machine), { signal })

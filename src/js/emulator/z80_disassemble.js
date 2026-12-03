@@ -162,7 +162,7 @@ export function disassemble(peek, address, nameOf = null) {
     return `LD ${operand(y)},${operand(z)}`
   }
 
-  function stackAndJumps(y, p, q) {
+  function stackAndJumps(_y, p, q) {
     if (q == 0) {
       return `POP ${pair(RP2, p)}`
     }

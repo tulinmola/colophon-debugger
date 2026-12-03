@@ -8,7 +8,7 @@ test("the speed chosen in the controls is the speed the machine runs at", async 
 
   expect(await element.evaluate(host => host.machine.speed)).toBe(1)
 
-  await page.locator("colophon-controls colophon-options button").click()
+  await page.locator("colophon-controls colophon-options > button").click()
   await page.locator('colophon-controls select[name="speed"]').selectOption("8")
 
   expect(await element.evaluate(host => host.machine.speed)).toBe(8)

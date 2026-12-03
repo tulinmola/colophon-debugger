@@ -1,17 +1,17 @@
 ---
 title: The debugger
 description: The panels the debugger is made of, what they share, and why none of them is built into the machine.
-order: 3
+order: 4
 ---
 
-The debugger is not one element but a collection of them, each watching one part of the machine. The element that builds the machine — [`<colophon-cpc>`](../cpc.en.md) or [`<colophon-spectrum>`](../spectrum.en.md) — holds it; every panel here is placed inside it and finds it by looking upward. Keep the panels a game under study asks for and discard the rest — [a whole page](../index.en.md#carrying-it-into-a-page) is set out on the page before this one, and it is meant to be copied and cut down.
+The debugger is not one element but a collection of them, each watching one part of the machine, and one more around them all: `<colophon-debugger>`, which builds the machine — [a CPC](../cpc.en.md) or [a Spectrum](../spectrum.en.md) — holds it, and holds [the names](#the-names-a-program-was-written-with) the program was written with. Every panel here is placed inside it and finds it by looking upward. Keep the panels a game under study asks for and discard the rest — [a whole page](../index.en.md#carrying-it-into-a-page) is set out where the player is introduced, and it is meant to be copied and cut down.
 
 ```html
-<colophon-cpc model="cpc6128" snapshot="game.sna">
+<colophon-debugger machine="cpc6128" snapshot="game.sna">
   <colophon-controls></colophon-controls>
   <colophon-monitor zoom="1.5"></colophon-monitor>
   <colophon-z80></colophon-z80>
-</colophon-cpc>
+</colophon-debugger>
 ```
 
 ## The panels
@@ -39,6 +39,41 @@ The debugger is not one element but a collection of them, each watching one part
 
 One page here answers to no element: [the record](record.en.md) is the machine's own recent past, which the controls move through and which the screen and the memory reach into to say where a byte came from.
 
+## Where the panels stand
+
+A panel stands on its spot: its own `left` and `top`, written in its style as CSS writes them and measured from the debugger's corner in `rem`, the unit its gap and padding are kept in. A panel given no spot is set in a row below those that have one, wrapping at the debugger's edge, and stays in that row until a panel is moved; then every panel is set where it stands.
+
+```html
+<colophon-debugger machine="cpc6128">
+  <colophon-controls style="left: 1rem; top: 1rem"></colophon-controls>
+  <colophon-monitor style="left: 1rem; top: 9rem" zoom="1.5"></colophon-monitor>
+  <colophon-z80 style="left: 40rem; top: 1rem"></colophon-z80>
+  <colophon-disassembly></colophon-disassembly>
+</colophon-debugger>
+```
+
+Nothing covers anything. Panels are settled in the order of their spots, top to bottom and then left to right, and each stands on its spot unless one settled before it would cover it; then it makes way, down or right, whichever is the shorter way out, and goes back to its spot once there is room for it again. So a panel that grows — a deeper listing, a larger zoom, longer lines — moves what stands after it, and is moved by what stands before it. Making way changes no spot, so a page that grows and shrinks again is the page it was. The debugger's `gap` is how far apart the panels keep, and its `padding` how far in from its edge.
+
+A panel is moved by its heading. Dragged, it follows the pointer and whatever it would cover makes way for it; let go, it stands there, and whatever made way stays where it went. Within 16 pixels of lining up with the debugger's left or top edge or with another panel — edge on edge, or a gap apart — it is drawn onto the alignment, and a line marks it: white where the alignment holds once the panel is let go, red where it does not, because the panel would land elsewhere or what it lines up with would make way for it. A press that does not move is only a click, and a control in a heading is still a control.
+
+`Close`, at the foot of every panel's [menu](#options-in-the-heading), takes the panel away. It takes the reading and not the hardware: a drive whose panel is closed is still connected, and its disc is still in it. Whatever made way for the closed panel goes back to its spot. A panel moved or closed on a page written by hand stays so until the page is loaded again; [a session](../sessions.en.md) keeps it.
+
+## The names a program was written with
+
+What the debugger knows of the program, and the machine does not, is held by `<colophon-debugger>` beside the machine it builds. Today that is the names the program was written with, read from the file its `symbols` attribute names, and every panel inside draws on the same names; a debugger with no file named has panels that know no names, and is otherwise the same page.
+
+```html
+<colophon-debugger machine="cpc6128" snapshot="game.sna" symbols="game.noi">
+  <colophon-disassembly></colophon-disassembly>
+</colophon-debugger>
+```
+
+| Attribute | Default | Read                                                                                                                                                                                                                          |
+| --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `symbols` | —       | A file of named addresses, fetched relative to the page, under which the program can be read back. [Which dialect it is in](symbols.en.md#the-files-it-reads) is settled by the file itself rather than by what it is called. |
+
+The names belong to the program and not to the board, so a machine rebuilt keeps them, and they are read apart from it: `symbols` changed on a living page leaves the machine running. Once the file is read the debugger announces `symbols:ready`, and every panel inside is built again around the new names. A file that cannot be read as names is refused by name with `symbols:failed`, whose `detail` is the error, and the panels go on without names.
+
 ## Nothing is added to the machine
 
 A debugger usually works by putting apparatus inside the thing it is measuring. This one does not, because it does not have to. The machine is a step function whose every chip is a plain structure anyone may read, and the bus is the value each tick already returns. There is nothing to install and nothing to switch on: the panels read what is there anyway, and a machine with no panels watching it is the same machine running at the same speed.
@@ -55,7 +90,7 @@ The disc is where that shows most plainly, because a disc is three things and no
 
 Every panel draws on the machine's own events rather than on a clock of its own, and writes only what has changed. A selection being dragged across a dump and a value half typed into a field both survive the machine running underneath them.
 
-A panel also follows its attributes: change one on a living page and the panel rebuilds itself around the new value, letting go of anything the old value meant — a selection over it, a focus within it. The page is the session, and it stays true when edited as easily as when it was declared. An attribute is a session fact that changes at a reader's pace; a value that moves with the machine is the machine's, and never an attribute's.
+A panel also follows its attributes: change one on a living page and the panel rebuilds itself around the new value, letting go of anything the old value meant — a selection over it, a focus within it. The page is the state, and it stays true when edited as easily as when it was declared. An attribute is a reader's choice that changes at a reader's pace; a value that moves with the machine is the machine's, and never an attribute's.
 
 A value the reader can change is a form control, and the platform carries the editing. A change reaches the machine when the control says it is committed and at no other moment, so a half-typed value is never written and a value the control refuses is never written either. A field holding focus is left alone by the redraw. Escape returns a panel to what the machine holds, committing nothing.
 
@@ -85,11 +120,11 @@ Nothing is offered by the right button alone. Every one of them can be reached a
 
 A panel's options ride in its heading rather than in its body, where they would cost it height and move whatever stands beneath it. What stands in that heading in the open and what is folded behind the three dots at its right is settled by one question: whether a reader must see it while working.
 
-The heading carries what must be seen. A control that acts on what a panel holds stays with what it holds — the pencil and the cross beside a mark, the `+` that makes one, which is the same control for a mark that does not exist yet; the funnel above the symbols, because a narrowed list must say it is narrowed, and the count beside the heading says it alongside. Everything else is behind the dots: what sets how a panel reads, and what a panel does with itself. A panel with nothing to offer carries no dots at all — a mark that opened on nothing would be worse than no mark, and not every panel here has something to set.
+The heading carries what must be seen. A control that acts on what a panel holds stays with what it holds — the pencil and the cross beside a mark, the `+` that makes one, which is the same control for a mark that does not exist yet; the funnel above the symbols, because a narrowed list must say it is narrowed, and the count beside the heading says it alongside. Everything else is behind the dots: what sets how a panel reads, and what a panel does with itself. Every panel carries them, because every panel can at least be closed.
 
 What stands behind the dots is not a list of commands but the panel's own controls, written as the controls they are: a circle takes one of the choices, a square takes any of them, and a field takes a value the platform refuses if it is wrong. A menu closed on a value half typed or refused lets it go, and the field shows what the panel holds again: Escape commits nothing, and a click elsewhere commits what the field holds, as leaving any field does.
 
-The recorder is the case that proves the rule. A recorder that is not recording is a possibility rather than a fact, so it waits behind the dots and takes no room in a heading it would sit inert in for the whole session. A recorder that is recording is a fact, so the dots themselves turn red and stay red until it stops. What must be seen is seen without opening anything, and what must be reached is one press away.
+The recorder is the case that proves the rule. A recorder that is not recording is a possibility rather than a fact, so it waits behind the dots and takes no room in a heading it would sit inert in for as long as the page is open. A recorder that is recording is a fact, so the dots themselves turn red and stay red until it stops. What must be seen is seen without opening anything, and what must be reached is one press away.
 
 Most of what stands there is an attribute, and where it is, setting it in the menu and writing it into the page are one act arriving by two roads: a panel tuned by hand still describes itself, and can be read back off the element exactly as it was declared. The rest is the panel's own and belongs nowhere else — how a listing is read, the act of beginning a recording. That is what separates these options from [the right button](#the-right-button), which is always a shortcut and never the only road.
 

@@ -2,9 +2,7 @@ import { hex, html, write } from "../lang"
 import { Floppy } from "../emulator/floppy"
 import { MachineObserver } from "./machine_observer"
 
-const UNITS = { a: 0, b: 1 }
-
-const DEFAULT_DRIVE = "a"
+const DEFAULT_UNIT = 0
 
 const DEFAULT_LINES = 10
 
@@ -82,7 +80,7 @@ function describeTrack(track) {
 }
 
 class TrackElement extends MachineObserver {
-  static observedAttributes = ["drive", "cylinder", "side", "lines"]
+  static observedAttributes = ["unit", "cylinder", "side", "lines"]
 
   #at
   #body
@@ -93,12 +91,12 @@ class TrackElement extends MachineObserver {
   #unit
 
   watch(machine) {
-    const letter = this.getAttribute("drive") ?? DEFAULT_DRIVE,
+    const unit = Number(this.getAttribute("unit") ?? DEFAULT_UNIT),
       cylinder = this.getAttribute("cylinder"),
       side = this.getAttribute("side"),
       lines = this.getAttribute("lines") ?? DEFAULT_LINES
 
-    this.#unit = UNITS[letter.toLowerCase()]
+    this.#unit = unit
     this.#pinnedCylinder = cylinder == null ? null : Number(cylinder)
     this.#pinnedSide = side == null ? null : Number(side)
 
@@ -106,6 +104,7 @@ class TrackElement extends MachineObserver {
       <header>
         <h2>Track</h2>
         <output name="at"> </output>
+        <colophon-options label="Track options"></colophon-options>
       </header>
       <output name="layout"> </output>
       <div class="list">

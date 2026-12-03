@@ -7,12 +7,12 @@ order: 19
 Between a controller and a disc there is a machine with moving parts, turning at a speed nothing else here keeps. `<colophon-drive>` is that mechanism: whether the motor turns, where the head stands, and what the drive is telling the controller about itself.
 
 ```html
-<colophon-drive drive="a"></colophon-drive>
+<colophon-drive unit="0"></colophon-drive>
 ```
 
-| Attribute | Default | Read                                                                                            |
-| --------- | ------- | ----------------------------------------------------------------------------------------------- |
-| `drive`   | `a`     | `a` for the machine's own one-headed drive, `b` for the connector for a second, two-headed one. |
+| Attribute | Default | Read                                                                                                                                                      |
+| --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unit`    | `0`     | The controller's unit the drive stands on: `0`, drive A, the machine's own one-headed drive, or `1`, drive B, the connector for a second, two-headed one. |
 
 ## The lines
 

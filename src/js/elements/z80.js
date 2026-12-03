@@ -68,7 +68,10 @@ class Z80Element extends MachineObserver {
 
   watch(machine) {
     this.innerHTML = html`
-      <h2>Z80</h2>
+      <header>
+        <h2>Z80</h2>
+        <colophon-options label="Z80 options"></colophon-options>
+      </header>
       <form>
         <div class="fields pairs">
           ${[
@@ -109,7 +112,7 @@ class Z80Element extends MachineObserver {
       </form>
     `
 
-    this.#form = this.querySelector("form")
+    this.#form = this.querySelector(":scope > form")
 
     const { signal } = this
     this.addEventListener("focusin", this.onFocusIn.bind(this), { signal })

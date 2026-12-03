@@ -73,6 +73,34 @@ function writeFitted(node, text, room) {
   }
 }
 
+function fileNameFrom(url) {
+  const { protocol, pathname, hash } = new URL(url, document.baseURI)
+
+  if (protocol == "blob:") {
+    const fragment = hash.slice(1)
+
+    return decodeURIComponent(fragment)
+  }
+
+  return pathname.slice(pathname.lastIndexOf("/") + 1)
+}
+
+// A custom element carries none of its properties until it is upgraded, and
+// the one holding the machine may be defined after the one looking for it.
+async function closestWith(element, property) {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    if (node.localName.includes("-")) {
+      await customElements.whenDefined(node.localName)
+    }
+
+    if (property in node) {
+      return node
+    }
+  }
+
+  return null
+}
+
 function download(blob, name) {
   const url = URL.createObjectURL(blob),
     link = document.createElement("a")
@@ -85,4 +113,17 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
-export { bit, download, escapeHtml, fitText, hex, html, resetValue, write, writeFitted, writeValue }
+export {
+  bit,
+  closestWith,
+  download,
+  escapeHtml,
+  fileNameFrom,
+  fitText,
+  hex,
+  html,
+  resetValue,
+  write,
+  writeFitted,
+  writeValue
+}

@@ -10,10 +10,14 @@ It will not stop at watching. Colophon's machine is stepped one clock at a time 
 
 ## The element
 
-There is no player yet, only the page that will hold one. The shape it is built toward is a single tag:
+There is no player yet, only the page that will hold one. The shape it is built toward is a single tag, with [the hardware](docs/hardware.en.md) written inside it as the debugger has it:
 
 ```html
-<colophon-player machine="cpc464" disc="foo.dsk"></colophon-player>
+<colophon-player machine="cpc6128">
+  <colophon-disc-interface>
+    <colophon-disc-drive unit="0" src="foo.dsk"></colophon-disc-drive>
+  </colophon-disc-interface>
+</colophon-player>
 ```
 
 A machine to build, a disc or a snapshot to start it from, and a canvas showing what its monitor shows.
@@ -39,7 +43,7 @@ The firmware images are fetched by `npm run roms:fetch` and never committed. Bot
 
 ## Documentation
 
-The player's documentation lives in `docs/`, beside the code it describes, and is gathered and published by [The Colophon Project](https://github.com/tulinmola/colophon-project). [The debugger](docs/debugger/index.en.md) sets out the panels and what each one reads; [the CPC](docs/cpc.en.md) and [the Spectrum](docs/spectrum.en.md) are the machines it builds, and the elements that build them.
+The player's documentation lives in `docs/`, beside the code it describes, and is gathered and published by [The Colophon Project](https://github.com/tulinmola/colophon-project). [The debugger](docs/debugger/index.en.md) sets out the panels and what each one reads; [the CPC](docs/cpc.en.md) and [the Spectrum](docs/spectrum.en.md) are the machines it builds, and [the hardware](docs/hardware.en.md) is what is fitted and connected to them.
 
 ## Releasing
 
