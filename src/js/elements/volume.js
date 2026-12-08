@@ -59,7 +59,7 @@ class VolumeElement extends MachineObserver {
     this.#meters = Array.from(this.querySelectorAll("meter"))
     this.#readings = this.#meters.map(() => FLOOR_DECIBELS)
 
-    if (amplifier == null) {
+    if (!amplifier) {
       this.#writeVolume({ volume: FLOOR_DECIBELS, muted: false })
       this.#fader.disabled = true
       this.#fader.title = "Sound cannot be played on this page"
@@ -102,8 +102,8 @@ class VolumeElement extends MachineObserver {
     this.#readAt = now
 
     for (let channel = 0; channel < this.#meters.length; channel++) {
-      const peak = peaks == null ? -Infinity : decibelsOf(peaks[channel]),
-        held = peaks == null ? -Infinity : this.#readings[channel] - fallen,
+      const peak = peaks ? decibelsOf(peaks[channel]) : -Infinity,
+        held = peaks ? this.#readings[channel] - fallen : -Infinity,
         reading = Math.max(FLOOR_DECIBELS, peak, held),
         meter = this.#meters[channel],
         shown = Math.round(reading)

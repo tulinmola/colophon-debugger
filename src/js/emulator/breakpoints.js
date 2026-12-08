@@ -44,7 +44,7 @@ export class Breakpoints extends EventTarget {
   // replace it and leave with it, and one inside its range would stop a machine
   // whose mark the reader disarmed.
   addOnce(address, label) {
-    if (this.covering(address, "execute") == null) {
+    if (!this.covering(address, "execute")) {
       this.add(address, "execute", { label, once: true })
     }
   }

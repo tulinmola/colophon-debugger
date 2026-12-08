@@ -1,0 +1,87 @@
+colophon-session {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+
+  > header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid $line;
+    white-space: nowrap;
+
+    .back {
+      color: $dim;
+      text-decoration: none;
+
+      &:hover {
+        color: $foreground;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
+
+    .name {
+      @include text-field;
+
+      field-sizing: content;
+      min-width: 6ch;
+      max-width: 36ch;
+      background: transparent;
+      border-color: transparent;
+      font: 600 $text-xl $main-font;
+      line-height: 1.25;
+
+      &:hover {
+        border-color: $line;
+      }
+
+      &:focus {
+        background: $well;
+      }
+    }
+
+    .machine,
+    [data-action="add"] {
+      @include key;
+    }
+
+    .machine {
+      span:first-child {
+        font-weight: 600;
+      }
+    }
+
+    .starts {
+      color: $dim;
+      font: $text-xs $data-font;
+    }
+
+    .caret {
+      color: $dim;
+      font-size: $text-3xs;
+    }
+
+    [role="status"] {
+      flex: 1;
+      margin: 0;
+      overflow: hidden;
+      color: $invalid;
+      text-overflow: ellipsis;
+    }
+
+    .hint {
+      color: $dim;
+      font-size: $text-s;
+    }
+  }
+
+  > .bench {
+    flex: 1;
+    overflow: auto;
+  }
+}

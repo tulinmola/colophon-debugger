@@ -116,6 +116,8 @@ What answers is not a panel either. The list of actions and the breakpoint form 
 
 Nothing is offered by the right button alone. Every one of them can be reached another way, so the menu is a shortcut and never the only road.
 
+The list opens with its first action under the keyboard. The arrows move between its actions, `Home` and `End` go to the first and the last, `Enter` takes the one standing and `Escape` closes the list having taken none.
+
 ## Options in the heading
 
 A panel's options ride in its heading rather than in its body, where they would cost it height and move whatever stands beneath it. What stands in that heading in the open and what is folded behind the three dots at its right is settled by one question: whether a reader must see it while working.

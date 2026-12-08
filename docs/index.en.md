@@ -46,7 +46,7 @@ The debugger travels as two files, each pinned to a version that cannot change u
 </html>
 ```
 
-The stylesheet dresses the page and not only the elements: it resets the document and sets the body's colour and type, which is why the page above holds nothing else. Given no spot of their own, the panels stand in a row that wraps at the debugger's edge; how a page sets each one where it wants it is [where the panels stand](debugger/index.en.md#where-the-panels-stand), with the debugger.
+The stylesheet dresses the page and not only the elements: it resets the document and sets the body's colour and type — Inter for words and JetBrains Mono for figures, both carried inside it in their Latin letters, so that nothing is fetched from anywhere else — which is why the page above holds nothing else. Given no spot of their own, the panels stand in a row that wraps at the debugger's edge; how a page sets each one where it wants it is [where the panels stand](debugger/index.en.md#where-the-panels-stand), with the debugger.
 
 The machine is heard as it runs, once its reader has pressed something on the page; until then a notice in the corner of the window asks for a press, and `muted` on the debugger keeps it quiet. [When it is heard](cpc.en.md#when-the-machine-is-heard) is set out with the CPC's sound.
 

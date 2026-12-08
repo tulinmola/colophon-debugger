@@ -30,7 +30,7 @@ function createStores(event) {
 }
 
 function open() {
-  if (opened == null) {
+  if (!opened) {
     const request = indexedDB.open(DATABASE, VERSION)
 
     request.addEventListener("upgradeneeded", createStores)
@@ -46,30 +46,41 @@ async function begin(stores, mode) {
   return database.transaction(stores, mode)
 }
 
-function newSession({ name, model, attributes, discInterface }) {
-  const family = familyOf(model),
-    given = Object.entries(attributes).filter(([, value]) => value != ""),
-    panels = STARTING_PANELS.map(function (localName) {
-      const { attributes: starting = {} } = family.panels.find(
-        panel => panel.localName == localName
-      )
+function uniqueName(base, kept) {
+  const taken = new Set(kept.map(session => session.name))
 
-      return { localName, attributes: starting }
+  let name = base
+  for (let count = 2; taken.has(name); count++) {
+    name = `${base} (${count})`
+  }
+
+  return name
+}
+
+function newSession({ name, model, discInterface, panels }) {
+  const family = familyOf(model),
+    localNames = new Set([...STARTING_PANELS, ...panels]),
+    starting = Array.from(localNames, function (localName) {
+      const { attributes = {} } = family.panels.find(panel => panel.localName == localName)
+
+      return { localName, attributes }
     })
 
   return {
     name,
-    machine: { attributes: { machine: model, ...Object.fromEntries(given) }, discInterface },
-    panels,
-    breakpoints: []
+    machine: { attributes: { machine: model }, discInterface },
+    panels: starting,
+    breakpoints: [],
+    openedAt: Date.now()
   }
 }
 
 async function all() {
   const transaction = await begin("sessions", "readonly"),
-    request = transaction.objectStore("sessions").getAll()
+    request = transaction.objectStore("sessions").getAll(),
+    kept = await settled(request)
 
-  return settled(request)
+  return kept.sort((one, other) => other.openedAt - one.openedAt)
 }
 
 async function find(id) {
@@ -86,16 +97,34 @@ async function filesOf(id) {
   return settled(request)
 }
 
-async function add(settings, files) {
+async function put(session, files) {
   const transaction = await begin(["sessions", "files"], "readwrite"),
-    session = newSession(settings),
-    request = transaction.objectStore("sessions").add(session),
+    request = transaction.objectStore("sessions").put(session),
     id = await settled(request)
 
   transaction.objectStore("files").put(files, id)
   await finished(transaction)
 
   return id
+}
+
+async function add(settings, files) {
+  const kept = await all(),
+    name = uniqueName(settings.name, kept),
+    session = newSession({ ...settings, name })
+
+  return put(session, files)
+}
+
+async function duplicate(id) {
+  const session = await find(id),
+    files = await filesOf(id),
+    kept = await all()
+
+  delete session.id
+  session.name = uniqueName(`${session.name} copy`, kept)
+
+  return put(session, files)
 }
 
 // A session another tab has removed meanwhile stays removed.
@@ -133,4 +162,4 @@ async function remove(id) {
   return finished(transaction)
 }
 
-export const sessions = { all, find, filesOf, add, save, saveFiles, remove }
+export const sessions = { all, find, filesOf, add, duplicate, put, save, saveFiles, remove }

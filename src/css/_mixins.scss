@@ -1,0 +1,120 @@
+@use "settings" as *;
+
+// A hairline to read, on a target wide enough to catch.
+@function thumb($colour) {
+  @return linear-gradient(90deg, transparent 4px, $colour 4px 7px, transparent 7px);
+}
+
+$thumb: thumb($foreground);
+$thumb-changed: thumb($changed);
+
+@mixin fader {
+  appearance: none;
+  background: none;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 1px;
+    background: $edge;
+  }
+
+  &::-moz-range-track {
+    height: 1px;
+    background: $edge;
+  }
+
+  &::-webkit-slider-thumb {
+    width: 11px;
+    height: 1.1rem;
+    margin-top: -0.55rem;
+    appearance: none;
+    background: $thumb;
+    border: 0;
+  }
+
+  &::-moz-range-thumb {
+    width: 11px;
+    height: 1.1rem;
+    background: $thumb;
+    border: 0;
+    border-radius: 0;
+  }
+
+  &:focus-visible {
+    outline: 1px solid $accent;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: $disabled-opacity;
+  }
+}
+
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid $accent;
+  outline-offset: $offset;
+}
+
+@mixin key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  background: $raised;
+  border: 1px solid $edge;
+  border-radius: $control-radius;
+  color: $foreground;
+  font: 500 $text-s $main-font;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $hover-edge;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    opacity: $disabled-opacity;
+    cursor: default;
+  }
+}
+
+@mixin text-field {
+  padding: 0.15rem 0.4rem;
+  background: $well;
+  border: 1px solid $edge;
+  border-radius: $small-radius;
+  color: $foreground;
+  font: inherit;
+
+  &:focus {
+    outline: none;
+    border-color: $accent;
+  }
+
+  &:invalid {
+    border-color: $invalid;
+  }
+}
+
+@mixin card {
+  background: $card;
+  border: 1px solid $line;
+  border-radius: $radius;
+  box-shadow: $shadow;
+}
+
+@mixin popup {
+  background: $popup;
+  border: 1px solid $edge;
+  border-radius: $radius;
+  box-shadow: $popup-shadow;
+  color: $foreground;
+}

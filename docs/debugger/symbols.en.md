@@ -14,7 +14,7 @@ A program is written in names and runs as addresses. Whatever turned the one int
 | --------- | ------- | --------------------------------------------------------------------------------------------------------------------- |
 | `lines`   | `16`    | How many names stand in view at once. The rest are scrolled to, and the panel keeps this height however few are left. |
 
-The three dots at the heading's right hold `lines`, and the panel is built again at the height asked for.
+The three dots at the heading's right hold `lines`, and the panel is built again at the height asked for. They hold the file the names are read from too, as [reading another file](#reading-another-file) sets out.
 
 The names are not the panel's, nor the machine's. They are [the debugger's](index.en.md#the-names-a-program-was-written-with), read from the file its `symbols` attribute names, and every panel that can use them draws on the same list — [the disassembly](disassembly.en.md#the-names) reads its listing back with them. A page that gives no symbol file may still place this panel, and it stands there counting nothing.
 
@@ -39,6 +39,10 @@ wait_vblank_start               01:4000
 ```
 
 A section number or an `A` marks a place; an `E`, an `R` or an `S` marks a value. It is the table sorted by name that is read, and never the one sorted by value, where a colour and a routine stand side by side and nothing tells them apart.
+
+## Reading another file
+
+`Read names from a file…` opens the reader's own file picker, offering the `.noi`, `.lst` and `.sym` files the debugger reads, and gives the one chosen to the debugger as its `symbols` would name it: the names are read, and every panel is built again around them, while the machine runs on. `Forget them`, there while the debugger has a file of names, takes it away, and the panels go on without names. A [session](../sessions.en.md) keeps whichever file was read last.
 
 ## What is left out
 

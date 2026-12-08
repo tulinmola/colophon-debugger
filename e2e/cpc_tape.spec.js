@@ -177,7 +177,9 @@ test("a Spectrum's own tape is refused by this deck", async function ({ page }) 
   expect(refused.problem).toContain("a Spectrum's alone")
 })
 
-test("the deck panel offers no key where the machine holds PLAY down", async function ({ page }) {
+test("the deck panel offers no key where the machine holds PLAY down, and its picker offers the CPC's tapes", async function ({
+  page
+}) {
   const element = await bootStopped(page, CPC_464, "<colophon-tape></colophon-tape>")
 
   const panel = page.locator("colophon-tape")
@@ -189,5 +191,13 @@ test("the deck panel offers no key where the machine holds PLAY down", async fun
   await element.evaluate(host => host.machine.changed())
 
   await expect(panel.locator('output[name="name"]')).toHaveText("test.cdt")
-  await expect(panel.locator('input[type="file"]')).toHaveAttribute("accept", ".cdt,.tzx")
+
+  const choosing = page.waitForEvent("filechooser")
+
+  await panel.locator('[data-action="insert"]').click()
+
+  const chooser = await choosing,
+    picker = await chooser.element()
+
+  expect(await picker.getAttribute("accept")).toBe(".cdt,.tzx")
 })

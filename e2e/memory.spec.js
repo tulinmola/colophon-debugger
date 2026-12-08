@@ -99,7 +99,7 @@ test("each memory panel is offered under its label, and only the one chosen is s
     "Show in Screen <C000>"
   ])
 
-  await page.getByRole("button", { name: "Show in Screen <C000>" }).click()
+  await page.getByRole("menuitem", { name: "Show in Screen <C000>" }).click()
   await expect(addresses(screen).first()).toHaveText("3D60")
   await expect(screen.locator(".row").nth(8).locator(".bytes span").nth(32)).toHaveClass(/found/u)
   await expect(screen.locator(".bytes input")).toBeFocused()

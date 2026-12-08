@@ -39,9 +39,9 @@ export class Machine extends EventTarget {
   #presentCount = 0
   #pressedAt = new Map()
   #profiledNames
-  #profiling = null
+  #profiling
   #ram
-  #request = null
+  #request
   #soundStart
   #tape
   #writes
@@ -50,7 +50,7 @@ export class Machine extends EventTarget {
   // How many of the machine's milliseconds are run for each of the reader's.
   speed = 1
 
-  trap = null
+  trap
 
   // The module's memory never grows (player.c holds all of it in fixed
   // storage), so the views taken here stay valid for the machine's life.
@@ -163,10 +163,10 @@ export class Machine extends EventTarget {
 
     this.#profiling = profiling
 
-    if (profiling == null) {
-      this.#module._player_clear_profiling()
-    } else {
+    if (profiling) {
       this.#module._player_set_profiling(start, PROFILING_MODES[mode], end ?? start)
+    } else {
+      this.#module._player_clear_profiling()
     }
   }
 
@@ -559,7 +559,7 @@ export class Machine extends EventTarget {
       const physical = this.#module._player_physical_of(at),
         writer = this.findWrite(physical, ticks)
 
-      if (writer == null) {
+      if (!writer) {
         continue
       }
 

@@ -77,11 +77,11 @@ class Z80Element extends MachineObserver {
           ${[
             renderRegister("AF", "Accumulator and flags", ["a", "f"]),
             renderRegister("AF'", "Shadow AF", ["a_", "f_"]),
-            renderRegister("BC", null, ["b", "c"]),
+            renderRegister("BC", "", ["b", "c"]),
             renderRegister("BC'", "Shadow BC", ["b_", "c_"]),
-            renderRegister("DE", null, ["d", "e"]),
+            renderRegister("DE", "", ["d", "e"]),
             renderRegister("DE'", "Shadow DE", ["d_", "e_"]),
-            renderRegister("HL", null, ["h", "l"]),
+            renderRegister("HL", "", ["h", "l"]),
             renderRegister("HL'", "Shadow HL", ["h_", "l_"])
           ].join("")}
         </div>

@@ -1,0 +1,20 @@
+// Latin alone: in library mode Vite inlines every asset into the stylesheet, whatever
+// its size (https://vite.dev/config/build-options#build-assetsinlinelimit), and the
+// other subsets would outweigh the rest of the package.
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}

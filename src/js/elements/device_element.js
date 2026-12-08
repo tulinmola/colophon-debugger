@@ -1,14 +1,23 @@
+import { FileAttribute, closestWith } from "../lang"
 import { Element } from "./element"
-import { closestWith } from "../lang"
 import { readMedium } from "../emulator"
 
 export class DeviceElement extends Element {
   static observedAttributes = ["src"]
 
-  #found = null
-  #inside = null
-  #medium = null
-  #src = null
+  #found
+  #inside
+  #medium
+  #src
+  #srcAttribute = new FileAttribute(this, "src")
+
+  get file() {
+    return this.#srcAttribute.file
+  }
+
+  set file(file) {
+    this.#srcAttribute.file = file
+  }
 
   get medium() {
     return this.#medium
@@ -37,7 +46,7 @@ export class DeviceElement extends Element {
     }
 
     const inside = this.#inside,
-      inThisMachine = inside != null && inside.machine == host.machine,
+      inThisMachine = inside && inside.machine == host.machine,
       unchanged = inThisMachine && inside.unit == this.unit && inside.src == src
 
     if (unchanged) {
@@ -48,7 +57,7 @@ export class DeviceElement extends Element {
       this.#takeOut()
     }
 
-    if (host.machine == null) {
+    if (!host.machine) {
       host.mediaChanged()
     } else if (src) {
       this.#arrive(host, signal)
@@ -64,11 +73,17 @@ export class DeviceElement extends Element {
     }
   }
 
-  putInto(machine, { bytes, name }) {
-    const unit = this.unit
+  // A src the page wrote and the machine refuses stops the building.
+  putIntoBuilt(machine, medium) {
+    try {
+      this.#putInto(machine, medium)
+    } catch (error) {
+      if (!this.file) {
+        throw error
+      }
 
-    this.insert(machine, bytes, name, unit)
-    this.#inside = { machine, unit, src: this.#src }
+      this.#refuse(error)
+    }
   }
 
   async #arrive(host, signal) {
@@ -82,24 +97,41 @@ export class DeviceElement extends Element {
         return
       }
 
-      this.putInto(machine, medium)
+      this.#putInto(machine, medium)
       machine.changed()
     } catch (error) {
       if (signal.aborted) {
         return
       }
 
-      const failed = new CustomEvent("medium:failed", { bubbles: true, detail: error })
-      this.dispatchEvent(failed)
+      this.#refuse(error)
 
       throw error
     }
   }
 
+  #putInto(machine, { bytes, name }) {
+    const unit = this.unit
+
+    this.insert(machine, bytes, name, unit)
+    this.#inside = { machine, unit, src: this.#src }
+  }
+
+  // A reader's file is let go, so that nothing is built from it again.
+  #refuse(error) {
+    const failed = new CustomEvent("medium:failed", { bubbles: true, detail: error })
+
+    if (this.file) {
+      this.file = null
+    }
+
+    this.dispatchEvent(failed)
+  }
+
   #leave(host) {
     const inside = this.#inside
 
-    if (inside != null && inside.machine == host.machine) {
+    if (inside && inside.machine == host.machine) {
       this.#takeOut()
     } else {
       host.mediaChanged()

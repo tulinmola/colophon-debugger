@@ -12,7 +12,7 @@ class DiscDriveElement extends DeviceElement {
   insert(machine, bytes, name, unit) {
     const drive = machine.drives[unit]
 
-    if (drive == null) {
+    if (!drive) {
       throw new Error(`No drive stands on unit ${unit}`)
     }
 

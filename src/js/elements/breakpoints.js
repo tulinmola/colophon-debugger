@@ -185,10 +185,7 @@ class BreakpointsElement extends MachineObserver {
       writeValue(found.armed, entry.enabled)
 
       const hit =
-        trap != null &&
-        trap.kind == entry.kind &&
-        trap.address >= entry.address &&
-        trap.address <= entry.until
+        trap?.kind == entry.kind && trap.address >= entry.address && trap.address <= entry.until
 
       found.row.classList.toggle("hit", hit)
     }

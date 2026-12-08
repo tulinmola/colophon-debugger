@@ -27,7 +27,7 @@ function hexByte(value) {
   return hex(value, { prefix: "&" })
 }
 
-export function disassemble(peek, address, nameOf = null) {
+export function disassemble(peek, address, nameOf) {
   let at = address,
     index = null,
     displacement = null,

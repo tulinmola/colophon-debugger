@@ -1,8 +1,9 @@
-import { escapeHtml, fitText, hex, html, write } from "../lang"
+import { escapeHtml, fitText, hex, html, pickFile, write } from "../lang"
 import { Actions } from "./actions"
 import { BreakpointForm } from "./breakpoint_form"
 import { MachineObserver } from "./machine_observer"
 import { Memory } from "./memory"
+import { SYMBOL_FILE_FORMATS } from "../symbols"
 
 const DEFAULT_LINES = 16
 
@@ -27,7 +28,7 @@ function renderRow({ name, address }) {
 class SymbolsElement extends MachineObserver {
   static observedAttributes = ["lines"]
 
-  #current = null
+  #current
   #entries
   #count
   #form
@@ -44,6 +45,8 @@ class SymbolsElement extends MachineObserver {
     this.style.setProperty("--lines", lines)
 
     const rows = this.#entries.map(renderRow),
+      named = this.host.hasAttribute("symbols"),
+      forget = named ? html`<button type="button" data-action="forget">Forget them</button>` : "",
       funnel = html`<label class="filter" title="Show only the names holding this">
         ${FUNNEL}<input name="filter" aria-label="Filter" />
       </label>`
@@ -65,6 +68,10 @@ class SymbolsElement extends MachineObserver {
                 value="${lines}"
               />
             </label>
+          </div>
+          <div class="file">
+            <button type="button" data-action="read">Read names from a file…</button>
+            ${forget}
           </div>
         </colophon-options>
       </header>
@@ -89,6 +96,7 @@ class SymbolsElement extends MachineObserver {
     this.#options = options
 
     this.addEventListener("change", this.onChanged.bind(this), { signal })
+    this.addEventListener("click", this.onClick.bind(this), { signal })
     this.addEventListener("contextmenu", this.onContextMenu.bind(this), { signal })
     this.addEventListener("input", this.onInput.bind(this), { signal })
     this.addEventListener("keydown", this.onKeyDown.bind(this), { signal })
@@ -128,6 +136,23 @@ class SymbolsElement extends MachineObserver {
     }
   }
 
+  onClick(event) {
+    const button = event.target.closest("button[data-action]")
+
+    switch (button?.dataset.action) {
+      case "read":
+        this.#read()
+        break
+
+      case "forget":
+        this.host.symbolsFile = null
+        break
+
+      default:
+        break
+    }
+  }
+
   onInput() {
     this.#filter()
   }
@@ -145,6 +170,12 @@ class SymbolsElement extends MachineObserver {
   // navigates away from the page.
   onSubmit(event) {
     event.preventDefault()
+  }
+
+  async #read() {
+    const file = await pickFile(SYMBOL_FILE_FORMATS)
+
+    this.host.symbolsFile = file
   }
 
   #filter() {

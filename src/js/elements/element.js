@@ -1,5 +1,5 @@
 export class Element extends HTMLElement {
-  #teardown = null
+  #teardown
 
   static define(name) {
     customElements.define(name, this)

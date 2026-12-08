@@ -1,0 +1,185 @@
+colophon-actions menu {
+  @include popup;
+
+  position: fixed;
+  inset: auto;
+  min-width: 12rem;
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  font: $text-s $main-font;
+  line-height: 1.4;
+  list-style: none;
+
+  button {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.35rem 0.6rem;
+    border-radius: $small-radius;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: $item-hover;
+    }
+  }
+
+  &:has([aria-checked]) button::before {
+    content: "";
+    width: 1em;
+    color: $accent;
+  }
+
+  &:has([aria-checked]) [aria-checked="true"]::before {
+    content: "✓" / "";
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .detail {
+    margin-left: auto;
+    padding-left: 1.5rem;
+    color: $dim;
+    font-size: $text-xs;
+  }
+
+  .heading {
+    display: block;
+    padding: 0.45rem 0.6rem 0.15rem;
+    color: $dim;
+    font-size: $text-xs;
+    font-weight: 500;
+  }
+
+  [role="group"]:not(:first-child),
+  .note {
+    margin-top: 0.25rem;
+    border-top: 1px solid $line;
+  }
+
+  .note {
+    max-width: 18rem;
+    padding: 0.5rem 0.6rem 0.35rem;
+    color: $changed;
+    font-size: $text-xs;
+  }
+}
+
+colophon-options input[name="label"] {
+  width: 16ch;
+}
+
+colophon-options form .toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75ch;
+
+  &::before {
+    content: "○";
+  }
+
+  &:has(:checked)::before {
+    content: "●";
+  }
+
+  &:has([type="checkbox"])::before {
+    content: "□";
+  }
+
+  &:has([type="checkbox"]:checked)::before {
+    content: "■";
+  }
+}
+
+colophon-options form {
+  @include popup;
+
+  position: fixed;
+  inset: auto;
+  display: grid;
+  gap: 0.6rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  font: $text-xs $data-font;
+  line-height: 1.45;
+
+  fieldset {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0 0 0.2rem;
+    color: $dim;
+    font: 600 $text-xs $main-font;
+  }
+
+  colophon-recording button {
+    all: unset;
+    color: $dim;
+    cursor: pointer;
+
+    &:hover {
+      color: $foreground;
+    }
+
+    &:focus-visible {
+      outline: 1px solid $accent;
+    }
+
+    &:disabled {
+      color: $edge;
+      cursor: default;
+    }
+  }
+
+  colophon-recording[recording] button {
+    color: $recording;
+  }
+
+  .close,
+  .file button {
+    all: unset;
+    justify-self: start;
+    color: $dim;
+    font: $text-s $main-font;
+    cursor: pointer;
+
+    &:hover {
+      color: $foreground;
+    }
+
+    &:focus-visible {
+      outline: 1px solid $accent;
+    }
+  }
+
+  .fields {
+    gap: 0.1rem 0.75rem;
+  }
+
+  .fields input {
+    color: $foreground;
+    outline: 1px solid $edge;
+  }
+
+  .file {
+    display: grid;
+    justify-items: start;
+    gap: 0.3rem;
+  }
+}

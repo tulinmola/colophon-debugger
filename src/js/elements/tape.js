@@ -1,4 +1,4 @@
-import { bit, html, write, writeFitted } from "../lang"
+import { bit, html, pickFile, write, writeFitted } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
 const NAME = 24
@@ -9,13 +9,12 @@ class TapeElement extends MachineObserver {
   #eject
   #head
   #name
-  #picker
   #play
   #problem
   #turning
 
   watch(machine) {
-    const { formats, driven } = machine.tapeDeck,
+    const { driven } = machine.tapeDeck,
       reel = driven
         ? html`<label title="Whether the reel is turning, which this board decides for itself">
             REEL <output name="reel" aria-label="Reel" aria-live="off"> </output>
@@ -51,7 +50,6 @@ class TapeElement extends MachineObserver {
         </button>
       </div>
       <p role="status"></p>
-      <input type="file" hidden />
     `
 
     this.style.setProperty("--columns", `${NAME}ch 8rem auto auto 1ch 1ch`)
@@ -62,17 +60,14 @@ class TapeElement extends MachineObserver {
     this.#bar = this.querySelector("progress")
     this.#play = this.querySelector('[data-action="play"]')
     this.#eject = this.querySelector('[data-action="eject"]')
-    this.#picker = this.querySelector('input[type="file"]')
     this.#problem = this.querySelector('p[role="status"]')
-
-    this.#picker.accept = formats
 
     const { signal } = this,
       deck = this.querySelector(".deck")
 
     deck.addEventListener("click", this.onClick.bind(this), { signal })
-    this.addEventListener("change", this.onChanged.bind(this), { signal })
 
+    this.host.addEventListener("medium:failed", () => this.#render(machine), { signal })
     machine.addEventListener("machine:changed", () => this.#render(machine), { signal })
     this.#render(machine)
   }
@@ -80,30 +75,23 @@ class TapeElement extends MachineObserver {
   onClick(event) {
     const button = event.target.closest("button")
 
-    if (!button) {
-      return
+    switch (button?.dataset.action) {
+      case "insert":
+        this.#insert()
+        break
+
+      case "eject":
+        this.host.connectDeck().file = null
+        break
+
+      case "play":
+        this.#turn(this.machine.tape)
+        this.machine.changed()
+        break
+
+      default:
+        break
     }
-
-    const { tape } = this.machine,
-      { action } = button.dataset
-
-    if (action == "insert") {
-      this.#picker.click()
-      return
-    }
-
-    if (action == "eject") {
-      tape.eject()
-    } else if (action == "play") {
-      this.#turn(tape)
-    }
-
-    this.#showProblem()
-    this.machine.changed()
-  }
-
-  onChanged(event) {
-    this.#insertPicked(event.target)
   }
 
   #turn(tape) {
@@ -114,30 +102,11 @@ class TapeElement extends MachineObserver {
     }
   }
 
-  async #insertPicked(picker) {
-    const [file] = picker.files
+  async #insert() {
+    const { formats } = this.machine.tapeDeck,
+      file = await pickFile(formats)
 
-    // The picker keeps the file it was last given, so the same tape chosen
-    // twice running would not announce itself a second time.
-    picker.value = ""
-
-    if (!file) {
-      return
-    }
-
-    const image = new Uint8Array(await file.arrayBuffer())
-
-    if (!this.standing) {
-      return
-    }
-
-    this.machine.tape.insert(image, file.name)
-    this.#showProblem()
-    this.machine.changed()
-  }
-
-  #showProblem() {
-    write(this.#problem, this.machine.tape.problem ?? "")
+    this.host.connectDeck().file = file
   }
 
   #render(machine) {
@@ -149,6 +118,7 @@ class TapeElement extends MachineObserver {
 
     writeFitted(this.#name, loaded ? tape.name : "", NAME)
     write(this.#head, bit(tape.level))
+    write(this.#problem, tape.problem ?? "")
 
     this.#bar.max = tape.length || 1
     this.#bar.value = tape.at

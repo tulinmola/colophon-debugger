@@ -28,6 +28,8 @@ A CPC has one, on bit 4 of the 8255's port C, and its firmware energises it the 
 
 `×` is dark while the deck is empty, and ▶ with it where there is one, because there is nothing there to take or to turn.
 
+A tape goes in, and comes out, through [the deck's element](../hardware.en.md): the file picked is given to it, and its `src` names the tape from then on, which is how [a session](../sessions.en.md) keeps it there. A page that wrote no deck has one written for it.
+
 `REEL` says the reel is turning, which is not quite the motor line: the reel follows the line [50ms late, when it rises and when it falls](../../emulator/machine.en.md#the-cassette), and a deck with no tape in it, or one whose tape has run out, stands still however high the line is. That is the reading the machine and the loader both go by, and there is no other here — the line itself is a fact the board keeps to itself.
 
 The head is one bit, and each machine reads it somewhere of its own: bit 6 of a read of port `&FE` on a Spectrum, bit 7 of the 8255's port B on a CPC. Watching it against the disassembly is watching a loader work.
@@ -52,9 +54,9 @@ The image is given two megabytes, which is a great deal more than a Spectrum's o
 
 A tape is somebody else's file and is trusted for nothing. The blocks that record a waveform sample by sample, the ones that build their data from a table of symbols, and the ones that send the tape elsewhere — jumps, calls and menus — are refused when the image is opened rather than played wrongly, because a tape whose blocks are visited out of order is one the player would silently get wrong. A loop is played, its blocks as many times as it asks; one inside another, one never closed or closed without being opened, and one asking for no passes at all are refused with them. So is a block named by a byte the player does not know: an unknown byte says nothing about how long the block is, and a player that guessed would read everything behind it as something else.
 
-A refusal is printed under the deck in plain words, and it is the whole tape and not one block. A tape that cannot be played leaves the deck empty, and it has to: the bytes the picker just delivered are the very bytes the tape that was in there was being read from. An image too large for the room a tape is given is refused before anything is written at all, so on that road the tape that was in the deck is still in it and still where it stood.
+A refusal is printed under the deck in plain words, and it is the whole tape and not one block. A tape that cannot be played leaves the deck empty, and it has to: the bytes the picker just delivered are the very bytes the tape that was in there was being read from. An image too large for the room a tape is given is refused before anything is written at all — though one put in through the deck's element has taken the tape before it out already, as a hand at a real deck does.
 
-A tape [a page puts in](../hardware.en.md) is refused on another road. One standing there when the machine is built is read while it is being built, so a bad one stops the building: no machine arrives, no panel begins watching, and the page stands empty with the reason thrown into the browser's console. One the page puts in later is refused [with `medium:failed`](../hardware.en.md#when-it-is-refused), and the machine runs on.
+A tape the page's `src` names in [the deck's element](../hardware.en.md) when the machine is built is read while it is being built, so a bad one stops the building: no machine arrives, no panel begins watching, and the page stands empty with the reason thrown into the browser's console. One put in later, from this panel or by the page, is refused [with `medium:failed`](../hardware.en.md#when-it-is-refused), and the machine runs on. A tape put in from this panel is let go when it is refused, whenever that is, so the machine is never built from it again.
 
 ## A multiload waits for PLAY
 

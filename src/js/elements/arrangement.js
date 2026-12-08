@@ -52,12 +52,12 @@ function includesAlignment(candidates, { at, line }) {
 class ArrangementElement extends Element {
   #across
   #down
-  #grip = null
-  #host = null
-  #panel = null
-  #pressed = null
-  #scroller = null
-  #spots = null
+  #grip
+  #host
+  #panel
+  #pressed
+  #scroller
+  #spots
 
   static create(host, panel, event) {
     const arrangement = document.createElement("colophon-arrangement")
@@ -99,7 +99,7 @@ class ArrangementElement extends Element {
 
     const { clientX, clientY } = event
 
-    if (this.#grip == null) {
+    if (!this.#grip) {
       const moved = Math.hypot(clientX - this.#pressed.clientX, clientY - this.#pressed.clientY)
 
       if (moved < LIFT_DISTANCE) {
@@ -210,7 +210,7 @@ class ArrangementElement extends Element {
     for (const { panel, x, y } of pushed) {
       const was = before.get(panel)
 
-      if (was == null || x != was.x || y != was.y) {
+      if (!was || x != was.x || y != was.y) {
         spots.set(panel, { x, y })
       }
     }
@@ -219,7 +219,7 @@ class ArrangementElement extends Element {
   }
 
   #showGuide(guide, alignment, kept, side, from) {
-    guide.hidden = alignment == null
+    guide.hidden = !alignment
 
     if (alignment) {
       guide.classList.toggle("lost", !kept)

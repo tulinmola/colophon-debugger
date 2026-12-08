@@ -19,12 +19,12 @@ function span(from, until) {
 
 class BreakpointFormElement extends Element {
   breakpoint = {}
-  machine = null
-  symbols = null
+  machine
+  symbols
 
   #dialog
   #form
-  #standing = null
+  #standing
 
   static create(machine, symbols, breakpoint = {}) {
     const form = document.createElement("colophon-breakpoint-form")
@@ -63,7 +63,7 @@ class BreakpointFormElement extends Element {
           </div>
           <div class="actions">
             <button type="button" data-action="cancel">Cancel</button>
-            <button data-action="commit"></button>
+            <button class="primary" data-action="commit"></button>
           </div>
         </form>
       </dialog>

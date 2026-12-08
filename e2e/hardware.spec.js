@@ -101,7 +101,7 @@ test("a disc its drive refuses stops the machine being built, and one put right 
   await expect
     .poll(() => page.evaluate(() => window.failures))
     .toEqual([expect.stringMatching(/^Drive A refuses rubbish\.dsk: /u)])
-  expect(await element.evaluate(host => host.machine)).toBe(null)
+  expect(await element.evaluate(host => !host.machine)).toBe(true)
 
   await discDrive(page, 0).evaluate(drive => drive.setAttribute("src", "/games.dsk"))
   await expect.poll(() => element.evaluate(host => host.machine != null)).toBe(true)

@@ -1,0 +1,91 @@
+dialog {
+  @include popup;
+
+  max-width: calc(100vw - 2rem);
+  padding: 1.25rem 1.5rem;
+  background: $card;
+  font: $text-m $main-font;
+  line-height: 1.5;
+
+  &::backdrop {
+    background: $backdrop;
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    color: $foreground;
+    font-size: $text-xl;
+    line-height: 1.25;
+  }
+
+  .fields {
+    font: $text-s $data-font;
+    line-height: 1.5;
+  }
+
+  .fields input {
+    padding: 0 0.5ch;
+    outline: 1px solid $edge;
+
+    &:focus {
+      outline-color: $accent;
+    }
+  }
+
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(8, auto);
+    gap: 0.35rem;
+
+    .colour {
+      display: grid;
+      justify-items: center;
+      gap: 0.2rem;
+      padding: 0.2rem;
+      background: none;
+      border: 1px solid transparent;
+      color: $dim;
+      font: inherit;
+      appearance: none;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        border-color: $line;
+        color: $foreground;
+        outline: none;
+      }
+
+      &.current {
+        border-color: $foreground;
+        color: $foreground;
+      }
+    }
+
+    .swatch {
+      width: 1.75em;
+      height: 1.75em;
+      border: 1px solid $line;
+    }
+
+    .code {
+      font-variant-numeric: tabular-nums;
+
+      &::before {
+        content: "&";
+      }
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+
+    button:not(.primary) {
+      @include key;
+    }
+  }
+}

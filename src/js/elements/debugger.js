@@ -1,17 +1,19 @@
+import { Drive, createMachine } from "../emulator"
+import { FileAttribute, html } from "../lang"
 import { SymbolTable, readSymbolFile } from "../symbols"
 import { Amplifier } from "../sound"
 import { Arrangement } from "./arrangement"
 import { Element } from "./element"
 import { SoundNotice } from "./sound_notice"
-import { createMachine } from "../emulator"
 import { layOut } from "../arrangement"
 import { readGamepad } from "../input/gamepad"
 
 const DEFAULT_MODEL = "cpc6128",
   DEFAULT_CRTC_TYPE = 0
 
-const DISC_INTERFACE = ":scope > colophon-disc-interface",
-  DEVICES = `:scope > colophon-deck, ${DISC_INTERFACE} > colophon-disc-drive`
+const DECK = ":scope > colophon-deck",
+  DISC_INTERFACE = ":scope > colophon-disc-interface",
+  DEVICES = `${DECK}, ${DISC_INTERFACE} > colophon-disc-drive`
 
 const CONTROLS = "a, button, input, select, textarea, colophon-options"
 
@@ -65,6 +67,10 @@ function hasSpot(panel) {
   return Boolean(panel.style.left || panel.style.top)
 }
 
+function renderDrive(unit) {
+  return html`<colophon-disc-drive unit="${unit}"></colophon-disc-drive>`
+}
+
 class DebuggerElement extends Element {
   static observedAttributes = [
     "crtc-type",
@@ -76,20 +82,22 @@ class DebuggerElement extends Element {
     "volume"
   ]
 
-  #amplifier = null
-  #childrenObserver = null
+  #amplifier
+  #childrenObserver
   #discInterface = false
   #heldByGamepads = []
   #heldByKeyboard = new Map()
-  #machine = null
+  #machine
   #mediaAsked = false
-  #notice = null
-  #readingSymbols = null
+  #notice
+  #readingSymbols
   #rebootAsked = false
-  #sizesObserver = null
-  #symbols = null
+  #sizesObserver
+  #snapshotAttribute = new FileAttribute(this, "snapshot")
+  #symbols
+  #symbolsAttribute = new FileAttribute(this, "symbols")
 
-  // Null while no machine stands, and wherever the page cannot play sound.
+  // Absent while no machine stands, and wherever the page cannot play sound.
   get amplifier() {
     return this.#amplifier
   }
@@ -102,9 +110,33 @@ class DebuggerElement extends Element {
     return Array.from(this.children).filter(child => child.checkVisibility())
   }
 
-  // Null while the names are being read.
+  // Absent while the names are being read.
   get symbols() {
     return this.#symbols
+  }
+
+  get snapshotFile() {
+    return this.#snapshotAttribute.file
+  }
+
+  set snapshotFile(file) {
+    this.#snapshotAttribute.file = file
+  }
+
+  get symbolsFile() {
+    return this.#symbolsAttribute.file
+  }
+
+  set symbolsFile(file) {
+    this.#symbolsAttribute.file = file
+  }
+
+  get crtcType() {
+    return Number(this.getAttribute("crtc-type") ?? DEFAULT_CRTC_TYPE)
+  }
+
+  get discInterfaceFitted() {
+    return this.querySelector(DISC_INTERFACE) != null
   }
 
   attributeChangedCallback(name) {
@@ -133,7 +165,7 @@ class DebuggerElement extends Element {
       case "machine":
       case "roms":
       case "snapshot":
-        this.#askReboot()
+        this.askReboot()
         break
 
       default:
@@ -149,7 +181,7 @@ class DebuggerElement extends Element {
       this.tabIndex = 0
     }
 
-    if (this.#symbols == null && this.#readingSymbols == null) {
+    if (!this.#symbols && !this.#readingSymbols) {
       this.#readSymbols()
     }
 
@@ -175,7 +207,7 @@ class DebuggerElement extends Element {
     }
 
     this.#mediaAsked = false
-    this.#discInterface = this.#discInterfaceFitted()
+    this.#discInterface = this.discInterfaceFitted
 
     try {
       const machine = await this.#build(signal)
@@ -198,7 +230,7 @@ class DebuggerElement extends Element {
 
       for (const [index, device] of devices.entries()) {
         if (media[index]) {
-          device.putInto(machine, media[index])
+          device.putIntoBuilt(machine, media[index])
         }
       }
 
@@ -228,7 +260,7 @@ class DebuggerElement extends Element {
 
   onKeyDown(event) {
     const keys = this.#matrixKeys(event)
-    if (keys == null) {
+    if (!keys) {
       return
     }
 
@@ -246,7 +278,7 @@ class DebuggerElement extends Element {
 
   onKeyUp(event) {
     const keys = this.#matrixKeys(event)
-    if (keys == null) {
+    if (!keys) {
       return
     }
 
@@ -326,12 +358,46 @@ class DebuggerElement extends Element {
   }
 
   mediaChanged() {
-    if (this.standing && this.#machine == null && this.#mediaAsked) {
-      this.#askReboot()
+    if (this.standing && !this.#machine && this.#mediaAsked) {
+      this.askReboot()
     }
   }
 
-  layout({ without = null, spots = new Map(), first = null } = {}) {
+  askReboot() {
+    if (!this.#rebootAsked) {
+      this.#rebootAsked = true
+      queueMicrotask(() => this.#reboot())
+    }
+  }
+
+  connectDeck() {
+    const deck = html`<colophon-deck></colophon-deck>`
+
+    return this.querySelector(DECK) ?? this.#writeInto(this, deck)
+  }
+
+  connectDrive(unit) {
+    const discInterface = this.querySelector(DISC_INTERFACE),
+      drives = Array.from(discInterface.children),
+      present = drives.find(drive => drive.unit == unit),
+      drive = renderDrive(unit)
+
+    return present ?? this.#writeInto(discInterface, drive)
+  }
+
+  fitDiscInterface() {
+    const units = Array.from(Drive.letters.keys()),
+      drives = units.map(renderDrive),
+      discInterface = html`<colophon-disc-interface>${drives.join("")}</colophon-disc-interface>`
+
+    this.#writeInto(this, discInterface)
+  }
+
+  takeOffDiscInterface() {
+    this.querySelector(DISC_INTERFACE).remove()
+  }
+
+  layout({ without, spots = new Map(), first } = {}) {
     const edges = this.edges(),
       items = []
 
@@ -397,16 +463,12 @@ class DebuggerElement extends Element {
 
   #build(signal) {
     const model = this.getAttribute("machine") ?? DEFAULT_MODEL,
-      crtcType = Number(this.getAttribute("crtc-type") ?? DEFAULT_CRTC_TYPE),
+      { crtcType } = this,
       romsUrl = this.getAttribute("roms"),
       snapshotUrl = this.getAttribute("snapshot"),
       options = { signal, crtcType, discInterface: this.#discInterface, romsUrl, snapshotUrl }
 
     return createMachine(model, options)
-  }
-
-  #discInterfaceFitted() {
-    return this.querySelector(DISC_INTERFACE) != null
   }
 
   // A switch two browser keys close is still closed while either is down:
@@ -431,7 +493,7 @@ class DebuggerElement extends Element {
   #matrixKeys(event) {
     const machine = this.#machine
 
-    if (event.metaKey || event.target != this || machine == null) {
+    if (event.metaKey || event.target != this || !machine) {
       return null
     }
 
@@ -503,13 +565,6 @@ class DebuggerElement extends Element {
     this.#notice = notice
   }
 
-  #askReboot() {
-    if (!this.#rebootAsked) {
-      this.#rebootAsked = true
-      queueMicrotask(() => this.#reboot())
-    }
-  }
-
   #reboot() {
     this.#rebootAsked = false
     this.#releaseAll()
@@ -522,6 +577,12 @@ class DebuggerElement extends Element {
 
     const rebooted = new Event("machine:reboot")
     this.dispatchEvent(rebooted)
+  }
+
+  #writeInto(parent, markup) {
+    parent.insertAdjacentHTML("afterbegin", markup)
+
+    return parent.firstElementChild
   }
 
   #setSpots(spots) {
@@ -537,8 +598,8 @@ class DebuggerElement extends Element {
   #childrenChanged() {
     this.#observeSizes()
 
-    if (this.#discInterfaceFitted() != this.#discInterface) {
-      this.#askReboot()
+    if (this.discInterfaceFitted != this.#discInterface) {
+      this.askReboot()
     }
   }
 
@@ -553,7 +614,7 @@ class DebuggerElement extends Element {
   }
 
   #resized() {
-    if (this.querySelector(":scope > .lifted") == null) {
+    if (!this.querySelector(":scope > .lifted")) {
       this.place()
     }
   }

@@ -68,8 +68,8 @@ class CpcScreenElement extends MachineObserver {
   ]
 
   #context
-  #greys = null
-  #heat = null
+  #greys
+  #heat
   #image
   #options
   #picture
@@ -228,7 +228,7 @@ class CpcScreenElement extends MachineObserver {
   }
 
   attributeChangedCallback(name) {
-    if (this.machine == null) {
+    if (!this.machine) {
       super.attributeChangedCallback(name)
       return
     }
@@ -362,7 +362,7 @@ class CpcScreenElement extends MachineObserver {
 
     screen.render(machine.writes)
 
-    if (this.#greys == null || machine.running) {
+    if (!this.#greys || machine.running) {
       for (let index = 0; index < samples.length; index++) {
         pixels[index] = palette[samples[index]]
       }

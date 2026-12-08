@@ -1,0 +1,121 @@
+colophon-controls {
+  --key: 1.9rem;
+
+  display: grid;
+  gap: 0.5rem;
+
+  header {
+    margin-bottom: 0;
+  }
+
+  .transport,
+  .scrub {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .grains {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .grains li + li button {
+    border-left: 0;
+  }
+
+  .grains li button {
+    border-radius: 0;
+  }
+
+  .grains li:first-child button {
+    border-radius: $control-radius 0 0 $control-radius;
+  }
+
+  .grains li:last-child button {
+    border-radius: 0 $control-radius $control-radius 0;
+  }
+
+  .key {
+    @include key;
+
+    min-height: 0;
+    height: var(--key);
+    padding: 0 0.6rem;
+    font: inherit;
+    line-height: 1;
+
+    &:disabled {
+      color: $dim;
+    }
+  }
+
+  .square {
+    display: grid;
+    place-items: center;
+    width: var(--key);
+    padding: 0;
+  }
+
+  [data-on] {
+    background: $accent;
+    border-color: $accent;
+    color: $on-accent;
+  }
+
+  .fields {
+    flex: none;
+
+    output::before {
+      content: none;
+    }
+
+    // Held at the width of the longest they will reach, so a counter growing
+    // a digit does not move the slider beside it.
+    output {
+      display: inline-block;
+    }
+
+    output[name="tick"] {
+      min-width: 9ch;
+    }
+
+    output[name="frame"] {
+      min-width: 4ch;
+    }
+
+    output[name="behind"] {
+      min-width: 7ch;
+    }
+  }
+
+  input[type="range"] {
+    @include fader;
+
+    flex: 1;
+    min-width: 28ch;
+    height: var(--key);
+  }
+
+  &[rewound] {
+    output[name="behind"] {
+      color: $changed;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      background: $thumb-changed;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      background: $thumb-changed;
+    }
+  }
+}

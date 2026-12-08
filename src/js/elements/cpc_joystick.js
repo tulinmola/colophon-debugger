@@ -35,7 +35,7 @@ function directionsAt(x, y, radius) {
 class CpcJoystickElement extends MachineObserver {
   #held = new Set()
   #stick
-  #stickPointer = null
+  #stickPointer
   #switches
 
   // The variation selector keeps iOS from drawing the side arrows as emoji,

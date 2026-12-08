@@ -2,9 +2,9 @@ import { Element } from "./element"
 import { closestWith } from "../lang"
 
 export class MachineObserver extends Element {
-  #host = null
-  #machine = null
-  #symbols = null
+  #host
+  #machine
+  #symbols
 
   get host() {
     return this.#host

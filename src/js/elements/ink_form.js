@@ -13,7 +13,7 @@ function renderColour(_colour, code) {
 }
 
 class InkFormElement extends Element {
-  machine = null
+  machine
   pen = 0
 
   #dialog

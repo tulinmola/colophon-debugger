@@ -63,7 +63,7 @@ class MonitorElement extends MachineObserver {
   }
 
   attributeChangedCallback(name) {
-    if (this.machine == null) {
+    if (!this.machine) {
       super.attributeChangedCallback(name)
       return
     }

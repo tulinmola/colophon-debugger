@@ -110,7 +110,7 @@ function rowsOf(span) {
 }
 
 function labelOf(symbols, { entry, reached, calls }) {
-  if (reached == null) {
+  if (!reached) {
     return { name: "profiling frame", named: false, at: "", calls: "" }
   }
 
@@ -121,7 +121,7 @@ function labelOf(symbols, { entry, reached, calls }) {
   return {
     name: name ?? (interrupt ? "interrupt" : `&${address}`),
     named: name != null,
-    at: name != null || interrupt ? address : "",
+    at: name || interrupt ? address : "",
     calls: reached == "start" ? "" : String(calls)
   }
 }
@@ -154,7 +154,7 @@ function renderCell({ key }) {
 function createRow({ entry, reached }, key, indents) {
   const row = document.createElement("tr")
 
-  row.className = reached == null ? "routine" : `routine ${reached}`
+  row.className = reached ? `routine ${reached}` : "routine"
   row.dataset.key = key
   row.style.setProperty("--indents", indents)
 
@@ -309,7 +309,7 @@ class ProfileElement extends MachineObserver {
   }
 
   attributeChangedCallback(name) {
-    if (this.machine == null) {
+    if (!this.machine) {
       super.attributeChangedCallback(name)
       return
     }
@@ -673,10 +673,9 @@ class ProfileElement extends MachineObserver {
       }
     }
 
-    const summary =
-      machine.profiling == null
-        ? ""
-        : summarise(mode, current, profilingFrames, ticksPerMicrosecond)
+    const summary = machine.profiling
+      ? summarise(mode, current, profilingFrames, ticksPerMicrosecond)
+      : ""
 
     write(this.#summary, summary)
 

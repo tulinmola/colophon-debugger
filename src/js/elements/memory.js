@@ -43,8 +43,8 @@ class MemoryElement extends MachineObserver {
   #base = 0
   #cells
   #characters
-  #found = null
-  #editing = null
+  #found
+  #editing
   #form
   #input = createByteInput()
   #label
@@ -52,7 +52,7 @@ class MemoryElement extends MachineObserver {
   #previous
   #rows
   #scrollSwitch
-  #shown = null
+  #shown
   #width
 
   static showActions(machine, at, space = DEFAULT_SPACE) {
@@ -167,7 +167,7 @@ class MemoryElement extends MachineObserver {
   }
 
   attributeChangedCallback(name) {
-    if (this.machine == null) {
+    if (!this.machine) {
       super.attributeChangedCallback(name)
       return
     }

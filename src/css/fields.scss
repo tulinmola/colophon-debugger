@@ -1,0 +1,194 @@
+.fields {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0.15rem 0.75rem;
+
+  &.pairs {
+    grid-template-columns: repeat(2, auto auto);
+  }
+
+  // An interrupt mode and a raised line are not hex, so they wear no sigil.
+  &.counters {
+    grid-template-columns: repeat(3, auto auto);
+  }
+
+  &.registers {
+    grid-template-columns: repeat(4, auto auto);
+  }
+
+  &.indicators {
+    grid-template-columns: repeat(5, auto auto);
+
+    output::before,
+    .input-group::before {
+      content: none;
+    }
+  }
+
+  &.status {
+    grid-template-columns: 3ch auto auto;
+
+    div {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    div output::before {
+      content: none;
+    }
+  }
+
+  &.sequence {
+    grid-template-columns: 3ch auto;
+
+    output::before {
+      content: none;
+    }
+  }
+
+  &.inks {
+    grid-template-columns: repeat(4, auto auto);
+    row-gap: 0.3rem;
+  }
+
+  > label:not([hidden]) {
+    display: contents;
+  }
+
+  label,
+  .name {
+    color: $dim;
+  }
+
+  abbr {
+    text-decoration: none;
+  }
+
+  input,
+  output {
+    all: unset;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // An output is already the tag for a shown value; a span needs the class
+  // because it means nothing on its own. The sigil belongs to the number, so
+  // it takes the number's colour.
+  .input-group input {
+    text-transform: uppercase;
+  }
+
+  output,
+  .input-group {
+    color: $foreground;
+    white-space: nowrap;
+
+    &::before {
+      content: "&";
+    }
+  }
+
+  output {
+    opacity: 0.75;
+  }
+
+  input {
+    width: 2ch;
+    border-radius: $small-radius;
+    cursor: text;
+    background: $well;
+
+    &[maxlength="1"] {
+      width: 1ch;
+    }
+
+    &[maxlength="3"] {
+      width: 3ch;
+    }
+
+    &[maxlength="4"] {
+      width: 4ch;
+    }
+
+    &[maxlength="5"] {
+      width: 5ch;
+    }
+
+    &[maxlength="6"] {
+      width: 6ch;
+    }
+
+    &[maxlength="7"] {
+      width: 7ch;
+    }
+
+    &:focus {
+      outline: 1px solid $accent;
+    }
+
+    &:invalid {
+      color: $invalid;
+      font-weight: bold;
+    }
+  }
+
+  select {
+    padding: 0 0.2rem;
+    background: $raised;
+    border: 1px solid $edge;
+    border-radius: $small-radius;
+    color: $foreground;
+    font: inherit;
+  }
+
+  .ink {
+    display: flex;
+    align-items: center;
+    gap: 0.5ch;
+    white-space: nowrap;
+  }
+
+  .swatch {
+    width: 1.25em;
+    height: 1.25em;
+    padding: 0;
+    background: none;
+    border: 1px solid $line;
+    appearance: none;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $foreground;
+    }
+
+    &:focus-visible {
+      outline: 1px solid $accent;
+      outline-offset: 1px;
+    }
+  }
+
+  .flags {
+    display: flex;
+    gap: 0.5ch;
+
+    label {
+      display: inline;
+      color: $dim;
+      cursor: pointer;
+    }
+
+    label:has(:checked) {
+      color: $foreground;
+    }
+
+    label:has(:focus-visible) {
+      outline: 1px solid $accent;
+    }
+
+    input {
+      position: absolute;
+      width: 0;
+      opacity: 0;
+    }
+  }
+}

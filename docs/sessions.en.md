@@ -1,10 +1,10 @@
 ---
 title: The sessions
-description: Machines a reader sets out on the page itself, with the files they start from and the panels around them, kept in the browser they were made in.
+description: Machines a reader sets out on the page itself, with the files they hold and the panels around them, kept in the browser they were made in.
 order: 5
 ---
 
-A page of panels is written by hand, and not every reader writes pages. A session is the same page set out without writing any: a machine, the files it starts from, and the panels a reader stands around it, kept so that the bench is as it was left when the reader comes back to it.
+A page of panels is written by hand, and not every reader writes pages. A session is the same page set out without writing any: a machine, the files it holds, and the panels a reader stands around it, kept so that the bench is as it was left when the reader comes back to it.
 
 ```html
 <colophon-sessions></colophon-sessions>
@@ -14,21 +14,49 @@ A page of panels is written by hand, and not every reader writes pages. A sessio
 
 ## Making one
 
-`New session` asks for a name, a machine and the files it starts from, and the platform carries the form: Escape or Cancel abandons it, Create commits it. A name must say something, so one made of nothing but spaces is refused. A CPC is asked for its [CRTC type](cpc.en.md) as well, and whether a disc interface is fitted: a 664 or a 6128 starts with the one in its case and a 464 without, and either can be changed.
+A session is made by choosing its machine. The list opens on the five models, each with its memory and whether a disc drive came in its case, and the one chosen opens at once as a new session named after it. It stands with what its model has in its case — [a deck](hardware.en.md) on every machine, and on a 664 or a 6128 a disc interface with its two drives — and with [the controls](debugger/controls.en.md) and [the monitor](debugger/monitor.en.md) and nothing else. The machine cannot be changed afterwards; another machine is another session.
 
-The files are offered by where each one goes: the snapshot the machine starts from, a disc for each drive and a tape for the deck, and the symbol file [the debugger](debugger/index.en.md#the-names-a-program-was-written-with) reads. A session writes out [the hardware](hardware.en.md) its machine stands with — a deck on every machine, and a disc interface with its two drives on a CPC that has one fitted — so the drives are offered only while a disc interface is. The `×` beside a file empties it.
+Nothing is asked for first. What the machine is to hold is given to it afterwards, where the machine itself takes it.
 
-A session opens at once, with [the controls](debugger/controls.en.md) and [the monitor](debugger/monitor.en.md) and nothing else. Its name stands in the browser's tab and in its heading, beside the model and the files it starts from.
+## Where each file goes
 
-## It starts from its files
+Each file goes in through the part of the machine that takes it:
 
-A session is where a machine begins, not where it was left. Each time it is opened the machine is built from its files exactly as a page builds one from its markup, so what it did last time is gone and what it will do this time can be done again. The [record](debugger/record.en.md) starts with it.
+| File            | Goes in through                                                                                         | And then                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| A snapshot      | the machine's menu, in the heading                                                                      | the machine is built again from it                         |
+| A disc          | the `+` of a drawer in [the discs panel](debugger/disc.en.md)                                           | it goes into that drive while the machine runs             |
+| A tape          | the `+` of [the tape panel](debugger/tape.en.md)                                                        | it goes into the deck while the machine runs               |
+| A file of names | `Read names from a file…` in [the symbols panel](debugger/symbols.en.md#reading-another-file)'s options | the names are read again, and the panels built around them |
 
-A file that cannot be read is named in red in the session's heading. A snapshot, a disc or a tape the machine refuses stops the building; a symbol file the debugger refuses leaves the panels without names.
+A drawer and the deck put what they are given into [the hardware](hardware.en.md) the session stands, so what a drive holds is what the session keeps. A discs panel on a CPC with no disc interface offers one in place of its drawers, and fitting it builds the machine again with AMSDOS and its two drives.
+
+## The machine's menu
+
+The model in the heading, with what the machine starts from beside it, opens the machine's menu:
+
+- `Reset` builds the machine again from the files it holds, as it was first built.
+- Under `Starts from`, the machine's own firmware, the snapshot it starts from now if it has one, and `A snapshot…`, which opens the reader's file picker.
+- On a CPC, the [CRTC type](cpc.en.md) the machine is built with, each named by its part.
+- On a CPC, the disc interface, fitted or taken off. Taking it off takes its drives and their discs with it.
+
+Each of these builds the machine again, standing in the same panels, and the menu says so under them: what the machine did since it started is lost, [its record](debugger/record.en.md) with it. Choosing what is already ticked changes nothing. The menu is read with the keys as [every list of actions](debugger/index.en.md#the-right-button) is.
+
+## Dropping files on one
+
+Anything may be dropped anywhere on the list or on a session, and nothing is put in until a dialog has said what will happen and the reader has agreed to it. Files dropped while the dialog stands are not taken, so what it says stays true.
+
+A `.zip` is opened and its files taken one by one, wherever in it they stand. Only the two ways a zip is ordinarily packed are read, stored and deflated; a file packed any other way, locked with a password or damaged is named in the dialog and left out, and the rest of the zip goes on. A zip whose list of what it holds is damaged, or one written as ZIP64, is named and left out whole, and so is anything dropped that cannot be read at all, such as a folder. The `__MACOSX` folder and the `._` files a Mac's archiver leaves beside the files it was given are passed over.
+
+The dialog lists every file with where it goes, and each can be sent elsewhere or left out. A file goes where the machine takes it: a snapshot to start from, a tape into the deck, names for the debugger, a disc into the first drive with nothing in it, or drive A if both hold one. One the machine has no place for is named and left out, and so is one nothing in either machine reads.
+
+Dropped on a session, the dialog says what the machine will do — `The machine is built again with a disc interface fitted: what it did since it started is lost, its record with it. games.dsk goes into drive A. The Discs panel joins the bench.` — and its button says it again: `Build it again`, or `Put it in` where the machine runs on. A disc dropped on a CPC with no disc interface brings one with it, since a disc wants a drive to go into. A snapshot goes only into the machine it is a snapshot of, whatever it is named. A panel that shows what goes in joins the bench if none stands there yet. Where nothing goes into this machine but something would go into the other, the dialog offers a new session for that one instead.
+
+Dropped on the list, the files make a new session, and the dialog asks which machine it is to be, answering for the files where they agree. A `.dsk` is a disc and only the CPC takes discs; a `.z80`, an `.szx` and a `.tap` are only the Spectrum's. Both machines name their snapshots `.sna`, and only the CPC's says whose it is, by [opening with `MV - SNA`](https://www.cpcwiki.eu/index.php/Format:SNA_snapshot_file_format), so an `.sna` that does not is the Spectrum's. A `.tzx` is read by both, and a `.cdt` is a `.tzx` under the CPC's name, which the Spectrum's deck takes too, so files that say no more than that wait for the reader to choose. The session is named after the zip the files came in, or else after the first file that goes in, or else after its machine, unless the reader names it.
 
 ## Its panels
 
-`Add panel` lists every panel the machine can answer, in the order [the debugger](debugger/index.en.md) sets them out. One chosen joins the row of panels that have no spot of their own, below those that have one, and one may be added as many times as is useful — two memory panels told apart by their labels, say.
+`Add panel` lists every panel the machine can answer, grouped by what they show, and marks those already standing on the bench. One chosen joins the row of panels that have no spot of their own, below those that have one, and one may be added as many times as is useful — two memory panels told apart by their labels, say.
 
 A panel is moved by its heading and closed from its menu, as on [any page](debugger/index.en.md#where-the-panels-stand), and the session keeps where it was left. A session is the markup a page written by hand would be: a panel that has a spot carries it in its own `left` and `top`, and one that has none is left to the row.
 
@@ -38,30 +66,20 @@ Everything is kept as it changes, with nothing to save:
 
 - The panels, each on its spot, and every attribute each one observes. Those are the settings a panel writes back onto itself from its own options — a zoom, a label, the lines of a listing, where a dump stands — so a panel tuned by hand is kept as tuned.
 - The machine's model, its CRTC type, whether a disc interface is fitted, and its volume.
+- What the machine holds: the snapshot it starts from, the disc in each drive, the tape in the deck, and the file the debugger's names were read from. A disc stays in its drive as it would in the machine's own, so a disc swapped for the second of a game is the one the session opens with next time.
 - The [breakpoints](debugger/breakpoints.en.md), armed or not, except the marks that serve once. They are set before the machine first runs, so a mark its boot reaches stops it there.
 
-What is not kept is the machine itself: its memory, its registers, the record of its recent past, and a disc or a tape put into it from [the drawers](debugger/disc.en.md) or [the tape panel](debugger/tape.en.md). A session starts from its files, and they are kept.
+## It starts from its files
 
-## Editing one
+What is not kept is the machine itself: its memory, its registers, the record of its recent past. Each time a session is opened the machine is built from its files exactly as a page builds one from its markup, so what it did last time is gone and what it will do this time can be done again. The [record](debugger/record.en.md) starts with it.
 
-The pencil beside the name opens the same form again, and Save keeps what it holds. The name changes in place. The machine cannot be changed, but everything else can, and each change is taken as the hardware would take it:
+A file that cannot be read is named in red in the session's heading, until the machine is next built. A snapshot the machine refuses stops the building, and the machine's menu or a snapshot dropped in its place builds it again. A disc or a tape the machine refuses is let go and not kept, so its drive or the deck stands empty: refused while the machine is built, the machine is built without it, and refused while it runs, the machine runs on. A file of names the debugger refuses is not kept either, and the panels go on without names.
 
-- A CRTC type, a disc interface fitted or taken off, or a snapshot builds the machine again, once for all of them together, standing in the same panels.
-- A disc or a tape goes into the running machine, or comes out of it, as a disc does, and the machine runs on.
-- A symbol file is read again, the panels are built around the new names, and the machine runs on.
-- Taking a disc interface off takes its drives and their discs with it.
+## Naming, duplicating and deleting
 
-Above its buttons the form says what saving would do to the machine that is running, and says it again as the form is changed: `The machine is built again with a disc interface. Drive A: games.dsk goes in.` Nothing is done until Save.
+The name stands in the heading and is changed where it stands; one made of nothing but spaces is refused, and `Escape` puts back the name it had. It is in the browser's tab too. A session made under a name another already has is given a number after it, `CPC6128 (2)`, and a duplicate is named after its original, `Abduction copy`.
 
-A file left as it was is kept as it was.
-
-## Dropping a file on one
-
-A file dropped on a session is never put in at once. The edit form opens with it where it would go — a snapshot to start from, a tape into the deck, names for the debugger, a disc into the first drive with nothing in it, or drive A if both hold one — and says what saving it would do, so the reader can change it or anything else, or turn it down. A disc dropped on a CPC with no disc interface has one fitted in the form beside it, since a disc wants a drive to go into, and saving builds the machine again with it. A file nothing in the machine takes is named in the heading, and nothing opens.
-
-## Removing one
-
-The `×` beside a session in the list removes it, once the browser has asked by name whether to and been answered yes. A removed session's number is never given to another, so an address kept for it shows the list instead.
+The list names each session with its machine, what it holds and when it was last opened, the most recent first, and the dots at the end of its row rename it, duplicate it with everything it holds, or delete it. A duplicate has not been opened yet, so it stands under its original's date until it is. A session deleted is gone at once, and for eight seconds the list offers to bring it back as it was, under its own number. A removed session's number is never given to another, so an address kept for it shows the list instead.
 
 ## Where they are kept
 

@@ -20,7 +20,7 @@ function gainOf(decibels) {
 }
 
 function sharedContext() {
-  if (context == null) {
+  if (!context) {
     context = new AudioContext()
     processorLoaded = context.audioWorklet.addModule(PROCESSOR_URL)
   }
@@ -32,15 +32,15 @@ function sharedContext() {
 // sounds otherwise: the delivery, and the volume it is played at.
 export class Amplifier extends EventTarget {
   #connecting = false
-  #levels = null
+  #levels
   #listening = false
   #machine
   #muted
-  #node = null
+  #node
   #signal
   #spare = []
   #volume
-  #volumeNode = null
+  #volumeNode
   #waitingForPress = false
 
   static get supported() {
@@ -198,7 +198,7 @@ export class Amplifier extends EventTarget {
 
   #listenOrFallSilent() {
     const machine = this.#machine,
-      heard = !this.#muted && this.#node != null && context.state == "running" && machine.speed == 1
+      heard = !this.#muted && this.#node && context.state == "running" && machine.speed == 1
 
     if (heard && !this.#listening) {
       machine.listen(context.sampleRate)
@@ -222,7 +222,7 @@ export class Amplifier extends EventTarget {
 
     let samples = this.#spare.pop()
 
-    if (samples == null || samples.length < heard.length) {
+    if (!samples || samples.length < heard.length) {
       samples = new Float32Array(heard.length)
     }
 

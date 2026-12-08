@@ -1,0 +1,130 @@
+colophon-drop-form {
+  dialog {
+    width: min(40rem, calc(100vw - 2rem));
+  }
+
+  .machines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      padding: 0 0 0.4rem;
+      color: $dim;
+      font-size: $text-xs;
+      font-weight: 500;
+    }
+
+    label {
+      padding: 0.3rem 0.65rem;
+      border: 1px solid $edge;
+      border-radius: $control-radius;
+      font: $text-s $main-font;
+      cursor: pointer;
+
+      &:has(:checked) {
+        border-color: $accent;
+        box-shadow: inset 0 0 0 1px $accent;
+      }
+
+      &:has(:focus-visible) {
+        @include focus-ring;
+      }
+    }
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  .reason {
+    margin: 0.5rem 0 0;
+    color: $dim;
+  }
+
+  .name {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 1rem;
+    color: $dim;
+
+    input {
+      @include text-field;
+    }
+  }
+
+  ul {
+    display: grid;
+    margin: 1rem 0;
+    padding: 0;
+    border-top: 1px solid $line;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid $line;
+  }
+
+  .badge {
+    justify-self: start;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid $edge;
+    border-radius: $small-radius;
+    color: $dim;
+    font: 500 $text-2xs $main-font;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .file {
+    font: 500 $text-s $data-font;
+    overflow-wrap: anywhere;
+
+    small {
+      display: block;
+      color: $dim;
+      font: $text-xs $main-font;
+    }
+  }
+
+  span:not(:empty) + .note:not(:empty)::before {
+    content: "· ";
+  }
+
+  .left-out .file {
+    color: $dim;
+    font-weight: 400;
+  }
+
+  select {
+    min-height: 1.9rem;
+    padding: 0 0.4rem;
+    background: $raised;
+    border: 1px solid $edge;
+    border-radius: $control-radius;
+    color: $foreground;
+    font: $text-s $main-font;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  .outcome {
+    margin: 0;
+
+    &.rebuilt {
+      color: $changed;
+    }
+  }
+}

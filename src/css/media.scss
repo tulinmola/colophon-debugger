@@ -1,0 +1,136 @@
+colophon-upd765 .fields + .fields {
+  margin-top: 0.3rem;
+}
+
+colophon-drive .fields + .fields {
+  margin-top: 0.3rem;
+}
+
+// A drawer and a deck are the same row: what is in it, what it is doing, and
+// the keys that work it.
+colophon-disc li,
+colophon-tape .deck {
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: baseline;
+  gap: 0 0.75rem;
+  color: $dim;
+  white-space: nowrap;
+}
+
+colophon-disc li[loaded] output[name="name"],
+colophon-tape[loaded] output[name="name"] {
+  color: $foreground;
+}
+
+colophon-disc button,
+colophon-tape button {
+  all: unset;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover {
+    color: $foreground;
+  }
+
+  &:focus-visible {
+    outline: 1px solid $accent;
+  }
+
+  &:disabled {
+    opacity: $disabled-opacity;
+    cursor: default;
+  }
+}
+
+colophon-disc .primary {
+  margin-top: 0.6rem;
+}
+
+colophon-disc p,
+colophon-tape p {
+  margin: 0.5rem 0 0;
+  max-width: 40ch;
+  color: $dim;
+  font-family: $main-font;
+  text-wrap: pretty;
+}
+
+colophon-disc {
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  output[name="marks"] {
+    margin-right: auto;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+colophon-tape {
+  progress {
+    align-self: center;
+    width: 100%;
+    height: 0.4rem;
+    accent-color: $dim;
+  }
+
+  &[playing] progress {
+    accent-color: $foreground;
+  }
+}
+
+colophon-track {
+  output {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  header output {
+    color: $foreground;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: $well;
+    font-weight: inherit;
+    text-align: right;
+    user-select: none;
+
+    abbr {
+      text-decoration: none;
+    }
+  }
+
+  // A cell is a line and no more: the browser's own padding would make every
+  // row taller than the box that counts them.
+  th,
+  td {
+    padding: 0 0 0 1ch;
+    text-align: right;
+    color: $dim;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    text-align: left;
+  }
+
+  td:last-child,
+  tr[aria-current] td {
+    color: $foreground;
+  }
+}

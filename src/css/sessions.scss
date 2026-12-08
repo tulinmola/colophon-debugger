@@ -1,0 +1,166 @@
+colophon-sessions {
+  display: block;
+  min-height: 100dvh;
+}
+
+colophon-sessions > main {
+  max-width: 1080px;
+  padding: 2.5rem max(1rem, 3vw) 4rem;
+
+  h1 {
+    margin: 0;
+    font: 600 $text-2xl $main-font;
+    line-height: 1.15;
+  }
+
+  > p {
+    max-width: 60ch;
+    margin: 0.6rem 0 2.25rem;
+    color: $dim;
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    color: $foreground;
+    font-size: $text-l;
+  }
+
+  .machines {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .machines button {
+    display: grid;
+    gap: 0.3rem;
+    width: 100%;
+    @include card;
+
+    padding: 0.8rem 0.9rem;
+    color: $foreground;
+    font: 600 $text-m $main-font;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+
+    span + span {
+      color: $dim;
+      font: $text-xs $data-font;
+    }
+
+    &:hover {
+      border-color: $accent;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  .hint {
+    margin: 0.8rem 0 2.75rem;
+    color: $dim;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    padding: 0 1rem 0.5rem 0;
+    border-bottom: 1px solid $line;
+    color: $dim;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.75rem 1rem 0.75rem 0;
+    border-bottom: 1px solid $line;
+    vertical-align: baseline;
+  }
+
+  td:last-child {
+    width: 1%;
+    padding-right: 0;
+  }
+
+  tbody tr:hover {
+    background: $row-hover;
+  }
+
+  a {
+    color: $foreground;
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  .held {
+    color: $dim;
+    font: $text-s $data-font;
+  }
+
+  .opened {
+    color: $dim;
+  }
+
+  .rename {
+    @include text-field;
+
+    width: 24ch;
+  }
+
+  .empty {
+    padding: 2rem;
+    border: 1px dashed $edge;
+    border-radius: $radius;
+    color: $dim;
+    text-align: center;
+  }
+}
+
+colophon-sessions > .toast {
+  @include popup;
+
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+
+  button {
+    @include key;
+
+    min-height: 1.75rem;
+  }
+}
+
+colophon-sessions td button {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: $small-radius;
+  font-size: $text-l;
+
+  &:hover {
+    background: $raised;
+  }
+}

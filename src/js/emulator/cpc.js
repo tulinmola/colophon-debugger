@@ -76,11 +76,15 @@ export class Cpc extends Machine {
 
   static snapshotFormats = ".sna"
 
+  // Every CPC snapshot opens with it:
+  // https://www.cpcwiki.eu/index.php/Format:SNA_snapshot_file_format
+  static snapshotSignature = "MV - SNA"
+
   static tapeDeck = DECK
 
   static get models() {
-    return Object.entries(MODELS).map(function ([model, { name, builtInDiscInterface }]) {
-      return { model, name, builtInDiscInterface }
+    return Object.entries(MODELS).map(function ([model, { name, ramSize, builtInDiscInterface }]) {
+      return { model, name, ramSize, builtInDiscInterface }
     })
   }
 

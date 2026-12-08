@@ -228,10 +228,21 @@ test("the deck panel names the tape, turns the reel and takes it out again", asy
 
   await expect(play).toBeDisabled()
 
-  await insertTape(element, headerlessTap(RECORDED), "abduction.tap")
-  await element.evaluate(host => host.machine.changed())
+  const tape = headerlessTap(RECORDED)
+  const choosing = page.waitForEvent("filechooser")
+
+  await panel.locator('[data-action="insert"]').click()
+
+  const chooser = await choosing
+
+  await chooser.setFiles({
+    name: "abduction.tap",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(tape)
+  })
 
   await expect(panel.locator('output[name="name"]')).toHaveText("abduction.tap")
+  await expect(element.locator("colophon-deck")).toHaveAttribute("src", /#abduction\.tap$/u)
   await expect(play).toBeEnabled()
 
   await play.click()
@@ -275,11 +286,16 @@ test("the deck shows the level at the play head as the reel turns", async functi
 test("a tape picked from the page that cannot be played says so under the deck", async function ({
   page
 }) {
-  await bootStopped(page, SPECTRUM_48, "<colophon-tape></colophon-tape>")
+  const element = await bootStopped(page, SPECTRUM_48, "<colophon-tape></colophon-tape>")
 
-  const panel = page.locator("colophon-tape")
+  const panel = page.locator("colophon-tape"),
+    choosing = page.waitForEvent("filechooser")
 
-  await panel.locator('input[type="file"]').setInputFiles({
+  await panel.locator('[data-action="insert"]').click()
+
+  const chooser = await choosing
+
+  await chooser.setFiles({
     name: "broken.tap",
     mimeType: "application/octet-stream",
     buffer: Buffer.from([0x02, 0x00])
@@ -287,6 +303,7 @@ test("a tape picked from the page that cannot be played says so under the deck",
 
   await expect(panel.locator('p[role="status"]')).not.toBeEmpty()
   await expect(panel).not.toHaveAttribute("loaded", "")
+  await expect(element.locator("colophon-deck")).not.toHaveAttribute("src")
 })
 
 test("a mark between two parts stops the reel until it is played again", async function ({ page }) {

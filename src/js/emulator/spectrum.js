@@ -74,8 +74,8 @@ export class Spectrum extends Machine {
   static tapeDeck = DECK
 
   static get models() {
-    return Object.entries(MODELS).map(function ([model, { name }]) {
-      return { model, name, builtInDiscInterface: false }
+    return Object.entries(MODELS).map(function ([model, { name, ramSize }]) {
+      return { model, name, ramSize, builtInDiscInterface: false }
     })
   }
 

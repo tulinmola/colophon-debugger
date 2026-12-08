@@ -1,7 +1,10 @@
 import { countReboots, drawersOf, machineReady, panelBoxes } from "./machine"
 import { expect, test } from "@playwright/test"
 import { blankDisc } from "./disc"
+import { multiloadTzx } from "./tape"
+import { readFileSync } from "node:fs"
 import { z80Of48K } from "./snapshot"
+import { zipOf } from "./zip"
 
 const ABDUCTION = "src/public/abduction.sna",
   ABDUCTION_NAMES = "src/public/abduction.noi"
@@ -20,21 +23,14 @@ async function whenStanding(page) {
   return element
 }
 
-async function create(page, { name, model = "cpc6128", files = {} }) {
+async function newSession(page, modelName) {
+  const machines = page.locator("colophon-sessions .machines")
+
   await page.goto("/sessions.html")
-  await page.getByRole("button", { name: "New session" }).click()
-
-  const dialog = page.getByRole("dialog")
-
-  await dialog.getByLabel("Name").fill(name)
-  await dialog.getByLabel("Machine").selectOption(model)
-
-  for (const [slot, file] of Object.entries(files)) {
-    await dialog.locator(`fieldset:not([hidden]) input[name="${slot}"]`).setInputFiles(file)
-  }
-
-  await dialog.getByRole("button", { name: "Create" }).click()
+  await machines.getByRole("button", { name: modelName }).click()
   await page.waitForURL(/\?session=\d+$/u)
+
+  return whenStanding(page)
 }
 
 function covers(box, other) {
@@ -58,15 +54,30 @@ function namesHeld(page) {
 }
 
 function disc(name) {
-  return { name, mimeType: "application/octet-stream", buffer: Buffer.from(blankDisc()) }
+  const image = blankDisc()
+
+  return { name, mimeType: "application/octet-stream", buffer: Buffer.from(image) }
 }
 
-async function drop(page, files, on = "colophon-session") {
+function bytesOf(path) {
+  return Array.from(readFileSync(path))
+}
+
+function parkedSnapshot() {
+  const ram = new Array(0xc000).fill(0)
+
+  ram.splice(PARKED_AT - RAM_BASE, JR_HERE.length, ...JR_HERE)
+
+  return z80Of48K(PARKED_AT, ram)
+}
+
+async function drop(page, files, on = "colophon-sessions") {
   const transfer = await page.evaluateHandle(function (dropped) {
     const carried = new DataTransfer()
 
     for (const { name, bytes } of dropped) {
-      const file = new File([new Uint8Array(bytes)], name)
+      const contents = new Uint8Array(bytes),
+        file = new File([contents], name)
 
       carried.items.add(file)
     }
@@ -96,29 +107,43 @@ function stored(page) {
 
 async function addPanel(page, name) {
   await page.getByRole("button", { name: "Add panel" }).click()
-  await page.locator("colophon-actions").getByRole("button", { name, exact: true }).click()
+  await page
+    .locator("colophon-actions")
+    .getByRole("menuitem", { name: new RegExp(`^${name}`, "u") })
+    .click()
+}
+
+async function openMachineMenu(page) {
+  await page.locator("colophon-session > header .machine").click()
+
+  return page.locator("colophon-actions")
 }
 
 function headingOf(panel) {
   return panel.locator(":scope > header > h2")
 }
 
-test("a session is made from a name, a model and files, and opens on its controls and monitor", async function ({
+function sessionRows(page) {
+  return page.locator("colophon-sessions tbody tr")
+}
+
+async function chooseFromRow(page, name, action) {
+  await page.getByRole("button", { name: `More for ${name}` }).click()
+  await page.locator("colophon-actions").getByRole("menuitem", { name: action }).click()
+}
+
+test("a session is made by choosing a machine, and opens with what its model has in its case", async function ({
   page
 }) {
-  await create(page, {
-    name: "Abduction",
-    files: { snapshot: ABDUCTION, symbols: ABDUCTION_NAMES }
-  })
-
-  const element = await whenStanding(page),
+  const element = await newSession(page, "CPC6128"),
     header = page.locator("colophon-session > header")
 
-  await expect(header.locator("h1")).toHaveText("Abduction")
-  await expect(header).toContainText("CPC6128")
-  await expect(header.locator(".files")).toHaveText("abduction.sna · abduction.noi")
-  await expect(page).toHaveTitle("Abduction")
-  await expect(element).toHaveAttribute("snapshot", /^blob:.*#abduction\.sna$/u)
+  await expect(header.getByLabel("Session name")).toHaveValue("CPC6128")
+  await expect(header.locator(".machine")).toContainText("CPC6128from its firmware")
+  await expect(page).toHaveTitle("CPC6128")
+  await expect(element.locator(":scope > colophon-deck")).toHaveCount(1)
+  await expect(element.locator("colophon-disc-interface > colophon-disc-drive")).toHaveCount(2)
+  expect(await element.evaluate(host => host.machine.discInterface)).toBe(true)
   await expect
     .poll(() => layoutOf(element))
     .toEqual([
@@ -137,29 +162,105 @@ test("a session is made from a name, a model and files, and opens on its control
         bottom: expect.any(Number)
       }
     ])
-  await expect(page.locator("colophon-debugger")).toHaveAttribute(
-    "symbols",
-    /^blob:.*#abduction\.noi$/u
-  )
-  expect(await namesHeld(page)).toBeGreaterThan(0)
 
   await header.getByRole("link", { name: "Sessions" }).click()
 
-  const item = page.locator("colophon-sessions li")
+  await expect(sessionRows(page)).toHaveCount(1)
+  await expect(sessionRows(page)).toContainText("CPC6128")
+  await expect(sessionRows(page)).toContainText("its firmware")
+})
 
-  await expect(item).toHaveCount(1)
-  await expect(item).toContainText("Abduction")
-  await expect(item).toContainText("CPC6128")
-  await expect(item).toContainText("abduction.sna · abduction.noi")
+test("a snapshot and its names dropped on the list in a zip make a session that starts from them", async function ({
+  page
+}) {
+  const readme = Buffer.from("Press 1 to play.")
+
+  await page.goto("/sessions.html")
+  await drop(page, [
+    {
+      name: "abduction.zip",
+      bytes: zipOf([
+        ["Abduction/abduction.sna", bytesOf(ABDUCTION)],
+        ["Abduction/abduction.noi", bytesOf(ABDUCTION_NAMES)],
+        ["Abduction/README.txt", Array.from(readme)]
+      ])
+    }
+  ])
+
+  const dialog = page.getByRole("dialog")
+
+  await expect(dialog.getByRole("radio", { name: "CPC6128" })).toBeChecked()
+  await expect(dialog.locator(".reason")).toHaveText(
+    "abduction.sna begins “MV - SNA”, as the Amstrad CPC’s snapshots do."
+  )
+  await expect(dialog.getByLabel("Name")).toHaveAttribute("placeholder", "Abduction")
+  await expect(dialog.getByLabel("Where abduction.sna goes")).toHaveValue("snapshot")
+  await expect(dialog.getByLabel("Where abduction.noi goes")).toHaveValue("symbols")
+  await expect(dialog.locator("li", { hasText: "README.txt" })).toContainText(
+    "Nothing in these machines reads it."
+  )
+  await expect(dialog.getByRole("status")).toHaveText(
+    "Creates a CPC6128 session named “Abduction”, which starts from abduction.sna. The names are read from abduction.noi. The Symbols panel joins the bench."
+  )
+
+  await dialog.getByRole("button", { name: "Create session" }).click()
+  await page.waitForURL(/\?session=\d+$/u)
+
+  const element = await whenStanding(page)
+
+  await expect(element).toHaveAttribute("snapshot", /^blob:.*#abduction\.sna$/u)
+  await expect(element).toHaveAttribute("symbols", /^blob:.*#abduction\.noi$/u)
+  await expect(page.locator("colophon-session > header .machine")).toContainText(
+    "from abduction.sna"
+  )
+  await expect(page.locator("colophon-symbols")).toHaveCount(1)
+  await expect.poll(() => namesHeld(page)).toBeGreaterThan(0)
+
+  await page.getByRole("link", { name: "Sessions" }).click()
+
+  await expect(sessionRows(page)).toContainText("Abduction")
+  await expect(sessionRows(page)).toContainText("abduction.sna · abduction.noi")
+})
+
+test("a file both machines read waits for the machine to be chosen", async function ({ page }) {
+  await page.goto("/sessions.html")
+  await drop(page, [{ name: "loader.tzx", bytes: multiloadTzx([[1, 2, 3]]) }])
+
+  const dialog = page.getByRole("dialog"),
+    create = dialog.getByRole("button", { name: "Create session" })
+
+  await expect(dialog.locator(".reason")).toHaveText("Choose the machine these are for.")
+  await expect(dialog.locator("li")).toContainText("It waits for the machine to be chosen.")
+  await expect(create).toBeDisabled()
+
+  await drop(page, [{ name: "second.tzx", bytes: multiloadTzx([[4, 5, 6]]) }])
+  await dialog.locator("label", { hasText: "ZX Spectrum 48K" }).click()
+
+  await expect(dialog.locator(".reason")).toHaveText("")
+  await expect(dialog.getByLabel("Where loader.tzx goes")).toHaveValue("deck")
+  await expect(dialog.getByRole("status")).toHaveText(
+    "Creates a ZX Spectrum 48K session named “Loader”, which starts from its firmware. loader.tzx goes into the deck. The Tape panel joins the bench."
+  )
+
+  await expect(page.locator("colophon-drop-form")).toHaveCount(1)
+  await expect(dialog.locator("li")).toHaveCount(1)
+
+  await create.click()
+  await page.waitForURL(/\?session=\d+$/u)
+
+  const element = await whenStanding(page)
+
+  await expect(element.locator(":scope > colophon-deck")).toHaveAttribute("src", /#loader\.tzx$/u)
+  await expect.poll(() => element.evaluate(host => host.machine.tape.name)).toBe("loader.tzx")
+  await expect(page.locator("colophon-tape")).toHaveCount(1)
 })
 
 test("panels added, moved by their headings and closed stand where they were left when the session is opened again", async function ({
   page
 }) {
   await page.setViewportSize({ width: 1400, height: 1000 })
-  await create(page, { name: "Arranged" })
 
-  const element = await whenStanding(page)
+  const element = await newSession(page, "CPC6128")
 
   await addPanel(page, "Z80")
   await addPanel(page, "Memory")
@@ -189,12 +290,13 @@ test("panels added, moved by their headings and closed stand where they were lef
   await page.mouse.up()
   await expect(page.locator("colophon-arrangement")).toHaveCount(0)
 
-  const [lowered, beside, untouched, placed] = await layoutOf(element)
+  const [lowered, beside, below, placed] = await layoutOf(element)
 
   expect(placed).toEqual({ ...placed, name: "colophon-memory", left: 16, top: 16 })
   expect(lowered).toEqual({ ...controls, top: placed.bottom + 16, bottom: lowered.bottom })
   expect(beside.top).toBe(monitor.top)
-  expect(untouched).toEqual(z80)
+  expect(below).toEqual({ ...z80, top: below.top, bottom: below.bottom })
+  expect(below.top).toBeGreaterThanOrEqual(lowered.bottom + 16)
 
   await headingOf(page.locator("colophon-z80")).click()
   await expect(page.locator("colophon-arrangement")).toHaveCount(0)
@@ -239,9 +341,7 @@ test("panels added, moved by their headings and closed stand where they were lef
 test("breakpoints are kept with the session and stand before its machine first runs", async function ({
   page
 }) {
-  await create(page, { name: "Marked" })
-
-  const element = await whenStanding(page)
+  const element = await newSession(page, "CPC6128")
 
   await element.evaluate(function (host, address) {
     const { breakpoints } = host.machine
@@ -282,254 +382,382 @@ test("breakpoints are kept with the session and stand before its machine first r
   expect(await element.evaluate(host => host.machine.z80.pc)).toBe(MET_ONLY_AT_RESET)
 })
 
-test("editing a session renames it and changes the files its machine starts from", async function ({
+test("a session is renamed where its name stands, and a name made of spaces is refused", async function ({
   page
 }) {
-  await create(page, {
-    name: "Abduction",
-    files: { snapshot: ABDUCTION, symbols: ABDUCTION_NAMES }
-  })
+  await newSession(page, "CPC464")
 
-  const element = await whenStanding(page)
+  const name = page.getByLabel("Session name")
 
-  await element.evaluate(host => host.machine.breakpoints.add(0x022b, "execute", { label: "step" }))
-  await countReboots(element)
+  await name.fill("Firmware smoke test")
+  await name.press("Enter")
 
-  await page.getByRole("button", { name: "Edit session" }).click()
+  await expect(page).toHaveTitle("Firmware smoke test")
+  await expect.poll(async () => (await stored(page)).name).toBe("Firmware smoke test")
 
-  const dialog = page.getByRole("dialog"),
-    symbols = dialog.locator('input[name="symbols"]')
+  await name.fill("   ")
+  await name.press("Enter")
 
-  await expect(dialog.getByLabel("Name")).toHaveValue("Abduction")
-  await expect(dialog.getByLabel("Machine")).toBeDisabled()
-  expect(await symbols.evaluate(input => input.files[0].name)).toBe("abduction.noi")
+  await expect(page).toHaveTitle("Firmware smoke test")
+  expect((await stored(page)).name).toBe("Firmware smoke test")
 
-  await dialog.getByLabel("Name").fill("Abduction, unnamed")
-  await dialog.getByLabel("CRTC").selectOption("1")
-  await dialog.getByRole("button", { name: "Clear Symbols" }).click()
-  await expect(dialog.getByRole("status")).toHaveText(
-    "The machine is built again with a type 1 CRTC. Symbols: no names."
-  )
-  await dialog.getByRole("button", { name: "Save" }).click()
+  await name.press("Escape")
 
-  await expect(page.locator("colophon-session h1")).toHaveText("Abduction, unnamed")
-  await expect(page).toHaveTitle("Abduction, unnamed")
-  await expect(page.locator("colophon-session .files")).toHaveText("abduction.sna")
-  await expect(page.locator("colophon-debugger")).not.toHaveAttribute("symbols")
-  await expect(element).toHaveAttribute("crtc-type", "1")
-  await expect.poll(() => namesHeld(page)).toBe(0)
-  await expect.poll(() => element.evaluate(host => host.machine != null)).toBe(true)
-  expect(await element.evaluate(host => host.reboots)).toBe(1)
-  expect(await element.evaluate(host => host.machine.crtc.type)).toBe(1)
-  expect(
-    await element.evaluate(host => host.machine.breakpoints.all().map(entry => entry.address))
-  ).toEqual([0x022b])
-
-  await expect.poll(async () => (await stored(page)).name).toBe("Abduction, unnamed")
-  await page.reload()
-
-  await whenStanding(page)
-
-  await expect(page.locator("colophon-session h1")).toHaveText("Abduction, unnamed")
-  await expect(element).toHaveAttribute("snapshot", /#abduction\.sna$/u)
-  await expect(page.locator("colophon-debugger")).not.toHaveAttribute("symbols")
+  await expect(name).toHaveValue("Firmware smoke test")
 })
 
-test("a disc swapped in the edit form goes into the running machine, and one cleared comes out", async function ({
+test("a disc dropped on a 464 is put in once the dialog has said a disc interface comes with it", async function ({
   page
 }) {
-  await create(page, { name: "Swapped" })
-
-  const element = await whenStanding(page),
-    dialog = page.getByRole("dialog"),
-    driveA = element.locator('colophon-disc-interface > colophon-disc-drive[unit="0"]')
+  const element = await newSession(page, "CPC464"),
+    dialog = page.getByRole("dialog")
 
   await countReboots(element)
-  await page.getByRole("button", { name: "Edit session" }).click()
-  await dialog.locator('input[name="drive-0"]').setInputFiles(disc("games.dsk"))
-  await expect(dialog.getByRole("status")).toHaveText("Drive A: games.dsk goes in.")
-  await dialog.getByRole("button", { name: "Save" }).click()
+  await drop(page, [{ name: "games.dsk", bytes: Array.from(blankDisc()) }], "colophon-session")
 
-  await expect.poll(() => drawersOf(element)).toEqual(["games.dsk", null])
-  await expect(driveA).toHaveAttribute("src", /#games\.dsk$/u)
-
-  await page.getByRole("button", { name: "Edit session" }).click()
-  await dialog.getByRole("button", { name: "Clear Drive A" }).click()
-  await expect(dialog.getByRole("status")).toHaveText("Drive A: emptied.")
-  await dialog.getByRole("button", { name: "Save" }).click()
-
-  await expect.poll(() => drawersOf(element)).toEqual([null, null])
-  await expect(driveA).not.toHaveAttribute("src")
-  expect(await element.evaluate(host => host.reboots)).toBe(0)
-})
-
-test("a 464 is given drives by fitting it with a disc interface, and loses them with their discs when it is taken off", async function ({
-  page
-}) {
-  await create(page, { name: "Expanded", model: "cpc464" })
-
-  const element = await whenStanding(page),
-    dialog = page.getByRole("dialog"),
-    driveAField = dialog.locator('input[name="drive-0"]')
-
-  await expect(element.locator("colophon-disc-interface")).toHaveCount(0)
-  await page.getByRole("button", { name: "Edit session" }).click()
-  await expect(driveAField).toBeHidden()
-  await dialog.locator("label.toggle", { hasText: "Disc interface" }).click()
-  await expect(dialog.getByLabel("Disc interface")).toBeChecked()
-  await driveAField.setInputFiles(disc("games.dsk"))
+  await expect(dialog.getByRole("heading")).toHaveText("Into CPC464")
+  await expect(dialog.getByLabel("Where games.dsk goes")).toHaveValue("drive-0")
   await expect(dialog.getByRole("status")).toHaveText(
-    "The machine is built again with a disc interface. Drive A: games.dsk goes in."
+    "The machine is built again with a disc interface fitted: what it did since it started is lost, its record with it. games.dsk goes into drive A. The Discs panel joins the bench."
   )
-  await countReboots(element)
-  await dialog.getByRole("button", { name: "Save" }).click()
+  expect(await element.evaluate(host => host.machine.discInterface)).toBe(false)
 
-  await expect(element.locator("colophon-disc-interface > colophon-disc-drive")).toHaveCount(2)
+  await dialog.getByRole("button", { name: "Build it again" }).click()
+
   await expect.poll(() => element.evaluate(host => host.machine?.discInterface)).toBe(true)
   await expect.poll(() => drawersOf(element)).toEqual(["games.dsk", null])
+  await expect(page.locator("colophon-disc")).toHaveCount(1)
   expect(await element.evaluate(host => host.reboots)).toBe(1)
-
   await expect.poll(async () => (await stored(page)).machine.discInterface).toBe(true)
-  await page.reload()
+})
 
+test("what a drive holds stays in it when the session is opened again", async function ({ page }) {
+  const element = await newSession(page, "CPC6128")
+
+  await addPanel(page, "Discs")
+
+  const games = disc("games.dsk")
+  const choosing = page.waitForEvent("filechooser")
+
+  await page.locator('colophon-disc li[data-drive="0"] [data-action="insert"]').click()
+
+  const chooser = await choosing
+
+  await chooser.setFiles(games)
+
+  await expect.poll(() => drawersOf(element)).toEqual(["games.dsk", null])
+
+  await page.reload()
   await whenStanding(page)
 
   expect(await drawersOf(element)).toEqual(["games.dsk", null])
 
-  await page.getByRole("button", { name: "Edit session" }).click()
-  await expect(dialog.getByLabel("Disc interface")).toBeChecked()
-  await dialog.locator("label.toggle", { hasText: "Disc interface" }).click()
-  await expect(driveAField).toBeHidden()
-  await expect(dialog.getByRole("status")).toHaveText(
-    "The machine is built again without its disc interface and drives."
+  await page.locator('colophon-disc li[data-drive="0"] [data-action="eject"]').click()
+  await expect.poll(() => drawersOf(element)).toEqual([null, null])
+
+  await page.reload()
+  await whenStanding(page)
+
+  expect(await drawersOf(element)).toEqual([null, null])
+})
+
+test("a Discs panel on a machine with no disc interface offers to fit one", async function ({
+  page
+}) {
+  const element = await newSession(page, "CPC464")
+
+  await addPanel(page, "Discs")
+
+  const panel = page.locator("colophon-disc")
+
+  await expect(panel).toContainText("No disc interface is fitted to this machine.")
+  await panel.getByRole("button", { name: "Fit one" }).click()
+
+  await expect(element.locator("colophon-disc-interface > colophon-disc-drive")).toHaveCount(2)
+  await expect.poll(() => element.evaluate(host => host.machine?.discInterface)).toBe(true)
+  await expect(panel.locator("li")).toHaveCount(2)
+})
+
+test("the machine's menu starts it from a snapshot or its firmware, changes its CRTC and takes its disc interface off", async function ({
+  page
+}) {
+  const element = await newSession(page, "CPC6128"),
+    starts = page.locator("colophon-session > header .starts")
+
+  await page.locator("colophon-session > header .machine").focus()
+  await page.keyboard.press("Enter")
+
+  let menu = page.locator("colophon-actions")
+
+  await expect(menu.getByRole("menuitem", { name: /^Reset/u })).toBeFocused()
+  await page.keyboard.press("ArrowDown")
+  await expect(menu.getByRole("menuitemcheckbox", { name: "Its firmware" })).toBeFocused()
+  await page.keyboard.press("ArrowUp")
+  await page.keyboard.press("ArrowUp")
+  await expect(menu.getByRole("menuitemcheckbox", { name: /^Disc interface/u })).toBeFocused()
+  await expect(
+    menu.getByRole("group", { name: "CRTC" }).getByRole("menuitemcheckbox", { name: /^Type 0/u })
+  ).toHaveAttribute("aria-checked", "true")
+  await page.keyboard.press("Escape")
+  await expect(menu).toHaveCount(0)
+
+  await countReboots(element)
+  menu = await openMachineMenu(page)
+  await menu.getByRole("menuitemcheckbox", { name: /^Type 0/u }).click()
+
+  menu = await openMachineMenu(page)
+
+  await expect(menu.getByRole("menuitemcheckbox", { name: "Its firmware" })).toHaveAttribute(
+    "aria-checked",
+    "true"
   )
-  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect(menu.getByRole("menuitemcheckbox", { name: /^Disc interface/u })).toHaveAttribute(
+    "aria-checked",
+    "true"
+  )
+
+  const choosing = page.waitForEvent("filechooser")
+
+  await menu.getByRole("menuitem", { name: "A snapshot…" }).click()
+
+  const chooser = await choosing
+
+  await chooser.setFiles(ABDUCTION)
+
+  await expect(element).toHaveAttribute("snapshot", /#abduction\.sna$/u)
+  await expect(starts).toHaveText("from abduction.sna")
+
+  menu = await openMachineMenu(page)
+  await menu.getByRole("menuitemcheckbox", { name: "Its firmware" }).click()
+
+  await expect(element).not.toHaveAttribute("snapshot")
+  await expect(starts).toHaveText("from its firmware")
+
+  menu = await openMachineMenu(page)
+  await menu.getByRole("menuitemcheckbox", { name: /^Type 1/u }).click()
+
+  await expect(element).toHaveAttribute("crtc-type", "1")
+  await expect.poll(() => element.evaluate(host => host.machine?.crtc.type)).toBe(1)
+  expect(await element.evaluate(host => host.reboots)).toBe(3)
+
+  menu = await openMachineMenu(page)
+  await menu.getByRole("menuitemcheckbox", { name: /^Disc interface/u }).click()
 
   await expect(element.locator("colophon-disc-interface")).toHaveCount(0)
   await expect.poll(() => element.evaluate(host => host.machine?.discInterface)).toBe(false)
-  await expect(page.locator("colophon-session .files")).toHaveText("")
   await expect
     .poll(async () => (await stored(page)).machine)
-    .toEqual({ attributes: { machine: "cpc464", "crtc-type": "0" }, discInterface: false })
+    .toEqual({ attributes: { machine: "cpc6128", "crtc-type": "1" }, discInterface: false })
 })
 
-test("a new session starts with what its model has in its case", async function ({ page }) {
-  await create(page, { name: "Boxed", model: "cpc6128" })
-
-  const element = await whenStanding(page)
-
-  await expect(element.locator(":scope > colophon-deck")).toHaveCount(1)
-  await expect(element.locator("colophon-disc-interface > colophon-disc-drive")).toHaveCount(2)
-  expect(await element.evaluate(host => host.machine.discInterface)).toBe(true)
-})
-
-test("a disc dropped on a 464 waits in the edit form, which says what saving it would do", async function ({
+test("files the machine does not take are left out, and a snapshot for the other machine can start a session of its own", async function ({
   page
 }) {
-  await create(page, { name: "Dropped", model: "cpc464" })
-
-  const element = await whenStanding(page),
-    dialog = page.getByRole("dialog"),
-    bytes = Array.from(blankDisc())
-
-  await countReboots(element)
-  await drop(page, [{ name: "games.dsk", bytes }])
-
-  await expect(dialog).toBeVisible()
-  await expect(dialog.getByLabel("Disc interface")).toBeChecked()
-  expect(await dialog.locator('input[name="drive-0"]').evaluate(input => input.files[0].name)).toBe(
-    "games.dsk"
+  await newSession(page, "CPC6128")
+  await drop(
+    page,
+    [
+      { name: "notes.txt", bytes: [] },
+      { name: "parked.z80", bytes: parkedSnapshot() }
+    ],
+    "colophon-session"
   )
-  await expect(dialog.getByRole("status")).toHaveText(
-    "The machine is built again with a disc interface. Drive A: games.dsk goes in."
+
+  const dialog = page.getByRole("dialog")
+
+  await expect(dialog.locator("li", { hasText: "notes.txt" })).toContainText(
+    "Nothing in these machines reads it."
   )
-  expect(await element.evaluate(host => host.machine.discInterface)).toBe(false)
-
-  await dialog.getByRole("button", { name: "Save" }).click()
-
-  await expect.poll(() => element.evaluate(host => host.machine?.discInterface)).toBe(true)
-  await expect.poll(() => drawersOf(element)).toEqual(["games.dsk", null])
-  expect(await element.evaluate(host => host.reboots)).toBe(1)
-
-  await drop(page, [{ name: "notes.txt", bytes: [] }])
-  await expect(page.locator('colophon-session > header [role="status"]')).toHaveText(
-    "Nothing in a CPC464 takes notes.txt"
+  await expect(dialog.locator("li", { hasText: "parked.z80" })).toContainText(
+    "It is not for a CPC6128."
   )
-  await expect(dialog).toHaveCount(0)
-})
+  await expect(dialog.getByRole("status")).toHaveText("Nothing here goes into this machine.")
+  await expect(dialog.getByRole("button", { name: "Put it in" })).toBeDisabled()
 
-test("a file dropped on the edit form is left to the form", async function ({ page }) {
-  await create(page, { name: "Dropped" })
-  await whenStanding(page)
-  await page.getByRole("button", { name: "Edit session" }).click()
-  await drop(page, [{ name: "notes.noi", bytes: [] }], "colophon-session-form dialog")
+  await dialog.getByRole("button", { name: "A new ZX Spectrum 48K session instead" }).click()
 
-  await expect(page.locator("colophon-session-form")).toHaveCount(1)
-})
-
-test("a file that cannot be read is named in the session's heading", async function ({ page }) {
-  await create(page, { name: "Misread", files: { symbols: ABDUCTION } })
-
-  await expect(page.locator('colophon-session > header [role="status"]')).toHaveText(
-    "abduction.sna is not a symbol file this debugger can read"
+  await expect(dialog.getByRole("heading")).toHaveText("A new session from what you dropped")
+  await expect(dialog.locator(".reason")).toHaveText(
+    "Of these machines, only the ZX Spectrum takes parked.z80."
   )
-})
+  await expect(dialog.locator("li")).toHaveCount(1)
 
-test("a Spectrum's snapshot is known by the name it was given", async function ({ page }) {
-  const ram = new Array(0xc000).fill(0)
+  const before = page.url()
 
-  ram.splice(PARKED_AT - RAM_BASE, JR_HERE.length, ...JR_HERE)
-
-  const buffer = Buffer.from(z80Of48K(PARKED_AT, ram))
-
-  await create(page, {
-    name: "Parked",
-    model: "spectrum48",
-    files: { snapshot: { name: "parked.z80", mimeType: "application/octet-stream", buffer } }
-  })
+  await dialog.getByRole("button", { name: "Create session" }).click()
+  await page.waitForURL(url => url.href != before)
 
   const element = await whenStanding(page)
 
   await element.evaluate(host => host.machine.stop())
-  await expect(page.locator("colophon-session > header")).toContainText("ZX Spectrum 48K")
+  await expect(page.locator("colophon-session > header .machine")).toContainText("ZX Spectrum 48K")
   expect(await element.evaluate(host => host.machine.z80.pc)).toBe(PARKED_AT)
+})
+
+test("a file that cannot be read is named in the session's heading", async function ({ page }) {
+  await newSession(page, "CPC6128")
+  await drop(page, [{ name: "broken.noi", bytes: [0x21] }], "colophon-session")
+  await page.getByRole("dialog").getByRole("button", { name: "Put it in" }).click()
+
+  const problem = page.locator('colophon-session > header [role="status"]')
+
+  await expect(problem).toHaveText("broken.noi is not a symbol file this debugger can read")
+
+  const menu = await openMachineMenu(page)
+
+  await menu.getByRole("menuitem", { name: /^Reset/u }).click()
+
+  await expect(problem).toHaveText("")
+})
+
+test("a disc the machine refuses as it is built is let go, and the machine is built without it", async function ({
+  page
+}) {
+  const element = await newSession(page, "CPC464"),
+    problem = page.locator('colophon-session > header [role="status"]')
+
+  await drop(page, [{ name: "bad.dsk", bytes: [1, 2, 3] }], "colophon-session")
+  await page.getByRole("dialog").getByRole("button", { name: "Build it again" }).click()
+
+  await expect(problem).toHaveText(/^Drive A refuses bad\.dsk/u)
+  await expect.poll(() => element.evaluate(host => host.machine?.discInterface)).toBe(true)
+  await expect(element.locator("colophon-disc-drive[src]")).toHaveCount(0)
+
+  await page.reload()
+
+  await whenStanding(page)
+  await expect(problem).toHaveText("")
+  expect(await drawersOf(element)).toEqual([null, null])
+})
+
+test("a snapshot for the other machine is not put into this one, whatever it is called", async function ({
+  page
+}) {
+  await newSession(page, "ZX Spectrum 48K")
+  await drop(page, [{ name: "abduction.sna", bytes: bytesOf(ABDUCTION) }], "colophon-session")
+
+  const dialog = page.getByRole("dialog")
+
+  await expect(dialog.locator("li")).toContainText("It is not for a ZX Spectrum 48K.")
+  await expect(dialog.getByRole("status")).toHaveText("Nothing here goes into this machine.")
+  await expect(dialog.getByRole("button", { name: "A new CPC6128 session instead" })).toBeVisible()
+})
+
+test("files left out stay out, and no new session is offered for this machine's own", async function ({
+  page
+}) {
+  await newSession(page, "CPC6128")
+  await drop(
+    page,
+    [
+      { name: "one.dsk", bytes: Array.from(blankDisc()) },
+      { name: "two.dsk", bytes: Array.from(blankDisc()) }
+    ],
+    "colophon-session"
+  )
+
+  const dialog = page.getByRole("dialog"),
+    one = dialog.getByLabel("Where one.dsk goes"),
+    two = dialog.getByLabel("Where two.dsk goes")
+
+  await expect(one).toHaveValue("drive-0")
+  await expect(two).toHaveValue("drive-1")
+
+  await two.selectOption("drive-0")
+
+  await expect(one).toHaveValue("drive-1")
+
+  await one.selectOption("")
+  await two.selectOption("")
+
+  await expect(one).toHaveValue("")
+  await expect(dialog.getByRole("status")).toHaveText("Nothing here goes into this machine.")
+  await expect(dialog.locator('[data-action="new-session"]')).toBeHidden()
+})
+
+test("a damaged file in a zip is named and left out, and the rest of it goes in", async function ({
+  page
+}) {
+  const archive = zipOf([
+      ["broken.tzx", multiloadTzx([[1, 2, 3]])],
+      ["games.dsk", Array.from(blankDisc())]
+    ]),
+    packedFrom = 30 + "broken.tzx".length
+
+  archive[packedFrom] = 0xff
+
+  await page.goto("/sessions.html")
+  await drop(page, [{ name: "games.zip", bytes: archive }])
+
+  const dialog = page.getByRole("dialog")
+
+  await expect(dialog.locator("li", { hasText: "broken.tzx" })).toContainText(
+    "It is damaged, and cannot be unpacked."
+  )
+  await expect(dialog.getByRole("radio", { name: "CPC6128" })).toBeChecked()
+  await expect(dialog.getByLabel("Where games.dsk goes")).toHaveValue("drive-0")
+})
+
+test("a session is renamed and duplicated from the list", async function ({ page }) {
+  await newSession(page, "CPC6128")
+  await page.getByRole("link", { name: "Sessions" }).click()
+
+  await chooseFromRow(page, "CPC6128", "Rename")
+
+  const renaming = page.locator("colophon-sessions input.rename")
+
+  await expect(renaming).toBeFocused()
+  await renaming.fill("Abduction")
+  await renaming.press("Enter")
+
+  await expect(sessionRows(page).getByRole("link")).toHaveText(["Abduction"])
+
+  await chooseFromRow(page, "Abduction", "Duplicate")
+
+  await expect(sessionRows(page).getByRole("link")).toHaveText(["Abduction", "Abduction copy"])
+})
+
+test("a session deleted from the list can be brought back while it says so, and its address then shows the list", async function ({
+  page
+}) {
+  await newSession(page, "CPC6128")
+
+  const address = page.url()
+
+  await page.getByRole("link", { name: "Sessions" }).click()
+  await chooseFromRow(page, "CPC6128", "Delete")
+
+  const notice = page.locator("colophon-sessions .toast")
+
+  await expect(sessionRows(page)).toHaveCount(0)
+  await expect(notice).toContainText("Deleted “CPC6128”.")
+
+  await notice.getByRole("button", { name: "Undo" }).click()
+
+  await expect(sessionRows(page)).toHaveCount(1)
+
+  await chooseFromRow(page, "CPC6128", "Delete")
+  await expect(sessionRows(page)).toHaveCount(0)
+
+  await page.goto(address)
+  await expect(page.getByRole("heading", { name: "Sessions" })).toBeVisible()
+  await expect(page.locator("colophon-session")).toHaveCount(0)
 })
 
 test("a session deleted in another tab is not brought back by the one still showing it", async function ({
   page,
   context
 }) {
-  await create(page, { name: "Doomed" })
-
-  const element = await whenStanding(page),
+  const element = await newSession(page, "CPC6128"),
     otherTab = await context.newPage()
 
   await otherTab.goto("/sessions.html")
-  otherTab.once("dialog", dialog => dialog.accept())
-  await otherTab.getByRole("button", { name: "Delete session" }).click()
-  await expect(otherTab.locator("colophon-sessions li")).toHaveCount(0)
+  await chooseFromRow(otherTab, "CPC6128", "Delete")
+  await expect(sessionRows(otherTab)).toHaveCount(0)
 
   await element.locator("colophon-monitor").evaluate(panel => panel.setAttribute("zoom", "2"))
   await expect.poll(() => stored(page)).toBeUndefined()
 
   await otherTab.reload()
-  await expect(otherTab.getByRole("button", { name: "New session" })).toBeVisible()
-  await expect(otherTab.locator("colophon-sessions li")).toHaveCount(0)
-})
-
-test("a session deleted from the list is gone, and its address shows the list", async function ({
-  page
-}) {
-  await create(page, { name: "Doomed" })
-
-  const address = page.url()
-
-  await page.getByRole("link", { name: "Sessions" }).click()
-  page.once("dialog", dialog => dialog.accept())
-  await page.getByRole("button", { name: "Delete session" }).click()
-  await expect(page.locator("colophon-sessions li")).toHaveCount(0)
-
-  await page.goto(address)
-  await expect(page.getByRole("heading", { name: "Sessions" })).toBeVisible()
-  await expect(page.locator("colophon-session")).toHaveCount(0)
+  await expect(otherTab.locator("colophon-sessions .empty")).toBeVisible()
 })

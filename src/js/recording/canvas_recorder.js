@@ -25,7 +25,7 @@ export class CanvasRecorder {
   #canvas
   #chunks = []
   #context
-  #extension = null
+  #extension
   #recorder
   #stream
 
@@ -65,7 +65,7 @@ export class CanvasRecorder {
 
     this.#stream = stream
     this.#recorder = recorder
-    this.#extension = mediaType?.extension ?? null
+    this.#extension = mediaType?.extension
 
     recorder.addEventListener("dataavailable", onDataAvailable)
     recorder.start(CHUNK_MILLISECONDS)

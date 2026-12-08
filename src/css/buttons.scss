@@ -1,0 +1,84 @@
+colophon-options button,
+colophon-breakpoints header button,
+colophon-disassembly header button,
+colophon-sessions td button {
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  padding: 0;
+  background: none;
+  border: 0;
+  appearance: none;
+  color: $dim;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    color: $foreground;
+  }
+
+  &:focus-visible {
+    outline: 1px solid $accent;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: $edge;
+    cursor: default;
+  }
+}
+
+header:has(colophon-recording[recording]) colophon-options > button {
+  color: $recording;
+}
+
+.toggle {
+  color: $dim;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:has(:checked) {
+    color: $foreground;
+  }
+
+  &:has(:focus-visible) {
+    outline: 1px solid $accent;
+  }
+
+  input {
+    position: absolute;
+    width: 0;
+    opacity: 0;
+  }
+}
+
+colophon-controls .run,
+colophon-tape [data-action="play"] {
+  display: grid;
+
+  span {
+    grid-area: 1 / 1;
+  }
+}
+
+colophon-controls:not([running]) .run span + span,
+colophon-controls[running] .run span:first-child,
+colophon-tape:not([playing]) [data-action="play"] span + span,
+colophon-tape[playing] [data-action="play"] span:first-child {
+  visibility: hidden;
+}
+
+.primary {
+  @include key;
+
+  background: $accent;
+  border-color: $accent;
+  color: $on-accent;
+
+  &:hover {
+    border-color: $accent;
+    background: color.adjust($accent, $lightness: 5%);
+  }
+}

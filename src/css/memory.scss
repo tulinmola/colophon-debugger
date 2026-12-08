@@ -1,0 +1,56 @@
+colophon-memory {
+  input[name="at"] {
+    width: 12ch;
+    color: $foreground;
+  }
+
+  .dump {
+    margin-top: 0.5rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .row {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .at,
+  .text {
+    color: $dim;
+    user-select: none;
+  }
+
+  .found {
+    background: $accent;
+    color: $on-accent;
+  }
+
+  .at::before {
+    content: "&";
+  }
+
+  .bytes input {
+    all: unset;
+    width: 2ch;
+    background: $well;
+    color: $foreground;
+    text-transform: uppercase;
+
+    &:focus {
+      outline: 1px solid $accent;
+    }
+
+    &:invalid {
+      color: $invalid;
+    }
+  }
+
+  .zero {
+    color: $edge;
+  }
+
+  .changed {
+    color: $changed;
+  }
+}

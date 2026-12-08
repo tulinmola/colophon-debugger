@@ -1,3 +1,5 @@
+import { FileAttribute } from "./file_attribute"
+
 function hex(value, { digits = 2, prefix = "" } = {}) {
   return `${prefix}${value.toString(16).toUpperCase().padStart(digits, "0")}`
 }
@@ -101,6 +103,18 @@ async function closestWith(element, property) {
   return null
 }
 
+function pickFile(accept) {
+  const picker = document.createElement("input")
+
+  picker.type = "file"
+  picker.accept = accept
+
+  return new Promise(function (resolve) {
+    picker.addEventListener("change", () => resolve(picker.files[0]))
+    picker.click()
+  })
+}
+
 function download(blob, name) {
   const url = URL.createObjectURL(blob),
     link = document.createElement("a")
@@ -114,6 +128,7 @@ function download(blob, name) {
 }
 
 export {
+  FileAttribute,
   bit,
   closestWith,
   download,
@@ -122,6 +137,7 @@ export {
   fitText,
   hex,
   html,
+  pickFile,
   resetValue,
   write,
   writeFitted,

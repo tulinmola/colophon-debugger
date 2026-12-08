@@ -1,0 +1,94 @@
+colophon-arrangement {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  .guide {
+    position: absolute;
+    background: $accent;
+
+    &.lost {
+      background: $invalid;
+    }
+  }
+
+  .across {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+
+  .down {
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+}
+
+colophon-debugger {
+  position: relative;
+  display: block;
+  box-sizing: content-box;
+  gap: 1rem;
+  padding: 1rem;
+
+  > * {
+    position: absolute;
+  }
+
+  &:has(> .lifted) > :not(.lifted) {
+    transition: translate 0.16s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  > * > header {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  > .lifted {
+    z-index: 1;
+    box-shadow: $lifted-shadow;
+    outline: 1px solid $accent;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+}
+
+colophon-monitor canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+colophon-cpc-screen .picture {
+  position: relative;
+}
+
+colophon-cpc-screen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+colophon-sound-notice {
+  @include popup;
+
+  inset: auto 1rem 1rem auto;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  font: $text-s $main-font;
+  line-height: 1.45;
+}

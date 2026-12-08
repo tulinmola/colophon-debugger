@@ -1,6 +1,9 @@
-import { FAMILIES } from "./families"
+import { MODELS } from "./models"
 import { familyOf } from "./family_of"
+import { modelFor } from "./model_for"
+import { modelOf } from "./model_of"
+import { planDrop } from "./plan_drop"
+import { readDropped } from "./read_dropped"
 import { sessions } from "./store"
-import { sortIntoSlots } from "./sort_into_slots"
 
-export { FAMILIES, familyOf, sessions, sortIntoSlots }
+export { MODELS, familyOf, modelFor, modelOf, planDrop, readDropped, sessions }

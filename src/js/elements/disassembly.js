@@ -17,7 +17,7 @@ const ARMED = 1,
   NAMED_TEXT = 22,
   GAP = 1
 
-const BLANK = { label: "", offset: false, address: null }
+const BLANK = { label: "", offset: false }
 
 const STEP_OVER = html`<svg class="icon" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
     <path d="M2 7.5a4 4 0 0 1 8 0M8.25 5.75 10 7.5l1.75-1.75" />
@@ -48,7 +48,7 @@ function collectRows(root) {
   return Array.from(root.querySelectorAll(".instruction"), function (instruction, number) {
     const [armed, at, bytes, text] = instruction.children
 
-    return { label: labels[number], instruction, armed, at, bytes, text, address: null }
+    return { label: labels[number], instruction, armed, at, bytes, text }
   })
 }
 
@@ -354,7 +354,7 @@ class DisassemblyElement extends MachineObserver {
   #render(machine) {
     const pc = machine.z80.pc,
       fields = this.#options.form.elements,
-      naming = fields.symbols != null && fields.symbols.checked,
+      naming = fields.symbols?.checked,
       following = pc != this.#previousPc && !fields.fixed.checked
 
     let listing = this.#read(machine, this.#top, naming)
@@ -402,7 +402,7 @@ class DisassemblyElement extends MachineObserver {
       }
 
       if (lines == this.#lines) {
-        listing.push({ label, offset, address: null })
+        listing.push({ label, offset })
         break
       }
 
@@ -427,8 +427,8 @@ class DisassemblyElement extends MachineObserver {
     const covering = machine.breakpoints.covering(address, "execute")
 
     row.address = address
-    row.armed.disabled = covering == null
-    writeValue(row.armed, covering != null && covering.enabled)
+    row.armed.disabled = !covering
+    writeValue(row.armed, covering?.enabled)
     row.instruction.hidden = false
     row.instruction.classList.toggle("current", address == pc)
     write(row.at, hex(address, { digits: 4, prefix: "&" }))

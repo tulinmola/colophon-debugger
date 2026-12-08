@@ -1,4 +1,4 @@
-import { download, html, write, writeFitted, writeValue } from "../lang"
+import { download, html, pickFile, write, writeFitted, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
 const NAME = 20
@@ -43,11 +43,18 @@ function renderDrawer(letter, unit) {
 
 class DiscElement extends MachineObserver {
   #drawers
-  #openedFor = 0
-  #picker
   #problem
 
   watch(machine) {
+    const { signal } = this
+
+    this.addEventListener("click", this.onClick.bind(this), { signal })
+
+    if (!machine.discInterface) {
+      this.#offerDiscInterface()
+      return
+    }
+
     this.innerHTML = html`
       <header>
         <h2>Discs</h2>
@@ -56,13 +63,7 @@ class DiscElement extends MachineObserver {
       <ul>
         ${machine.drives.map((drive, unit) => renderDrawer(drive.letter, unit)).join("")}
       </ul>
-      ${
-        machine.discInterface
-          ? ""
-          : html`<p>This machine has no disc interface: nothing reads a disc in it.</p>`
-      }
       <p role="status"></p>
-      <input type="file" accept=".dsk" hidden />
     `
 
     this.style.setProperty("--columns", `2ch ${NAME}ch auto repeat(4, 1ch)`)
@@ -75,73 +76,67 @@ class DiscElement extends MachineObserver {
       save: drawer.querySelector('[data-action="save"]'),
       eject: drawer.querySelector('[data-action="eject"]')
     }))
-    this.#picker = this.querySelector('input[type="file"]')
     this.#problem = this.querySelector('p[role="status"]')
 
-    const { signal } = this,
-      drawers = this.querySelector("ul")
-
-    drawers.addEventListener("click", this.onClick.bind(this), { signal })
     this.addEventListener("change", this.onChanged.bind(this), { signal })
 
+    this.host.addEventListener("medium:failed", () => this.#render(machine), { signal })
     machine.addEventListener("machine:changed", () => this.#render(machine), { signal })
     this.#render(machine)
   }
 
   onClick(event) {
-    const button = event.target.closest("button")
+    const button = event.target.closest("button"),
+      drawer = button?.closest("li"),
+      unit = Number(drawer?.dataset.drive)
 
-    if (!button) {
-      return
-    }
+    switch (button?.dataset.action) {
+      case "fit":
+        this.host.fitDiscInterface()
+        break
 
-    const unit = Number(button.closest("li").dataset.drive),
-      { action } = button.dataset
+      case "insert":
+        this.#insert(unit)
+        break
 
-    if (action == "insert") {
-      this.#openedFor = unit
-      this.#picker.click()
-    } else if (action == "eject") {
-      this.machine.ejectDisc(unit)
-      this.#showProblem()
-      this.machine.changed()
-    } else if (action == "save") {
-      this.#save(unit)
+      case "eject":
+        this.host.connectDrive(unit).file = null
+        break
+
+      case "save":
+        this.#save(unit)
+        break
+
+      default:
+        break
     }
   }
 
   onChanged(event) {
-    if (event.target.type == "file") {
-      this.#insertPicked(event.target)
-      return
-    }
-
     const unit = Number(event.target.closest("li").dataset.drive)
 
     this.machine.drives[unit].floppy.writeProtected = event.target.checked
     this.machine.changed()
   }
 
-  async #insertPicked(picker) {
-    const [file] = picker.files
+  async #insert(unit) {
+    const file = await pickFile(".dsk")
 
-    // The picker keeps the file it was last given, so the same disc chosen
-    // twice running would not announce itself a second time.
-    picker.value = ""
+    this.host.connectDrive(unit).file = file
+  }
 
-    if (!file) {
-      return
-    }
-
-    const image = new Uint8Array(await file.arrayBuffer())
-
-    if (!this.standing) {
-      return
-    }
-
-    this.machine.insertDisc(this.#openedFor, image, file.name)
-    this.#showProblem()
-    this.machine.changed()
+  #offerDiscInterface() {
+    this.innerHTML = html`
+      <header>
+        <h2>Discs</h2>
+        <colophon-options label="Discs options"></colophon-options>
+      </header>
+      <p>No disc interface is fitted to this machine.</p>
+      <button type="button" class="primary" data-action="fit">Fit one</button>
+      <p>
+        It brings the disc controller, AMSDOS and drives A and B, and the machine is built again.
+      </p>
+    `
   }
 
   #save(unit) {
@@ -169,12 +164,14 @@ class DiscElement extends MachineObserver {
       drawer.toggleAttribute("loaded", disc != null)
       writeFitted(name, disc ? machine.discName(unit) : "", NAME)
       write(marks, disc ? marksOn(disc) : "")
-      writeValue(tab, disc != null && disc.writeProtected)
+      writeValue(tab, disc?.writeProtected)
 
-      tab.disabled = disc == null
-      save.disabled = disc == null
-      eject.disabled = disc == null
+      tab.disabled = !disc
+      save.disabled = !disc
+      eject.disabled = !disc
     }
+
+    this.#showProblem()
   }
 }
 

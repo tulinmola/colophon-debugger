@@ -167,7 +167,7 @@ class TrackElement extends MachineObserver {
       const row = this.#rows[index],
         sector = sectors[index]
 
-      row.hidden = sector == null
+      row.hidden = !sector
 
       if (!sector) {
         continue

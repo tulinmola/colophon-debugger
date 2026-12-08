@@ -53,6 +53,7 @@ export default defineConfig(function ({ mode }) {
             @use "sass:color";
             @use "sass:list";
             @use "/css/_settings.scss" as *;
+            @use "/css/_mixins.scss" as *;
           `
         }
       }

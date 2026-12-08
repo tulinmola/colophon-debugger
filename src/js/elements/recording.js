@@ -25,7 +25,7 @@ class RecordingElement extends MachineObserver {
   #height
   #label
   #layers
-  #recorder = null
+  #recorder
   #width
 
   watch(machine) {

@@ -1,0 +1,168 @@
+.instruction {
+  display: grid;
+  grid-template-columns: var(--columns);
+  gap: 0 var(--gap);
+  border-radius: $small-radius;
+  white-space: nowrap;
+  color: $dim;
+
+  &.current {
+    background: $current;
+    color: $foreground;
+  }
+}
+
+.armed {
+  all: unset;
+  width: 1ch;
+  cursor: pointer;
+
+  &::before {
+    content: "○";
+  }
+
+  &:checked::before {
+    content: "●";
+    color: $trap;
+  }
+
+  &:disabled {
+    cursor: default;
+
+    &::before {
+      content: "";
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid $accent;
+  }
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 0.75ch;
+  color: $dim;
+
+  &:focus-within {
+    color: $foreground;
+  }
+
+  .icon {
+    fill: currentColor;
+  }
+
+  input {
+    all: unset;
+    width: 12ch;
+    padding: 0 0.5ch;
+    background: $well;
+    border-radius: $small-radius;
+    color: $foreground;
+    cursor: text;
+    outline: 1px solid $edge;
+
+    &:focus {
+      outline-color: $accent;
+    }
+  }
+}
+
+.icon {
+  width: 1em;
+  height: 1em;
+}
+
+colophon-disassembly {
+  .icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    circle {
+      fill: currentColor;
+      stroke: none;
+    }
+  }
+
+  input[name="base"] {
+    width: 12ch;
+  }
+
+  .label {
+    margin-left: var(--indent);
+    white-space: nowrap;
+
+    &.offset {
+      color: $dim;
+    }
+  }
+}
+
+colophon-breakpoint-form {
+  input[name="at"] {
+    width: 12ch;
+  }
+
+  input[name="label"] {
+    width: 16ch;
+  }
+}
+
+colophon-breakpoints {
+  .breakpoint {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 0 var(--gap);
+    color: $dim;
+
+    &.hit {
+      color: $trap;
+    }
+
+    .at::before {
+      content: "&";
+    }
+
+    button {
+      all: unset;
+      width: 1ch;
+      text-align: center;
+      cursor: pointer;
+
+      &:hover {
+        color: $foreground;
+      }
+
+      &:focus-visible {
+        outline: 1px solid $accent;
+      }
+    }
+  }
+}
+
+colophon-symbols {
+  .symbol {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 0 var(--gap);
+    border-radius: $small-radius;
+    color: $dim;
+
+    &.current {
+      background: $current;
+      color: $foreground;
+    }
+  }
+
+  .at {
+    user-select: none;
+
+    &::before {
+      content: "&";
+    }
+  }
+}
