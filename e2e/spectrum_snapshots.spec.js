@@ -49,6 +49,21 @@ test("a .szx named in a Spectrum's attributes is read as one", async function ({
   expect(await element.evaluate(host => host.machine.z80.pc)).toBe(PARKED_AT)
 })
 
+test("a snapshot written inside the page is read by the name after its #", async function ({
+  page
+}) {
+  const ram = parked48K(),
+    snapshot = z80Of48K(PARKED_AT, ram),
+    base64 = Buffer.from(snapshot).toString("base64"),
+    machine = {
+      ...SPECTRUM_48,
+      attributes: `machine="spectrum48" snapshot="data:application/octet-stream;base64,${base64}#parked.z80"`
+    },
+    element = await bootStopped(page, machine)
+
+  expect(await element.evaluate(host => host.machine.z80.pc)).toBe(PARKED_AT)
+})
+
 // Bank 2 paged at &C000 as well as &8000, so the file holds it twice: the
 // longest SNA either machine has.
 test("a +2's .sna holding its paged bank twice fits the room a snapshot is given", async function ({

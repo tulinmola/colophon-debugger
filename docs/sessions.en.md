@@ -46,6 +46,8 @@ Each of these builds the machine again, standing in the same panels, and the men
 
 Anything may be dropped anywhere on the list or on a session, and nothing is put in until a dialog has said what will happen and the reader has agreed to it. Files dropped while the dialog stands are not taken, so what it says stays true.
 
+A [session's page](#a-session-as-a-page) dropped alone makes a new session wherever it lands.
+
 A `.zip` is opened and its files taken one by one, wherever in it they stand. Only the two ways a zip is ordinarily packed are read, stored and deflated; a file packed any other way, locked with a password or damaged is named in the dialog and left out, and the rest of the zip goes on. A zip whose list of what it holds is damaged, or one written as ZIP64, is named and left out whole, and so is anything dropped that cannot be read at all, such as a folder. The `__MACOSX` folder and the `._` files a Mac's archiver leaves beside the files it was given are passed over.
 
 The dialog lists every file with where it goes, and each can be sent elsewhere or left out. A file goes where the machine takes it: a snapshot to start from, a tape into the deck, names for the debugger, a disc into the first drive with nothing in it, or drive A if both hold one. One the machine has no place for is named and left out, and so is one nothing in either machine reads.
@@ -79,11 +81,19 @@ A file that cannot be read is named in red in the session's heading, until the m
 
 The name stands in the heading and is changed where it stands; one made of nothing but spaces is refused, and `Escape` puts back the name it had. It is in the browser's tab too. A session made under a name another already has is given a number after it, `CPC6128 (2)`, and a duplicate is named after its original, `Abduction copy`.
 
-The list names each session with its machine, what it holds and when it was last opened, the most recent first, and the dots at the end of its row rename it, duplicate it with everything it holds, or delete it. A duplicate has not been opened yet, so it stands under its original's date until it is. A session deleted is gone at once, and for eight seconds the list offers to bring it back as it was, under its own number. A removed session's number is never given to another, so an address kept for it shows the list instead.
+The list names each session with its machine, what it holds and when it was last opened, the most recent first, and the dots at the end of its row rename it, duplicate it with everything it holds, [export it as a page](#a-session-as-a-page), or delete it. A duplicate has not been opened yet, so it stands under its original's date until it is. A session deleted is gone at once, and for eight seconds the list offers to bring it back as it was, under its own number. A removed session's number is never given to another, so an address kept for it shows the list instead.
+
+## A session as a page
+
+A session can leave the browser as a page. `Export as a page`, at the end of a session's heading or among the dots at the end of its row in the list, writes it out as one `.html` file named after it: the page [any reader could write](index.en.md#carrying-it-into-a-page), with the session's name for its title, its machine and that machine's hardware, its panels on their spots with the settings each keeps, and every file the machine holds written inside it as a `data:` URL with its name after the `#`. Its stylesheet and module come from jsDelivr at the version that wrote it — the one the list names at its foot, linked to that release's notes — so the page goes on being read by the player that made it whatever releases come after.
+
+Opened straight from wherever it was saved, it needs no server, only the network: for the player, and for the firmware, which is never written into it and is fetched, checked and kept as [any page's is](#the-firmware). The breakpoints are not written into it. Whatever the session holds goes with the page to whoever it is given to.
+
+A page dropped anywhere on the list or on a session makes a new session from it, once the dialog has listed its files and where each goes; each can still be left out. The session takes its machine, that machine's hardware and its panels as they stand in the page, and its name from the page's title, or from the file's where it has no title, unless the reader names it. A file the page only names, as a page written by hand names a disc beside it, is named in the dialog and left out. A page is opened only when it is dropped alone, and one made by a newer player than this one is refused by the version its module names; one made by this player or an earlier one is read as it stands. A page written by hand is read the same way, so long as a debugger stands in it and its machine is one this player builds.
 
 ## Where they are kept
 
-In the browser's own storage for the page's origin — its scheme, host and port — and nowhere else: nothing about a session, its files least of all, leaves the browser. Another browser, another origin, or this one with its data cleared, keeps none.
+In the browser's own storage for the page's origin — its scheme, host and port — and nowhere else: nothing about a session, its files least of all, leaves the browser unless the reader [exports it as a page](#a-session-as-a-page). Another browser, another origin, or this one with its data cleared, keeps none.
 
 A session is opened at the page's own address with `?session=` and its number after it, so it can be bookmarked or opened beside another. A browser that keeps no session by that number shows its list instead. A session open in two tabs at once is kept as whichever of them changed it last holds it, and neither sees what the other changed.
 

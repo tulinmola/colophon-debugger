@@ -1,39 +1,19 @@
-import { escapeHtml, html, pickFile, resetValue, write, writeValue } from "../lang"
-import { familyOf, modelOf, sessions } from "../sessions"
+import {
+  attributesNamed,
+  download,
+  html,
+  pickFile,
+  renderAttributes,
+  resetValue,
+  write,
+  writeValue
+} from "../lang"
+import { familyOf, modelOf, pageOf, readPanel, renderPanel, sessions } from "../sessions"
 import { Actions } from "./actions"
 import { DropForm } from "./drop_form"
 import { Element } from "./element"
 
 const FILE_ATTRIBUTES = ["src", "snapshot", "symbols"]
-
-function renderAttributes(attributes) {
-  return Object.entries(attributes)
-    .map(([name, value]) => html`${name}="${escapeHtml(value)}"`)
-    .join(" ")
-}
-
-function renderPanel({ localName, attributes, left, top }) {
-  const placed = left || top ? { style: `left: ${left}; top: ${top}` } : {},
-    written = renderAttributes({ ...attributes, ...placed })
-
-  return html`<${localName} ${written}></${localName}>`
-}
-
-function attributesNamed(element, names) {
-  const present = names.filter(name => element.hasAttribute(name)),
-    entries = present.map(name => [name, element.getAttribute(name)])
-
-  return Object.fromEntries(entries)
-}
-
-function readPanel(panel) {
-  const observed = panel.constructor.observedAttributes ?? [],
-    attributes = attributesNamed(panel, observed),
-    { left, top } = panel.style,
-    spot = left || top ? { left, top } : {}
-
-  return { localName: panel.localName, attributes, ...spot }
-}
 
 function howManyOpen(count) {
   if (count == 0) {
@@ -145,6 +125,7 @@ class SessionElement extends Element {
         <button type="button" data-action="add" aria-haspopup="menu">
           Add panel<span class="caret" aria-hidden="true">▾</span>
         </button>
+        <button type="button" data-action="export">Export as a page</button>
       </header>
       <div class="bench"></div>
     `
@@ -197,6 +178,10 @@ class SessionElement extends Element {
         this.#offerPanels(button)
         break
 
+      case "export":
+        this.#export()
+        break
+
       default:
         break
     }
@@ -224,10 +209,10 @@ class SessionElement extends Element {
   }
 
   async onDropConfirmed(event) {
-    const { creating, model, name, discInterface, panels, files } = event.detail
+    const { creating, session, discInterface, panels, files } = event.detail
 
     if (creating) {
-      const id = await sessions.add({ name, model, discInterface, panels }, files)
+      const id = await sessions.add(session, files)
 
       location.assign(`?session=${id}`)
       return
@@ -278,7 +263,7 @@ class SessionElement extends Element {
       written = renderAttributes(attributes),
       panels = session.panels.map(renderPanel)
 
-    holder.innerHTML = html`<colophon-debugger ${written}> ${panels.join("")} </colophon-debugger>`
+    holder.innerHTML = html`<colophon-debugger${written}> ${panels.join("")} </colophon-debugger>`
 
     const host = holder.firstElementChild
 
@@ -417,6 +402,13 @@ class SessionElement extends Element {
     this.#host.insertAdjacentHTML("beforeend", rendered)
     this.#host.place()
     this.#host.lastElementChild.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }
+
+  async #export() {
+    const files = filesHeld(this.#host, this.#family),
+      page = await pageOf(this.#session, files)
+
+    download(page, page.name)
   }
 
   #keepBreakpoints(breakpoints) {

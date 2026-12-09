@@ -5,6 +5,8 @@ const DEFAULT_UNIT = 0
 class DiscDriveElement extends DeviceElement {
   static observedAttributes = [...DeviceElement.observedAttributes, "unit"]
 
+  static defaultUnit = DEFAULT_UNIT
+
   get unit() {
     return Number(this.getAttribute("unit") ?? DEFAULT_UNIT)
   }

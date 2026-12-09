@@ -74,6 +74,8 @@ function renderDrive(unit) {
 class DebuggerElement extends Element {
   static observedAttributes = ["crtc-type", "machine", "muted", "snapshot", "symbols", "volume"]
 
+  static defaultModel = DEFAULT_MODEL
+
   #amplifier
   #childrenObserver
   #discInterface = false

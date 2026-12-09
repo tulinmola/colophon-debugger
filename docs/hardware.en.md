@@ -27,10 +27,10 @@ None of them takes room on the page. What a drive or the deck holds is shown by 
 | `<colophon-disc-drive>`     | a disc interface | A drive connected to one of the controller's units.                                                                                                                                                                          |
 | `<colophon-deck>`           | the debugger     | The cassette deck on the machine's tape socket: the one built into a 464's case or a +2's, or a recorder plugged into any other.                                                                                             |
 
-| Attribute | On                  | Read                                                                                                                                                                                                             |
-| --------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `unit`    | a drive             | The controller's unit it is connected to: `0`, which AMSDOS calls drive A, or `1`, drive B; without one it is connected to `0`.                                                                                  |
-| `src`     | a drive or the deck | The image it holds, fetched relative to the page; without one it stands empty. A `blob:` URL has no path to read a name from, so one made for a file carries the file's name in its fragment, `blob:…#game.dsk`. |
+| Attribute | On                  | Read                                                                                                                                                                                                                          |
+| --------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unit`    | a drive             | The controller's unit it is connected to: `0`, which AMSDOS calls drive A, or `1`, drive B; without one it is connected to `0`.                                                                                               |
+| `src`     | a drive or the deck | The image it holds, fetched relative to the page; without one it stands empty. A `blob:` or a `data:` URL has no path to read a name from, so one made for a file carries the file's name in its fragment, `blob:…#game.dsk`. |
 
 A disc interface written into a machine that has no use for one, as a Spectrum has not, is the page's error, and it is not guarded: a disc put into one of its drives fails, as a panel placed in a machine without the chip it watches does.
 

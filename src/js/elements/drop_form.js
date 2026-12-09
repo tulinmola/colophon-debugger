@@ -1,8 +1,12 @@
-import { MODELS, modelFor, modelOf, planDrop, readDropped } from "../sessions"
+import { MODELS, modelFor, modelOf, newSession, planDrop, planPage, readDropped } from "../sessions"
 import { escapeHtml, html, write } from "../lang"
 import { Element } from "./element"
 
 const CONJUNCTION = new Intl.ListFormat("en", { type: "conjunction" })
+
+const NAME_FIELD = html`
+  <label class="name">Name<input name="name" maxlength="64" autocomplete="off" /></label>
+`
 
 function formOn(element) {
   return element.querySelector("colophon-drop-form") != null
@@ -183,7 +187,8 @@ class DropFormElement extends Element {
     const dropped = await readDropped(files)
 
     if (element.standing && !formOn(element)) {
-      const holding = holdingOf?.()
+      const opensPage = dropped.some(entry => entry.page),
+        holding = opensPage ? null : holdingOf?.()
 
       this.create(element, dropped, holding)
     }
@@ -193,26 +198,22 @@ class DropFormElement extends Element {
     return this.#plan?.entries ?? this.#dropped
   }
 
+  get #droppedPage() {
+    return this.#dropped.find(entry => entry.page)
+  }
+
+  get #choosingMachine() {
+    return !this.#holding && !this.#droppedPage
+  }
+
   init() {
-    const holding = this.#holding,
-      { model, decidedBy } = holding ? { model: holding.model } : modelFor(this.#dropped),
-      title = holding
-        ? html`Into ${escapeHtml(holding.name)}`
-        : "A new session from what you dropped",
-      machines = holding
-        ? ""
-        : html`<fieldset class="machines">
-              <legend>Machine</legend>
-              ${MODELS.map(renderModel).join("")}
-            </fieldset>
-            <p class="reason"></p>
-            <label class="name">Name<input name="name" maxlength="64" autocomplete="off" /></label>`
+    const { model, decidedBy, title, fields } = this.#beginning()
 
     this.innerHTML = html`
       <dialog aria-label="${title}">
         <form method="dialog">
           <h2>${title}</h2>
-          ${machines}
+          ${fields}
           <ul></ul>
           <p class="outcome" role="status"></p>
           <div class="actions">
@@ -232,7 +233,7 @@ class DropFormElement extends Element {
     this.#reason = this.querySelector(".reason")
     this.#newSessionButton = this.querySelector('[data-action="new-session"]')
 
-    if (!holding) {
+    if (this.#choosingMachine) {
       const reason = decidedBy ? reasonOf(decidedBy) : "Choose the machine these are for."
 
       write(this.#reason, reason)
@@ -300,17 +301,42 @@ class DropFormElement extends Element {
       placed = plan.entries.filter(entry => entry.slot),
       held = placed.map(({ slot, file }) => [slot, file]),
       files = Object.fromEntries(held),
-      detail = {
-        creating,
-        model: plan.model,
-        name: creating ? this.#sessionName() : null,
-        discInterface: plan.discInterface,
-        panels: plan.panels,
-        files
-      },
+      detail = creating
+        ? { creating, session: this.#sessionToCreate(), files }
+        : { creating, discInterface: plan.discInterface, panels: plan.panels, files },
       confirmed = new CustomEvent("drop:confirmed", { bubbles: true, detail })
 
     this.dispatchEvent(confirmed)
+  }
+
+  #beginning() {
+    const droppedPage = this.#droppedPage,
+      holding = this.#holding
+
+    if (droppedPage) {
+      const { machine } = droppedPage.page.session.machine.attributes,
+        title = html`A new session from ${escapeHtml(droppedPage.name)}`
+
+      return { model: machine, title, fields: NAME_FIELD }
+    }
+
+    if (holding) {
+      return { model: holding.model, title: html`Into ${escapeHtml(holding.name)}`, fields: "" }
+    }
+
+    const { model, decidedBy } = modelFor(this.#dropped)
+
+    return {
+      model,
+      decidedBy,
+      title: "A new session from what you dropped",
+      fields: html`<fieldset class="machines">
+          <legend>Machine</legend>
+          ${MODELS.map(renderModel).join("")}
+        </fieldset>
+        <p class="reason"></p>
+        ${NAME_FIELD}`
+    }
   }
 
   #chooseModel(model) {
@@ -318,7 +344,7 @@ class DropFormElement extends Element {
     this.#choices.clear()
     this.#plan = model ? this.#planned() : null
 
-    if (!this.#holding && model) {
+    if (this.#choosingMachine && model) {
       this.querySelector(`input[name="model"][value="${model}"]`).checked = true
     }
 
@@ -336,6 +362,12 @@ class DropFormElement extends Element {
   }
 
   #planned() {
+    const droppedPage = this.#droppedPage
+
+    if (droppedPage) {
+      return planPage(droppedPage.page, this.#choices)
+    }
+
     return planDrop(this.#dropped, {
       model: this.#model,
       holding: this.#holding,
@@ -354,7 +386,31 @@ class DropFormElement extends Element {
     return this.#name.value.trim() || this.#suggestedName()
   }
 
+  #sessionToCreate() {
+    const droppedPage = this.#droppedPage,
+      name = this.#sessionName()
+
+    if (droppedPage) {
+      return { ...droppedPage.page.session, name }
+    }
+
+    const plan = this.#plan
+
+    return newSession({
+      name,
+      model: plan.model,
+      discInterface: plan.discInterface,
+      panels: plan.panels
+    })
+  }
+
   #suggestedName() {
+    const droppedPage = this.#droppedPage
+
+    if (droppedPage) {
+      return droppedPage.page.session.name || sessionNameFrom(droppedPage.name)
+    }
+
     const zipped = this.#dropped.find(entry => entry.from),
       placed = this.#plan.entries.find(entry => entry.slot)
 

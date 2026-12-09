@@ -32,7 +32,7 @@ Change any of these but `joystick`, `volume` and `muted` on a living page and th
 
 The disc interface, its drives and the deck are [the hardware](hardware.en.md), elements of their own written inside the debugger, and the discs and tapes are put into them there. The 664 and the 6128 have a disc interface in their case, and a page writes that too: a 6128 written without a disc interface is a 6128 built without one, with no AMSDOS and nothing to read a disc. The 464's deck, like every machine's, stands whether it is written or not.
 
-A machine that cannot be built is announced with `machine:failed`, whose `detail` is the error that stopped it; one about a file names the file, whether the firmware, the snapshot, or a disc or a tape inside it. A `blob:` URL has no path to take that name from, so one made for a file carries the file's name in its fragment, `blob:…#game.sna`.
+A machine that cannot be built is announced with `machine:failed`, whose `detail` is the error that stopped it; one about a file names the file, whether the firmware, the snapshot, or a disc or a tape inside it. A `blob:` or a `data:` URL has no path to take that name from, so one made for a file carries the file's name in its fragment, `blob:…#game.sna`.
 
 The element takes focus, and gives itself a `tabindex` if the page has not given it one.
 
@@ -96,4 +96,4 @@ It is heard about a twentieth of a second after the machine made it: the page ru
 
 The images are Amstrad's, [distributable with emulators by the permission Amstrad gave in 1999](../emulator/machine.en.md#the-firmware), and the player distributes none of them. Before a machine is built, the reader's own browser fetches each image it needs from [Caprice32](https://github.com/ColinPitrat/caprice32)'s copy at a fixed commit, and checks it against the SHA-256 the emulator's own fetch script pins it by. One that cannot be fetched, or is not the image pinned, stops the machine being built, and `machine:failed` names it. One that is the image pinned is kept in the browser's storage for the page's origin, under its hash, and no machine built after that fetches it again. `amsdos.rom` is fetched only for a machine that has the disc interface fitted.
 
-The browser checks an image with its own cryptography, which it gives only to a page in a secure context, served over HTTPS or from `localhost`: a page served any other way builds no machine.
+The browser checks an image with its own cryptography, which it gives only to a page in a secure context, served over HTTPS or from `localhost`, or opened from the filesystem: a page served any other way builds no machine.

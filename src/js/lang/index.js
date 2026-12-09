@@ -20,6 +20,19 @@ function escapeHtml(text) {
     .replaceAll('"', "&quot;")
 }
 
+function renderAttributes(attributes) {
+  return Object.entries(attributes)
+    .map(([name, value]) => html` ${name}="${escapeHtml(value)}"`)
+    .join("")
+}
+
+function attributesNamed(element, names) {
+  const present = names.filter(name => element.hasAttribute(name)),
+    entries = present.map(name => [name, element.getAttribute(name)])
+
+  return Object.fromEntries(entries)
+}
+
 function bit(on) {
   return on ? "1" : "."
 }
@@ -84,7 +97,7 @@ function writeFitted(node, text, room) {
 function fileNameFrom(url) {
   const { protocol, pathname, hash } = new URL(url, document.baseURI)
 
-  if (protocol == "blob:") {
+  if (protocol == "blob:" || protocol == "data:") {
     const fragment = hash.slice(1)
 
     return decodeURIComponent(fragment)
@@ -136,6 +149,7 @@ function download(blob, name) {
 export {
   ChangedReadings,
   FileAttribute,
+  attributesNamed,
   bit,
   closestWith,
   download,
@@ -146,6 +160,7 @@ export {
   html,
   parseHex,
   pickFile,
+  renderAttributes,
   resetValue,
   write,
   writeFitted,

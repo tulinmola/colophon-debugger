@@ -43,7 +43,7 @@ The repository holds no firmware and the site serves none. The reader's own brow
 
 ## Publishing
 
-Pushing to `main` checks the site, builds it and publishes it to GitHub Pages at [debugger.colophon-project.com](https://debugger.colophon-project.com/), where the sessions stand at the root. The benches are not published: only the development server serves them. The machine's module goes out as it was committed: the workflow does not run `npm run emulator:build`.
+Once a version's release has been published, the site is checked, built from that version's commit and published to GitHub Pages at [debugger.colophon-project.com](https://debugger.colophon-project.com/), where the sessions stand at the root. The site is therefore always a release: the one named at the foot of its list, and the one a session exported from it loads from jsDelivr. The benches are not published: only the development server serves them. The machine's module goes out as it was committed: the workflow does not run `npm run emulator:build`.
 
 ## Documentation
 
@@ -61,7 +61,7 @@ npm version major        # 0.1.0 -> 1.0.0  the day the element's shape settles
 git push --follow-tags   # push the bump commit and its tag together
 ```
 
-`npm version` writes the new version into `package.json`, commits it and tags the commit `vX.Y.Z`, all in one motion — pick the one bump that fits and push. The pushed tag wakes the workflow, which builds `dist/colophon-player.{js,css}`, publishes them to npm with provenance binding the version to its commit, and attaches versioned copies to the GitHub release with their integrity hashes. The workflow authenticates by trusted publishing, so the repository keeps no tokens, and build output never enters it.
+`npm version` writes the new version into `package.json`, commits it and tags the commit `vX.Y.Z`, all in one motion — pick the one bump that fits and push. The pushed tag wakes the release workflow, which builds `dist/colophon-player.{js,css}`, publishes them to npm with provenance binding the version to its commit, and attaches versioned copies to the GitHub release with their integrity hashes; once it has succeeded, the site is published from the same commit. The release workflow authenticates by trusted publishing, so the repository keeps no tokens, and build output never enters it.
 
 The install snippet in `docs/` names an exact version, and that pin travels with the bump: `npm version` rewrites it into the same commit, and refuses to begin if it can no longer find one to rewrite.
 

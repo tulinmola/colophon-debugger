@@ -1,6 +1,7 @@
 import { countReboots, drawersOf, machineReady, panelBoxes } from "./machine"
 import { expect, test } from "@playwright/test"
 import { blankDisc } from "./disc"
+import { html } from "../src/js/lang"
 import { multiloadTzx } from "./tape"
 import { readFileSync } from "node:fs"
 import { z80Of48K } from "./snapshot"
@@ -757,4 +758,195 @@ test("a session deleted in another tab is not brought back by the one still show
 
   await otherTab.reload()
   await expect(otherTab.locator("colophon-sessions .empty")).toBeVisible()
+})
+
+test("a session exported as a page pins the player the list names, and comes back with its machine, files and panels when dropped", async function ({
+  page
+}) {
+  const manifest = readFileSync("package.json", "utf8"),
+    { version } = JSON.parse(manifest)
+
+  await page.goto("/")
+  await drop(page, [{ name: "parked.z80", bytes: parkedSnapshot() }])
+  await page.getByRole("dialog").getByRole("button", { name: "Create session" }).click()
+  await whenStanding(page)
+
+  const exported = await stored(page)
+
+  await page.locator("colophon-session > header").getByRole("link", { name: "Sessions" }).click()
+  await expect(page.locator("colophon-sessions footer")).toHaveText(`Colophon Player ${version}`)
+
+  const downloading = page.waitForEvent("download")
+
+  await chooseFromRow(page, "Parked", "Export as a page")
+
+  const download = await downloading,
+    path = await download.path(),
+    written = readFileSync(path, "utf8")
+
+  expect(download.suggestedFilename()).toBe("Parked.html")
+  expect(written).toContain(
+    `<script type="module" src="https://cdn.jsdelivr.net/npm/colophon-player@${version}/dist/colophon-player.js"></script>`
+  )
+  expect(written).toMatch(
+    /<colophon-debugger machine="spectrum48" snapshot="data:[^"#]*#parked\.z80">/u
+  )
+
+  await drop(page, [{ name: "Parked.html", bytes: bytesOf(path) }])
+
+  const dialog = page.getByRole("dialog")
+
+  await expect(dialog.getByRole("heading")).toHaveText("A new session from Parked.html")
+  await expect(dialog.getByLabel("Name")).toHaveAttribute("placeholder", "Parked")
+  await expect(dialog.getByLabel("Where parked.z80 goes")).toHaveValue("snapshot")
+  await expect(dialog.getByRole("status")).toHaveText(
+    "Creates a ZX Spectrum 48K session named “Parked”, which starts from parked.z80. The Controls and Monitor panels join the bench."
+  )
+
+  await dialog.getByRole("button", { name: "Create session" }).click()
+  await page.waitForURL(/\?session=\d+$/u)
+
+  const element = await whenStanding(page),
+    brought = await stored(page)
+
+  await element.evaluate(host => host.machine.stop())
+  expect(await element.evaluate(host => host.machine.z80.pc)).toBe(PARKED_AT)
+  expect(brought.name).toBe("Parked (2)")
+  expect(brought.machine).toEqual(exported.machine)
+  expect(brought.panels).toEqual(exported.panels)
+})
+
+test("a session exported from its heading is written as it stands", async function ({ page }) {
+  await page.goto("/")
+  await drop(page, [{ name: "parked.z80", bytes: parkedSnapshot() }])
+  await page.getByRole("dialog").getByRole("button", { name: "Create session" }).click()
+  const element = await whenStanding(page),
+    name = page.getByLabel("Session name")
+
+  await name.fill("Parked by the door")
+  await name.press("Enter")
+  await element.locator("colophon-monitor").evaluate(panel => panel.setAttribute("zoom", "2"))
+
+  const downloading = page.waitForEvent("download")
+
+  await page.getByRole("button", { name: "Export as a page" }).click()
+
+  const download = await downloading,
+    path = await download.path(),
+    written = readFileSync(path, "utf8")
+
+  expect(download.suggestedFilename()).toBe("Parked by the door.html")
+  expect(written).toContain("<title>Parked by the door</title>")
+  expect(written).toMatch(/<colophon-monitor[^>]* zoom="2"/u)
+  expect(written).toMatch(
+    /<colophon-debugger machine="spectrum48" snapshot="data:[^"#]*#parked\.z80">/u
+  )
+})
+
+test("a page written by hand, dropped on a session, makes a new one from what it holds and names what it does not", async function ({
+  page
+}) {
+  const base64 = readFileSync(ABDUCTION).toString("base64"),
+    written = html`<!doctype html>
+      <html>
+        <head>
+          <title>Abduction by hand</title>
+          <script
+            type="module"
+            src="https://cdn.jsdelivr.net/npm/colophon-player@0.1.0/dist/colophon-player.js"
+          ></script>
+        </head>
+        <body>
+          <colophon-debugger
+            machine="cpc464"
+            crtc-type="1"
+            snapshot="data:application/octet-stream;base64,${base64}#abduction.sna"
+          >
+            <colophon-deck></colophon-deck>
+            <colophon-disc-interface>
+              <colophon-disc-drive unit="0" src="games.dsk"></colophon-disc-drive>
+              <colophon-disc-drive unit="1"></colophon-disc-drive>
+            </colophon-disc-interface>
+            <colophon-monitor zoom="3" style="left: 2rem; top: 3rem"></colophon-monitor>
+            <p>Press 1 to play.</p>
+          </colophon-debugger>
+        </body>
+      </html>`,
+    encoded = Buffer.from(written),
+    bytes = Array.from(encoded)
+
+  await newSession(page, "CPC6128")
+  await drop(page, [{ name: "abduction.html", bytes }], "colophon-session")
+
+  const dialog = page.getByRole("dialog")
+
+  await expect(dialog.getByRole("heading")).toHaveText("A new session from abduction.html")
+  await expect(dialog.locator("li", { hasText: "games.dsk" })).toContainText(
+    "The page names it but does not hold it."
+  )
+  await expect(dialog.getByRole("status")).toHaveText(
+    "Creates a CPC464 session named “Abduction by hand”, which starts from abduction.sna, with a disc interface fitted. The Monitor panel joins the bench."
+  )
+
+  const before = page.url()
+
+  await dialog.getByRole("button", { name: "Create session" }).click()
+  await page.waitForURL(url => url.href != before)
+  await whenStanding(page)
+
+  await expect(page.locator("colophon-session > header .machine")).toContainText(
+    "from abduction.sna"
+  )
+  expect(await stored(page)).toMatchObject({
+    name: "Abduction by hand",
+    machine: { attributes: { machine: "cpc464", "crtc-type": "1" }, discInterface: true },
+    panels: [
+      { localName: "colophon-monitor", attributes: { zoom: "3" }, left: "2rem", top: "3rem" }
+    ]
+  })
+})
+
+test("a page made by a newer player is refused, naming the version that made it", async function ({
+  page
+}) {
+  const written = html`<!doctype html>
+      <script
+        type="module"
+        src="https://cdn.jsdelivr.net/npm/colophon-player@99.0.0/dist/colophon-player.js"
+      ></script>
+      <colophon-debugger machine="cpc6128"></colophon-debugger>`,
+    encoded = Buffer.from(written),
+    bytes = Array.from(encoded)
+
+  await page.goto("/")
+  await drop(page, [{ name: "later.html", bytes }])
+
+  await expect(page.getByRole("dialog").locator("li", { hasText: "later.html" })).toContainText(
+    "It was made by Colophon Player 99.0.0, newer than this one."
+  )
+})
+
+test("a page that names no machine or unit is read as the debugger builds it", async function ({
+  page
+}) {
+  const blank = blankDisc(),
+    base64 = Buffer.from(blank).toString("base64"),
+    written = html`<!doctype html>
+      <title>Games</title>
+      <colophon-debugger>
+        <colophon-disc-interface>
+          <colophon-disc-drive
+            src="data:application/octet-stream;base64,${base64}#games.dsk"
+          ></colophon-disc-drive>
+        </colophon-disc-interface>
+      </colophon-debugger>`,
+    encoded = Buffer.from(written),
+    bytes = Array.from(encoded)
+
+  await page.goto("/")
+  await drop(page, [{ name: "games.html", bytes }])
+
+  await expect(page.getByRole("dialog").getByRole("status")).toHaveText(
+    "Creates a CPC6128 session named “Games”, which starts from its firmware. games.dsk goes into drive A."
+  )
 })

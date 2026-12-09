@@ -132,6 +132,17 @@ colophon-sessions > main {
     color: $dim;
     text-align: center;
   }
+
+  footer {
+    margin-top: 3rem;
+    color: $dim;
+    font-size: $text-xs;
+
+    a {
+      color: inherit;
+      font-weight: inherit;
+    }
+  }
 }
 
 colophon-sessions > .toast {

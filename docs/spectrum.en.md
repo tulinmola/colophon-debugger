@@ -26,7 +26,7 @@ Change any of these but `volume` and `muted` on a living page and the machine re
 
 The deck is [hardware](hardware.en.md) of its own, written inside the debugger, and a tape goes into it there: the +2 has one in its case, and a 48K's was a recorder plugged into its EAR and MIC sockets. The names a program was written with are [the debugger's](debugger/index.en.md#the-names-a-program-was-written-with).
 
-A machine that cannot be built is announced with `machine:failed`, as [the CPC's](cpc.en.md) is. A snapshot at a `blob:` URL is known by the name in its fragment, `blob:…#game.z80`, since there is no path to read one from.
+A machine that cannot be built is announced with `machine:failed`, as [the CPC's](cpc.en.md) is. A snapshot at a `blob:` or a `data:` URL is known by the name in its fragment, `blob:…#game.z80`, since there is no path to read one from.
 
 The element takes focus, and gives itself a `tabindex` if the page has not given it one.
 

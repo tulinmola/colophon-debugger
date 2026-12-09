@@ -1,5 +1,5 @@
-import { MODELS, familyOf, modelOf, sessions } from "../sessions"
-import { escapeHtml, html, write } from "../lang"
+import { MODELS, RELEASE, familyOf, modelOf, newSession, pageOf, sessions } from "../sessions"
+import { download, escapeHtml, html, write } from "../lang"
 import { Actions } from "./actions"
 import { DropForm } from "./drop_form"
 import { Element } from "./element"
@@ -107,7 +107,9 @@ class SessionsElement extends Element {
         <ul class="machines">
           ${MODELS.map(renderModel).join("")}
         </ul>
-        <p class="hint">Or drop a snapshot, a disc, a tape or a .zip anywhere on this page.</p>
+        <p class="hint">
+          Or drop a snapshot, a disc, a tape, a .zip or a session’s page anywhere on this page.
+        </p>
         <table hidden>
           <thead>
             <tr>
@@ -121,6 +123,7 @@ class SessionsElement extends Element {
           <tbody></tbody>
         </table>
         <p class="empty" hidden>No sessions in this browser yet.</p>
+        <footer><a href="${RELEASE.notes}">Colophon Player ${RELEASE.version}</a></footer>
       </main>
       <p class="toast" role="status" hidden>
         <span></span><button type="button" data-action="undo">Undo</button>
@@ -168,8 +171,8 @@ class SessionsElement extends Element {
   }
 
   async onDropConfirmed(event) {
-    const { model, name, discInterface, panels, files } = event.detail,
-      id = await sessions.add({ name, model, discInterface, panels }, files)
+    const { session, files } = event.detail,
+      id = await sessions.add(session, files)
 
     location.assign(`?session=${id}`)
   }
@@ -221,8 +224,8 @@ class SessionsElement extends Element {
 
   async #create(model) {
     const { name, builtInDiscInterface } = modelOf(model),
-      settings = { name, model, discInterface: builtInDiscInterface, panels: [] },
-      id = await sessions.add(settings, {})
+      session = newSession({ name, model, discInterface: builtInDiscInterface, panels: [] }),
+      id = await sessions.add(session, {})
 
     location.assign(`?session=${id}`)
   }
@@ -233,6 +236,7 @@ class SessionsElement extends Element {
     Actions.createBelow(button, [
       { label: "Rename", execute: () => this.#startRenaming(id) },
       { label: "Duplicate", execute: () => this.#duplicate(id) },
+      { label: "Export as a page", execute: () => this.#export(id) },
       { label: "Delete", execute: () => this.#remove(id) }
     ])
   }
@@ -268,6 +272,14 @@ class SessionsElement extends Element {
   async #duplicate(id) {
     await sessions.duplicate(id)
     await this.#list()
+  }
+
+  async #export(id) {
+    const session = await sessions.find(id),
+      files = await sessions.filesOf(id),
+      page = await pageOf(session, files)
+
+    download(page, page.name)
   }
 
   async #remove(id) {

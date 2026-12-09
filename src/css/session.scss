@@ -45,8 +45,7 @@ colophon-session {
       }
     }
 
-    .machine,
-    [data-action="add"] {
+    button {
       @include key;
     }
 

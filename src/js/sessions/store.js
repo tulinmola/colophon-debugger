@@ -1,9 +1,5 @@
-import { familyOf } from "./family_of"
-
 const DATABASE = "colophon-sessions",
   VERSION = 1
-
-const STARTING_PANELS = ["colophon-controls", "colophon-monitor"]
 
 let opened = null
 
@@ -57,24 +53,6 @@ function uniqueName(base, kept) {
   return name
 }
 
-function newSession({ name, model, discInterface, panels }) {
-  const family = familyOf(model),
-    localNames = new Set([...STARTING_PANELS, ...panels]),
-    starting = Array.from(localNames, function (localName) {
-      const { attributes = {} } = family.panels.find(panel => panel.localName == localName)
-
-      return { localName, attributes }
-    })
-
-  return {
-    name,
-    machine: { attributes: { machine: model }, discInterface },
-    panels: starting,
-    breakpoints: [],
-    openedAt: Date.now()
-  }
-}
-
 async function all() {
   const transaction = await begin("sessions", "readonly"),
     request = transaction.objectStore("sessions").getAll(),
@@ -108,23 +86,21 @@ async function put(session, files) {
   return id
 }
 
-async function add(settings, files) {
+async function add(session, files) {
   const kept = await all(),
-    name = uniqueName(settings.name, kept),
-    session = newSession({ ...settings, name })
+    name = uniqueName(session.name, kept)
 
-  return put(session, files)
+  return put({ ...session, name }, files)
 }
 
 async function duplicate(id) {
   const session = await find(id),
-    files = await filesOf(id),
-    kept = await all()
+    files = await filesOf(id)
 
   delete session.id
-  session.name = uniqueName(`${session.name} copy`, kept)
+  session.name = `${session.name} copy`
 
-  return put(session, files)
+  return add(session, files)
 }
 
 // A session another tab has removed meanwhile stays removed.
