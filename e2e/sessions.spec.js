@@ -26,7 +26,7 @@ async function whenStanding(page) {
 async function newSession(page, modelName) {
   const machines = page.locator("colophon-sessions .machines")
 
-  await page.goto("/sessions.html")
+  await page.goto("/")
   await machines.getByRole("button", { name: modelName }).click()
   await page.waitForURL(/\?session=\d+$/u)
 
@@ -172,7 +172,7 @@ test("a snapshot and its names dropped on the list in a zip make a session that 
 }) {
   const readme = Buffer.from("Press 1 to play.")
 
-  await page.goto("/sessions.html")
+  await page.goto("/")
   await drop(page, [
     {
       name: "abduction.zip",
@@ -220,7 +220,7 @@ test("a snapshot and its names dropped on the list in a zip make a session that 
 })
 
 test("a file both machines read waits for the machine to be chosen", async function ({ page }) {
-  await page.goto("/sessions.html")
+  await page.goto("/")
   await drop(page, [{ name: "loader.tzx", bytes: multiloadTzx([[1, 2, 3]]) }])
 
   const dialog = page.getByRole("dialog"),
@@ -683,7 +683,7 @@ test("a damaged file in a zip is named and left out, and the rest of it goes in"
 
   archive[packedFrom] = 0xff
 
-  await page.goto("/sessions.html")
+  await page.goto("/")
   await drop(page, [{ name: "games.zip", bytes: archive }])
 
   const dialog = page.getByRole("dialog")
@@ -748,7 +748,7 @@ test("a session deleted in another tab is not brought back by the one still show
   const element = await newSession(page, "CPC6128"),
     otherTab = await context.newPage()
 
-  await otherTab.goto("/sessions.html")
+  await otherTab.goto("/")
   await chooseFromRow(otherTab, "CPC6128", "Delete")
   await expect(sessionRows(otherTab)).toHaveCount(0)
 

@@ -30,7 +30,7 @@ The page is npm's. The machine is not: it is C, compiled here by Emscripten from
 npm install
 npm run roms:fetch       # fetch the firmware the tests run, once
 npm run emulator:build   # compile the machine into src/js/vendor
-npm start                # serve the page
+npm start                # serve the sessions, and the benches under /benches/
 npm run build            # write the site to dist/
 npm run dist             # write the distributable colophon-player.{js,css}
 npm run check            # formatting, linting and the tests
@@ -40,6 +40,10 @@ npm run test:e2e         # the page driven in a browser, needing the network
 `npm run emulator:build` reads the emulator from `../colophon-emulator`, or from wherever `EMULATOR_DIR` points, and writes a module named after the commit it was built from and the host that was built with it — so a page can always say which module it is running, a build from an unclean tree cannot answer to a commit's name, and an edit to the host under `emulator/` cannot inherit one. The module is committed, and rebuilt only when the emulator moves.
 
 The repository holds no firmware and the site serves none. The reader's own browser fetches each image from a copy the player names, checks it against the hash the emulator pins it by, and keeps it in the reader's storage, so each reader obtains their own copy, as anyone running the emulator's fetch script does. `npm run roms:fetch` brings the same images down through that script for the tests, and they are never committed. Both machines' images are distributable with emulators under the permission Amstrad gave in 1999 — it bought Sinclair's computers along with the name, so the Spectrums' ROMs are covered by it as the CPC's are.
+
+## Publishing
+
+Pushing to `main` checks the site, builds it and publishes it to GitHub Pages at [debugger.colophon-project.com](https://debugger.colophon-project.com/), where the sessions stand at the root. The benches are not published: only the development server serves them. The machine's module goes out as it was committed: the workflow does not run `npm run emulator:build`.
 
 ## Documentation
 

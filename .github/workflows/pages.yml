@@ -1,0 +1,57 @@
+name: Pages
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  id-token: write
+  pages: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: player
+    steps:
+      # The machine is the sibling repository, and the firmware is fetched
+      # from it rather than committed here, so the two are laid out as they
+      # are on a working copy.
+      - uses: actions/checkout@v5
+        with:
+          path: player
+
+      - uses: actions/checkout@v5
+        with:
+          repository: tulinmola/colophon-emulator
+          path: colophon-emulator
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - run: npm ci
+      - run: npm run roms:fetch
+      - run: npm run check
+      - run: npm run build
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: player/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
