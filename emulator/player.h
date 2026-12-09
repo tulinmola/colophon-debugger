@@ -103,6 +103,8 @@ typedef struct {
   bool (*load_snapshot)(uint32_t length);
   uint32_t (*rgb)(uint8_t sample); /* one sample, as 0xRRGGBB */
   uint32_t (*physical_of)(uint16_t address); /* where a store lands, or PLAYER_NOWHERE */
+  /* Where a load comes from, or PLAYER_NOWHERE where a ROM answers it. */
+  uint32_t (*read_physical_of)(uint16_t address);
   z80_t *processor;
   keyboard_t *matrix;
 } player_subject_t;

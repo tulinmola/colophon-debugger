@@ -1,30 +1,22 @@
-import { escapeHtml, hex, html, writeValue } from "../lang"
+import { CpcScreen, Heat } from "../emulator"
+import { escapeHtml, hex, html, parseHex, writeValue } from "../lang"
 import { Actions } from "./actions"
 import { BreakpointForm } from "./breakpoint_form"
-import { CpcScreen } from "../emulator"
 import { MachineObserver } from "./machine_observer"
 import { Memory } from "./memory"
 
 const SAMPLES_PER_BYTE = 8
 
-const HEAT_DEPTH = 16
-
-function heatTints() {
-  const tints = new Uint32Array(HEAT_DEPTH)
-
-  for (let age = 0; age < HEAT_DEPTH; age++) {
-    const alpha = Math.round(210 - (190 * age) / HEAT_DEPTH)
-    tints[age] = (alpha << 24) | (0x8c << 8) | 0xff
-  }
-
-  return tints
+function heatColour() {
+  const [red, green, blue] = Heat.colours.write
+  return (blue << 16) | (green << 8) | red
 }
 
-const HEAT_TINTS = heatTints()
+const HEAT_COLOUR = heatColour()
 
-function parseHex(text) {
-  const withoutPrefix = text.replace("&", "")
-  return parseInt(withoutPrefix, 16)
+function heatTint(level) {
+  const alpha = Math.round(20 + 190 * level)
+  return (alpha << 24) | HEAT_COLOUR
 }
 
 function parseViews(text) {
@@ -40,16 +32,10 @@ function renderActionZoom(zoom, chosen) {
   </label>`
 }
 
-function renderRasters(rasters) {
-  return html`<label>
-    Rasters
-    <input
-      name="rasters"
-      inputmode="numeric"
-      maxlength="2"
-      pattern="[1-9][0-9]?"
-      value="${rasters}"
-    />
+function renderMode(name, mode, chosen) {
+  return html`<label class="toggle">
+    <input type="radio" name="mode" value="${mode}" ${mode == chosen ? "checked" : ""} />
+    ${name}
   </label>`
 }
 
@@ -61,7 +47,6 @@ class CpcScreenElement extends MachineObserver {
     "mode",
     "palette",
     "rasters",
-    "reading",
     "view",
     "width",
     "zoom"
@@ -69,7 +54,7 @@ class CpcScreenElement extends MachineObserver {
 
   #context
   #greys
-  #heat
+  #heatLayer
   #image
   #options
   #picture
@@ -77,8 +62,7 @@ class CpcScreenElement extends MachineObserver {
   #screen
 
   watch(machine) {
-    const reading = this.getAttribute("reading") ?? "video",
-      base = parseHex(this.getAttribute("base") ?? "&C000"),
+    const base = parseHex(this.getAttribute("base") ?? "&C000"),
       width = Number(this.getAttribute("width") ?? 80),
       height = Number(this.getAttribute("height") ?? 200),
       rasters = Number(this.getAttribute("rasters") ?? 8),
@@ -87,7 +71,7 @@ class CpcScreenElement extends MachineObserver {
       palette = inks ? inks.trim().split(/\s+/u).map(parseHex) : machine.gateArray.inks
 
     const { ram, video } = machine,
-      screen = new CpcScreen({ reading, base, width, height, rasters, mode, palette, ram, video })
+      screen = new CpcScreen({ base, width, height, rasters, mode, palette, ram, video })
 
     this.#screen = screen
 
@@ -130,30 +114,11 @@ class CpcScreenElement extends MachineObserver {
           </fieldset>
           <fieldset>
             <legend>Mode</legend>
-            <label class="toggle">
-              <input type="radio" name="mode" value="0" ${mode == 0 ? "checked" : ""} />
-              Mode 0 (2 of 16)
-            </label>
-            <label class="toggle">
-              <input type="radio" name="mode" value="1" ${mode == 1 ? "checked" : ""} />
-              Mode 1 (4 of 4)
-            </label>
-            <label class="toggle">
-              <input type="radio" name="mode" value="2" ${mode == 2 ? "checked" : ""} />
-              Mode 2 (8 of 2)
-            </label>
+            ${machine.screenModes.map((name, index) => renderMode(name, index, mode)).join("")}
           </fieldset>
           <fieldset>
             <legend>Geometry</legend>
             <div class="fields">
-              <label>
-                Reading
-                <select name="reading">
-                  <option value="video" ${reading == "video" ? "selected" : ""}>Video</option>
-                  <option value="linear" ${reading == "linear" ? "selected" : ""}>Linear</option>
-                  <option value="columns" ${reading == "columns" ? "selected" : ""}>Columns</option>
-                </select>
-              </label>
               <label>
                 <abbr title="The address the first byte is read from">Base</abbr>
                 <span class="input-group">
@@ -186,7 +151,16 @@ class CpcScreenElement extends MachineObserver {
                   value="${height}"
                 />
               </label>
-              ${reading == "video" ? renderRasters(rasters) : ""}
+              <label>
+                Rasters
+                <input
+                  name="rasters"
+                  inputmode="numeric"
+                  maxlength="2"
+                  pattern="[1-9][0-9]?"
+                  value="${rasters}"
+                />
+              </label>
             </div>
           </fieldset>
           <fieldset>
@@ -313,13 +287,13 @@ class CpcScreenElement extends MachineObserver {
 
     this.#greys = views.has("beam") ? this.machine.greys : null
 
-    if (wanted == (this.#heat != null)) {
+    if (wanted == (this.#heatLayer != null)) {
       return
     }
 
     if (!wanted) {
-      this.#heat.context.canvas.remove()
-      this.#heat = null
+      this.#heatLayer.context.canvas.remove()
+      this.#heatLayer = null
       return
     }
 
@@ -333,7 +307,7 @@ class CpcScreenElement extends MachineObserver {
     const context = layer.getContext("2d"),
       image = context.createImageData(layer.width, layer.height)
 
-    this.#heat = {
+    this.#heatLayer = {
       context,
       idle: true,
       image,
@@ -384,50 +358,46 @@ class CpcScreenElement extends MachineObserver {
 
     this.#context.putImageData(this.#image, 0, 0)
 
-    if (this.#heat) {
-      this.#drawHeat(machine)
+    if (this.#heatLayer) {
+      this.#drawHeat()
     }
   }
 
-  #drawHeat(machine) {
-    const heat = this.#heat,
-      written = this.#screen.written,
-      frame = machine.frame
+  #drawHeat() {
+    const layer = this.#heatLayer,
+      heat = new Heat(this.machine),
+      written = this.#screen.written
 
     let hot = false
-    for (let index = 0; index < written.length; index++) {
-      const stamp = written[index]
-
-      if (stamp != 0 && frame - stamp < HEAT_DEPTH) {
-        hot = true
-        break
-      }
+    for (let index = 0; index < written.length && !hot; index++) {
+      hot = heat.levelOf(written[index]) > 0
     }
 
     if (!hot) {
-      if (!heat.idle) {
-        heat.idle = true
-        heat.pixels.fill(0)
-        heat.context.putImageData(heat.image, 0, 0)
+      if (!layer.idle) {
+        layer.idle = true
+        layer.pixels.fill(0)
+        layer.context.putImageData(layer.image, 0, 0)
       }
       return
     }
 
-    heat.idle = false
+    layer.idle = false
 
-    const pixels = heat.pixels
+    const pixels = layer.pixels
     pixels.fill(0)
     for (let index = 0; index < written.length; index++) {
-      const stamp = written[index],
-        age = frame - stamp
+      const level = heat.levelOf(written[index])
 
-      if (stamp != 0 && age < HEAT_DEPTH) {
-        const offset = index * SAMPLES_PER_BYTE
-        pixels.fill(HEAT_TINTS[age], offset, offset + SAMPLES_PER_BYTE)
+      if (level > 0) {
+        const offset = index * SAMPLES_PER_BYTE,
+          tint = heatTint(level)
+
+        pixels.fill(tint, offset, offset + SAMPLES_PER_BYTE)
       }
     }
 
-    heat.context.putImageData(heat.image, 0, 0)
+    layer.context.putImageData(layer.image, 0, 0)
   }
 }
 

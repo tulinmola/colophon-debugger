@@ -211,6 +211,7 @@ test("every panel closes from its own menu", async function ({ page }) {
       "colophon-keyboard",
       "colophon-disassembly",
       "colophon-memory",
+      "colophon-memory-overview",
       "colophon-symbols",
       "colophon-breakpoints",
       "colophon-profile",

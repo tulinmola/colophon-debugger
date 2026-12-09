@@ -1,0 +1,96 @@
+colophon-memory-overview {
+  .heat .toggle {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5ch;
+
+    &::before {
+      content: "□";
+      color: var(--heat);
+    }
+
+    &:has(:checked)::before {
+      content: "■";
+    }
+  }
+
+  .picture {
+    position: relative;
+    margin-left: 6ch;
+
+    &.strips {
+      margin-top: 1.2em;
+      margin-left: 0;
+    }
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .ruler,
+  .marks,
+  .breakpoints {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .ruler span {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.6ch;
+    color: $dim;
+    font-size: $text-3xs;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .strips .ruler span {
+    right: auto;
+    bottom: 100%;
+    margin: 0 0 0.3em;
+  }
+
+  .marks span,
+  .breakpoints span {
+    position: absolute;
+    outline-offset: 1px;
+  }
+
+  .pc {
+    outline: 2px solid $foreground;
+  }
+
+  .sp {
+    outline: 2px solid $dim;
+  }
+
+  .breakpoint {
+    outline: 1px solid $trap;
+  }
+
+  // A line as long as the panel is wide, never wider.
+  .readout {
+    contain: inline-size;
+    margin-top: 0.4rem;
+    color: $dim;
+    font-size: $text-xs;
+
+    p {
+      min-height: 1lh;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .value,
+    .name {
+      color: $foreground;
+    }
+  }
+}

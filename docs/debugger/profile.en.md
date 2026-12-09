@@ -1,7 +1,7 @@
 ---
 title: The profile
 description: The machine's recent past cut into the passes of the program's own loop, the calls to a routine, or the stretches between two instructions, set side by side.
-order: 17
+order: 18
 ---
 
 The picture keeps one measure and the program keeps another. A game may draw every second frame, or every third when the screen is crowded, and a utility may keep no picture at all; what it keeps is a loop, and one pass of that loop is the unit its author worked in. `<colophon-profile>` cuts [the record](record.en.md) where an instruction the reader names runs, and again where what it began has ended, and sets the pieces side by side: each is a profiling frame, and each is drawn as long as it took.
@@ -69,7 +69,7 @@ What runs after the routine the profiling frame began in has returned is the pro
 
 Calls are read from the stack, and a program that does not keep its stack the way calls do is read as well as it can be. A routine that rewrites its return address and returns somewhere else ends the latest call whose return address the stack has risen past. One that takes its return address off the stack and goes on without returning — to read parameters stored after its `CALL` — stays open, and its caller's code is counted in it, until its caller returns or another call stores its return address where that one lay. A routine that calls through another that only jumps, as SDCC calls through a function pointer with `___sdcc_call_hl`, shows that one as the routine called, and the real one, where it has a name, as a jump under it. Addresses are the processor's, so two banks' code at the same address is one routine. A profiling frame holds 4,096 routines and calls 256 deep; past either, a call is counted in its caller.
 
-Nothing is counted while the machine runs. When it comes to stand in another profiling frame, the record replays that one from its first instruction to its last, setting every T-state against the routine running, then stands the machine back where it was and puts the screen's heat back as it found it. A T-state the ULA holds the processor between two instructions is set against the first, as a step counts it, and so is the acknowledge that brings an interrupt in. A pass of a frame or two is replayed in tens of milliseconds, and a longer one in proportion to its length. Like every replay, it is bound by [what the record cannot answer](record.en.md#what-it-cannot-answer).
+Nothing is counted while the machine runs. When it comes to stand in another profiling frame, the record replays that one from its first instruction to its last, setting every T-state against the routine running, then stands the machine back where it was, the heat left as it found it. A T-state the ULA holds the processor between two instructions is set against the first, as a step counts it, and so is the acknowledge that brings an interrupt in. A pass of a frame or two is replayed in tens of milliseconds, and a longer one in proportion to its length. Like every replay, it is bound by [what the record cannot answer](record.en.md#what-it-cannot-answer).
 
 The right button on a routine offers what it offers on [a name in the symbols](symbols.en.md#what-can-be-done-with-a-name): a breakpoint at its first instruction, and showing it in each memory panel.
 

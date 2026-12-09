@@ -169,6 +169,9 @@ void player_boot_spectrum(spectrum_model model, uint32_t ram_size) {
                                     .load_snapshot = load_snapshot,
                                     .rgb = rgb,
                                     .physical_of = physical_of,
+                                    /* The ROM takes no store, and answers every read below
+                                       the RAM. */
+                                    .read_physical_of = physical_of,
                                     .processor = &board.machine.cpu,
                                     .matrix = &board.machine.keyboard,
                                     .ticks_per_frame = board.machine.ula.frame.ticks_per_frame,
