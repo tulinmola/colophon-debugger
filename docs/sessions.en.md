@@ -91,4 +91,4 @@ Each file reaches the page at a `blob:` URL made for it, which has no path to ta
 
 ## The firmware
 
-A session builds its machine as any page does, so the firmware is looked for in `/roms` at the root of the site, as [the CPC](cpc.en.md#the-firmware) and [the Spectrum](spectrum.en.md#the-firmware) set out.
+A session builds its machine as any page does, so its firmware is fetched, checked and kept as [the CPC](cpc.en.md#the-firmware) and [the Spectrum](spectrum.en.md#the-firmware) set out.

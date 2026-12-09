@@ -2,7 +2,7 @@ import { expect } from "@playwright/test"
 import { html } from "../src/js/lang"
 
 // No file backs this address: the test fulfils it. It is on the dev server all
-// the same, so the module, the stylesheet and the firmware are the real ones.
+// the same, so the module and the stylesheet are the real ones.
 const BENCH = "/e2e-bench.html"
 
 const DECK = html`<colophon-deck></colophon-deck>`

@@ -14,6 +14,7 @@ import { KEY_MATRIX } from "./spectrum_keys"
 import { Machine } from "./machine"
 import { Ula } from "./ula"
 import { createModule } from "./module"
+import { fetchFirmware } from "./fetch_firmware"
 import { fileNameFrom } from "../lang"
 
 // Each picture is the window the emulator crops its own screenshots of that
@@ -56,8 +57,6 @@ const MODELS = {
   }
 }
 
-const DEFAULT_ROMS_URL = "/roms"
-
 const COLOUR_CODES = 16
 
 const BYTE_VALUES = 256,
@@ -87,9 +86,8 @@ export class Spectrum extends Machine {
     })
   }
 
-  static async create(model, { romsUrl, snapshotUrl, signal } = {}) {
+  static async create(model, { snapshotUrl, signal } = {}) {
     const machine = MODELS[model],
-      roms = romsUrl ?? DEFAULT_ROMS_URL,
       module = await createModule()
 
     if (machine.ramSize > module._player_ram_capacity()) {
@@ -98,8 +96,7 @@ export class Spectrum extends Machine {
 
     let romLength = 0
     for (const romFile of machine.romFiles) {
-      const response = await fetch(`${roms}/${romFile}`, { signal }),
-        rom = new Uint8Array(await response.arrayBuffer())
+      const rom = await fetchFirmware(romFile, signal)
 
       if (romLength + rom.length > module._player_rom_capacity()) {
         throw new Error(`${romFile} does not fit the room a firmware is given here`)

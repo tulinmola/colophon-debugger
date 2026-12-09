@@ -17,6 +17,7 @@ import { KEY_MATRIX } from "./cpc_keys"
 import { Machine } from "./machine"
 import { Upd765 } from "./upd765"
 import { createModule } from "./module"
+import { fetchFirmware } from "./fetch_firmware"
 import { fileNameFrom } from "../lang"
 import { readProblem } from "./read_problem"
 
@@ -40,8 +41,6 @@ const MODELS = {
     builtInDiscInterface: true
   }
 }
-
-const DEFAULT_ROMS_URL = "/roms"
 
 const AMSDOS_ROM_FILE = "amsdos.rom"
 
@@ -95,15 +94,10 @@ export class Cpc extends Machine {
     })
   }
 
-  static async create(
-    model,
-    { crtcType, discInterface = false, romsUrl, snapshotUrl, signal } = {}
-  ) {
+  static async create(model, { crtcType, discInterface = false, snapshotUrl, signal } = {}) {
     const machine = MODELS[model],
-      roms = romsUrl ?? DEFAULT_ROMS_URL,
       module = await createModule(),
-      response = await fetch(`${roms}/${machine.romFile}`, { signal }),
-      rom = new Uint8Array(await response.arrayBuffer())
+      rom = await fetchFirmware(machine.romFile, signal)
 
     if (machine.ramSize > module._player_ram_capacity()) {
       throw new Error(`${model} asks for more memory than a machine is given here`)
@@ -116,8 +110,7 @@ export class Cpc extends Machine {
     module.HEAPU8.set(rom, module._player_rom())
 
     if (discInterface) {
-      const fitted = await fetch(`${roms}/${AMSDOS_ROM_FILE}`, { signal }),
-        amsdos = new Uint8Array(await fitted.arrayBuffer())
+      const amsdos = await fetchFirmware(AMSDOS_ROM_FILE, signal)
 
       module.HEAPU8.set(amsdos, module._player_cpc_amsdos())
     }

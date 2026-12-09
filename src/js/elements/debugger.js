@@ -72,15 +72,7 @@ function renderDrive(unit) {
 }
 
 class DebuggerElement extends Element {
-  static observedAttributes = [
-    "crtc-type",
-    "machine",
-    "muted",
-    "roms",
-    "snapshot",
-    "symbols",
-    "volume"
-  ]
+  static observedAttributes = ["crtc-type", "machine", "muted", "snapshot", "symbols", "volume"]
 
   #amplifier
   #childrenObserver
@@ -163,7 +155,6 @@ class DebuggerElement extends Element {
 
       case "crtc-type":
       case "machine":
-      case "roms":
       case "snapshot":
         this.askReboot()
         break
@@ -464,9 +455,8 @@ class DebuggerElement extends Element {
   #build(signal) {
     const model = this.getAttribute("machine") ?? DEFAULT_MODEL,
       { crtcType } = this,
-      romsUrl = this.getAttribute("roms"),
       snapshotUrl = this.getAttribute("snapshot"),
-      options = { signal, crtcType, discInterface: this.#discInterface, romsUrl, snapshotUrl }
+      options = { signal, crtcType, discInterface: this.#discInterface, snapshotUrl }
 
     return createMachine(model, options)
   }

@@ -46,23 +46,21 @@ The debugger travels as two files, each pinned to a version that cannot change u
 </html>
 ```
 
-The stylesheet dresses the page and not only the elements: it resets the document and sets the body's colour and type — Inter for words and JetBrains Mono for figures, both carried inside it in their Latin letters, so that nothing is fetched from anywhere else — which is why the page above holds nothing else. Given no spot of their own, the panels stand in a row that wraps at the debugger's edge; how a page sets each one where it wants it is [where the panels stand](debugger/index.en.md#where-the-panels-stand), with the debugger.
+The stylesheet dresses the page and not only the elements: it resets the document and sets the body's colour and type — Inter for words and JetBrains Mono for figures, both carried inside it in their Latin letters, so that no font is fetched from anywhere else — which is why the page above holds nothing else. Given no spot of their own, the panels stand in a row that wraps at the debugger's edge; how a page sets each one where it wants it is [where the panels stand](debugger/index.en.md#where-the-panels-stand), with the debugger.
 
 The machine is heard as it runs, once its reader has pressed something on the page; until then a notice in the corner of the window asks for a press, and `muted` on the debugger keeps it quiet. [When it is heard](cpc.en.md#when-the-machine-is-heard) is set out with the CPC's sound.
 
-That page builds a CPC; a Spectrum is the same shape with `machine="spectrum48"`, [a deck and no disc interface](spectrum.en.md), and its own firmware in `/roms`.
+That page builds a CPC; a Spectrum is the same shape with `machine="spectrum48"` and [a deck and no disc interface](spectrum.en.md).
 
 The rest is files standing where the page looks for them.
 
 ```
 index.html          the page above
 game.sna            fetched beside the page
-roms/cpc6128.rom    fetched from the root of the site
-roms/amsdos.rom     and this one, on any machine with a disc interface
 ```
 
-The snapshot is named by the `snapshot` attribute and fetched relative to the page, and a disc image [a drive](hardware.en.md) names is fetched the same way. The firmware is looked for in `/roms` at the root of the site, whatever the page's own address; a `roms` attribute on the debugger sends it elsewhere, and a relative one there is resolved against the page like any other link. Which machine's firmware is read follows from `machine`. `amsdos.rom` is read alongside it wherever a disc interface is fitted, as one is in the page above.
+The snapshot is named by the `snapshot` attribute and fetched relative to the page, and a disc image [a drive](hardware.en.md) names is fetched the same way. The firmware is not the page's to serve: the reader's own browser fetches it from the copies the player names, checks it and keeps it, as [the CPC](cpc.en.md#the-firmware) sets out. Which machine's firmware is fetched follows from `machine`, and AMSDOS is fetched alongside it wherever a disc interface is fitted, as one is in the page above.
 
-Nothing is asked of the server but to hand files over, and any static server will do — one is needed all the same, because a browser will fetch neither a module nor a snapshot nor a disc image from a page opened straight off the filesystem.
+Nothing is asked of the server but to hand files over, and any static server will do. The page must be served over HTTPS or from `localhost`, since only there will the browser check the firmware, and a page that limits where it connects must let it reach `raw.githubusercontent.com`, where the copies stand. A server is needed all the same, because a browser will fetch neither a module nor a snapshot nor a disc image from a page opened straight off the filesystem.
 
 While the version begins with a zero, any release may break what the last one promised. Pin the exact version.

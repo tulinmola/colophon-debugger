@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs"
 // The record is replayed rather than kept whole, so these run real firmware:
 // what is under test is that a moment stood at twice is the same moment.
 function firmware(name) {
-  return new Uint8Array(readFileSync(new URL(`../../public/roms/${name}`, import.meta.url)))
+  return new Uint8Array(readFileSync(new URL(`../../../roms/${name}`, import.meta.url)))
 }
 
 async function bootCpc() {

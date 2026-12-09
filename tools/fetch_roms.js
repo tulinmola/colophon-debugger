@@ -1,6 +1,6 @@
-// The hashes, the terms and the reasoning are the emulator's: its own script
-// holds the pins and the record of Amstrad's 1999 permission. Keeping a
-// second copy of them here would only give them somewhere to drift apart.
+// Fetched through the emulator's script, never through FIRMWARE: firmware.test.js
+// checks FIRMWARE's pins against these bytes, and bytes fetched by those pins
+// would match them whatever they were.
 import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
@@ -8,7 +8,7 @@ import { resolve } from "node:path"
 
 const ROOT = resolve(fileURLToPath(import.meta.url), "../.."),
   EMULATOR_DIR = resolve(ROOT, process.env.EMULATOR_DIR ?? "../colophon-emulator"),
-  ROMS_DIR = resolve(ROOT, "src/public/roms")
+  ROMS_DIR = resolve(ROOT, "roms")
 
 if (!existsSync(resolve(EMULATOR_DIR, "src"))) {
   console.error(`no emulator at ${EMULATOR_DIR} — set EMULATOR_DIR to your checkout`)
