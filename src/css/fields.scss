@@ -181,6 +181,14 @@
       color: $foreground;
     }
 
+    label:has(.changed:checked) {
+      color: $changed;
+    }
+
+    label:has(.changed:not(:checked)) {
+      color: color.mix($changed, $card, 55%);
+    }
+
     label:has(:focus-visible) {
       outline: 1px solid $accent;
     }
@@ -191,4 +199,9 @@
       opacity: 0;
     }
   }
+}
+
+form :is(input, output).changed,
+.input-group:has(.changed)::before {
+  color: $changed;
 }

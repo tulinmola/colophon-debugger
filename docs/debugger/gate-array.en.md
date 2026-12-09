@@ -10,6 +10,8 @@ order: 10
 <colophon-gate-array></colophon-gate-array>
 ```
 
+A value [that has changed](index.en.md#what-has-changed) is lit.
+
 ## The inks
 
 Sixteen pens and the border, each a hardware colour code with the colour it makes beside it. These are the same codes [a screen](screen.en.md) is given to read a region by, so a palette worth declaring on the page can be read off the machine here first.

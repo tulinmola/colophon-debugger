@@ -1,4 +1,4 @@
-import { bit, hex, html, writeValue } from "../lang"
+import { ChangedReadings, bit, hex, html, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
 const FLAGS = [
@@ -64,6 +64,7 @@ function renderFlag([field, letter, meaning]) {
 }
 
 class Z80Element extends MachineObserver {
+  #changedReadings
   #form
 
   watch(machine) {
@@ -113,6 +114,7 @@ class Z80Element extends MachineObserver {
     `
 
     this.#form = this.querySelector(":scope > form")
+    this.#changedReadings = new ChangedReadings(this.#form)
 
     const { signal } = this
     this.addEventListener("focusin", this.onFocusIn.bind(this), { signal })
@@ -206,6 +208,8 @@ class Z80Element extends MachineObserver {
 
     writeValue(field.im, String(z80.im))
     writeValue(field.intLine, bit(z80.intLine))
+
+    this.#changedReadings.light(machine.ticks)
   }
 }
 

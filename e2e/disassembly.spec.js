@@ -1,4 +1,12 @@
-import { CPC_6128, CPC_6128_NAMED, SPECTRUM_48, bootStopped } from "./machine"
+import {
+  CPC_6128,
+  CPC_6128_NAMED,
+  ORIGIN,
+  SPECTRUM_48,
+  bootStopped,
+  placeProgram,
+  step
+} from "./machine"
 import { expect, test } from "@playwright/test"
 
 const MACHINES = [
@@ -6,8 +14,7 @@ const MACHINES = [
   ["a Spectrum", SPECTRUM_48]
 ]
 
-const ORIGIN = 0x4000,
-  NOP = [0x00],
+const NOP = [0x00],
   LD_HL_1234 = [0x21, 0x34, 0x12],
   JP_ORIGIN = [0xc3, 0x00, 0x40],
   CALL_4010 = [0xcd, 0x10, 0x40],
@@ -32,34 +39,6 @@ const LOOP = [[ORIGIN, [...NOP, ...NOP, ...NOP, ...NOP, ...LD_HL_1234, ...JP_ORI
 const FOUR_LINES = '<colophon-disassembly lines="4"></colophon-disassembly>',
   FIXED_AT_LD_HL = '<colophon-disassembly lines="4" base="&4004" fixed></colophon-disassembly>'
 
-async function placeProgram(element, pieces = LOOP) {
-  await element.evaluate(
-    function (host, [origin, placed]) {
-      const machine = host.machine
-
-      for (const [at, bytes] of placed) {
-        for (let offset = 0; offset < bytes.length; offset++) {
-          machine.poke(at + offset, bytes[offset])
-        }
-      }
-
-      machine.z80.iff1 = false
-      machine.z80.halted = false
-      machine.z80.pc = origin
-      machine.changed()
-    },
-    [ORIGIN, pieces]
-  )
-}
-
-function step(element, times = 1) {
-  return element.evaluate(function (host, count) {
-    for (let taken = 0; taken < count; taken++) {
-      host.machine.step()
-    }
-  }, times)
-}
-
 function marks(element) {
   return element.evaluate(host => host.machine.breakpoints.all())
 }
@@ -75,7 +54,7 @@ function current(page) {
 test("a listing turns to the next page when the processor leaves it", async function ({ page }) {
   const element = await bootStopped(page, CPC_6128, FOUR_LINES)
 
-  await placeProgram(element)
+  await placeProgram(element, LOOP)
   await expect(listed(page)).toHaveText(["&4000", "&4001", "&4002", "&4003"])
   await expect(current(page)).toHaveText("&4000")
 
@@ -103,7 +82,7 @@ test("the wheel scrolls both ways, and reads back to where an instruction begins
   const element = await bootStopped(page, CPC_6128, FOUR_LINES),
     base = page.locator('colophon-disassembly input[name="base"]')
 
-  await placeProgram(element)
+  await placeProgram(element, LOOP)
   await page.locator("colophon-disassembly .listing").hover()
 
   for (const top of ["&4001", "&4002", "&4003", "&4004", "&4007"]) {
@@ -133,7 +112,7 @@ test("a base is only where a listing begins", async function ({ page }) {
   await page.locator("colophon-disassembly").evaluate(panel => panel.setAttribute("base", "&4004"))
   await expect(listed(page).first()).toHaveText("&4004")
 
-  await placeProgram(element)
+  await placeProgram(element, LOOP)
   await expect(listed(page).first()).toHaveText("&4000")
 })
 
@@ -142,7 +121,7 @@ test("a fixed listing stays put and marks the processor only where it stands exa
 }) {
   const element = await bootStopped(page, CPC_6128, FIXED_AT_LD_HL)
 
-  await placeProgram(element)
+  await placeProgram(element, LOOP)
   await expect(listed(page).first()).toHaveText("&4004")
   await expect(current(page)).toHaveCount(0)
 
@@ -163,7 +142,7 @@ test("the target brings a listing back to the program counter, fixed or not", as
   const element = await bootStopped(page, CPC_6128, FIXED_AT_LD_HL),
     target = page.getByRole("button", { name: "Go to the program counter" })
 
-  await placeProgram(element)
+  await placeProgram(element, LOOP)
   await expect(listed(page).first()).toHaveText("&4004")
 
   await target.click()
@@ -186,7 +165,7 @@ test("the options move a listing to a name and fix it there", async function ({ 
     ),
     base = page.locator('colophon-disassembly input[name="base"]')
 
-  await placeProgram(element)
+  await placeProgram(element, LOOP)
   await page.locator("colophon-disassembly colophon-options > button").click()
   await base.fill("_game_step")
   await base.press("Enter")
@@ -202,7 +181,7 @@ test("a name refused in the options is let go when the menu closes", async funct
   const element = await bootStopped(page, CPC_6128, FIXED_AT_LD_HL),
     base = page.locator('colophon-disassembly input[name="base"]')
 
-  await placeProgram(element)
+  await placeProgram(element, LOOP)
   await page.locator("colophon-disassembly colophon-options > button").click()
   await base.fill("_nowhere")
   await base.press("Enter")
@@ -218,7 +197,7 @@ test("Escape leaves an address typed in the options uncommitted", async function
   const element = await bootStopped(page, CPC_6128, FIXED_AT_LD_HL),
     base = page.locator('colophon-disassembly input[name="base"]')
 
-  await placeProgram(element)
+  await placeProgram(element, LOOP)
   await page.locator("colophon-disassembly colophon-options > button").click()
   await base.fill("&4001")
   await base.press("Escape")
@@ -344,7 +323,7 @@ for (const [name, machine] of MACHINES) {
     const element = await bootStopped(page, machine, FOUR_LINES),
       problem = page.locator('colophon-disassembly p[role="status"]')
 
-    await placeProgram(element)
+    await placeProgram(element, LOOP)
     await element.evaluate(function (host) {
       host.machine.z80.sp = 0x8000
     })

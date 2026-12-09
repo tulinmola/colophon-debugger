@@ -1,4 +1,4 @@
-import { html, write, writeValue } from "../lang"
+import { ChangedReadings, html, write, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
 function renderField(name, label, pattern) {
@@ -13,6 +13,7 @@ function renderState(name, label) {
 }
 
 class UlaElement extends MachineObserver {
+  #changedReadings
   #form
 
   watch(machine) {
@@ -41,6 +42,7 @@ class UlaElement extends MachineObserver {
     write(chipName, machine.ula.part)
 
     this.#form = this.querySelector(":scope > form")
+    this.#changedReadings = new ChangedReadings(this.#form)
 
     const { signal } = this
     this.addEventListener("keydown", this.onKeyDown.bind(this), { signal })
@@ -86,6 +88,8 @@ class UlaElement extends MachineObserver {
     write(field.Frame, String(ula.frameCount))
     write(field.EAR, ula.speaker ? "1" : ".")
     write(field.MIC, ula.microphone ? "1" : ".")
+
+    this.#changedReadings.light(machine.ticks)
   }
 }
 

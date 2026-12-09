@@ -1,4 +1,4 @@
-import { hex, html, write, writeValue } from "../lang"
+import { ChangedReadings, hex, html, write, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
 // aria-label is what keeps the sigil from being read out as part of the name.
@@ -25,6 +25,7 @@ function renderLightPen(number, meaning) {
 }
 
 class CrtcElement extends MachineObserver {
+  #changedReadings
   #counterNames
   #form
 
@@ -82,6 +83,7 @@ class CrtcElement extends MachineObserver {
 
     this.#counterNames = crtc.counterNames
     this.#form = this.querySelector(":scope > form")
+    this.#changedReadings = new ChangedReadings(this.#form)
 
     for (const input of this.#form.querySelectorAll(".counters input")) {
       input.closest("label").hidden = !this.#counterNames.includes(input.name)
@@ -139,6 +141,8 @@ class CrtcElement extends MachineObserver {
     for (let number = 0; number < registers.length; number++) {
       writeValue(field[`r${number}`], hex(registers[number]))
     }
+
+    this.#changedReadings.light(machine.ticks)
   }
 }
 

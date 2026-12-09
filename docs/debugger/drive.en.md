@@ -38,6 +38,8 @@ An empty drive has no track under its head and shows a dash. A head stepped past
 
 `Turns` counts index pulses since the disc went in. A stopped machine with a spinning motor still shows the number where the last frame left it.
 
+A line or a reading [that has changed](index.en.md#what-has-changed) is lit. `Position` is lit whenever another byte has come under the head.
+
 ## Moving the head
 
 `Cylinder` and `Side` are where the head is, and both take a value: a reader may put the head over any cylinder the medium is wide without asking a program to seek there, which is how a track is looked at that nothing has read yet. A cylinder past the medium is brought back to its last one, because that is as far as a head can step. `Side` on a one-headed drive takes the value and ignores it, exactly as SIDE SELECT does — drive A will read `0` however it is asked.

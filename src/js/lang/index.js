@@ -1,3 +1,4 @@
+import { ChangedReadings } from "./changed_readings"
 import { FileAttribute } from "./file_attribute"
 
 function hex(value, { digits = 2, prefix = "" } = {}) {
@@ -128,6 +129,7 @@ function download(blob, name) {
 }
 
 export {
+  ChangedReadings,
   FileAttribute,
   bit,
   closestWith,

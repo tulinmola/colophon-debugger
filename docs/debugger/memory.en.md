@@ -62,4 +62,4 @@ A breakpoint is set on an address the processor can reach, which is why `RAM` is
 
 A byte the dump was sent to is turned inside out, foreground for background, in both columns at once. It is not a colour, because every colour here already means something: this is the debugger saying _this is the one you asked for_, and it lasts until the dump is moved again by any other means.
 
-A byte that changed since the last redraw is lit, so a value moving under a stopped machine is visible without hunting for it. The window moving does not count as a change, or every byte would light at once. A zero is dimmed, which is what makes the shape of written data stand out from the memory around it.
+A byte [that has changed](index.en.md#what-has-changed) is lit, whether a step wrote it or a reader typed over it, so it is seen without hunting for it. A dump that has moved takes what it now shows as where things stood, or every byte would light at once: nothing is lit for having come into view, and what was lit before the move is dark after it. A zero is dimmed, which is what makes the shape of written data stand out from the memory around it.

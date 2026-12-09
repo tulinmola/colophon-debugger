@@ -53,6 +53,10 @@ These are the chip's own state as the frame is drawn, named as the CRTC Compendi
 | `R16`    | Light pen address, high                                         |
 | `R17`    | Light pen address, low                                          |
 
+## What has changed
+
+A counter or a register [that has changed](index.en.md#what-has-changed) is lit. Stepped by [scanline or by row](controls.en.md), a frame that rewrites its registers part way down lights each one where it is rewritten, which is how a split screen is read off the chip that makes it.
+
 ## Editing
 
 The counters and `R0` to `R15` are all editable, on the same terms as [the processor's registers](z80.en.md): committed only when the field says so, refused values never written, Escape putting everything back to the machine.

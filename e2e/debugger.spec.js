@@ -1,15 +1,21 @@
 import {
   CPC_6128,
   CPC_6128_NAMED,
+  ORIGIN,
   SPECTRUM_48,
   bootStopped,
   collectFailures,
   countReboots,
   openBench,
-  panelBoxes
+  panelBoxes,
+  placeProgram,
+  step
 } from "./machine"
 import { expect, test } from "@playwright/test"
 import { html } from "../src/js/lang"
+
+const NOP = [0x00],
+  IDLING = [[ORIGIN, NOP]]
 
 test("names read again build the panels again around them, and the machine runs on", async function ({
   page
@@ -236,4 +242,40 @@ test("a Spectrum's ULA closes from its own menu", async function ({ page }) {
   await ula.locator(":scope > header colophon-options > button").click()
   await ula.getByRole("button", { name: "Close" }).click()
   await expect(ula).toHaveCount(0)
+})
+
+test("a value typed into a chip's panel is lit through a redraw where the machine stands, and goes out when the machine moves on", async function ({
+  page
+}) {
+  const typedOver = [
+      ["colophon-z80", "sp", "1234"],
+      ["colophon-crtc", "r1", "20"],
+      ["colophon-gate-array", "ink1", "0B"],
+      ["colophon-upd765", "stepTime", "9000"],
+      ["colophon-drive", "cylinder", "5"]
+    ],
+    panels = typedOver.map(([panel]) => html`<${panel}></${panel}>`),
+    markup = panels.join(""),
+    element = await bootStopped(page, CPC_6128, markup),
+    controls = typedOver.map(function ([panel, field, value]) {
+      return { control: page.locator(`${panel} input[name="${field}"]`), value }
+    })
+
+  await placeProgram(element, IDLING)
+
+  for (const { control, value } of controls) {
+    await control.fill(value)
+    await control.press("Enter")
+    await expect(control).toHaveClass(/changed/u)
+  }
+
+  await element.evaluate(host => host.machine.changed())
+  for (const { control } of controls) {
+    await expect(control).toHaveClass(/changed/u)
+  }
+
+  await step(element)
+  for (const { control } of controls) {
+    await expect(control).not.toHaveClass(/changed/u)
+  }
 })

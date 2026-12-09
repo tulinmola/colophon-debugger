@@ -1,5 +1,22 @@
-import { CPC_6128, CPC_6128_NAMED, bootStopped } from "./machine"
+import {
+  CPC_464,
+  CPC_6128,
+  CPC_6128_NAMED,
+  ORIGIN,
+  bootStopped,
+  placeProgram,
+  step
+} from "./machine"
 import { expect, test } from "@playwright/test"
+
+const LD_HL_9000 = [0x21, 0x00, 0x90],
+  LD_AT_HL_5A = [0x36, 0x5a],
+  NOP = [0x00]
+
+const WRITING_5A_AT_9000 = [
+  [ORIGIN, [...LD_HL_9000, ...LD_AT_HL_5A, ...NOP]],
+  [0x8fff, [0x00, 0x00, 0x00, 0x00, 0x00]]
+]
 
 function addresses(panel) {
   return panel.locator(".row .at")
@@ -264,4 +281,78 @@ test("a label typed behind the dots is the panel's heading, and a blank one is r
   await label.press("Enter")
   await expect(panel).toHaveAttribute("label", "Entities")
   await expect(panel.locator("h2")).toHaveText("Entities")
+})
+
+test("a byte a step changed stays lit through a redraw where the machine stands, a byte typed over is lit beside it, and both go out when the machine moves", async function ({
+  page
+}) {
+  const element = await bootStopped(
+      page,
+      CPC_6128,
+      '<colophon-memory lines="1" width="4" base="&9000"></colophon-memory>'
+    ),
+    memory = page.locator("colophon-memory"),
+    cells = memory.locator(".bytes span"),
+    lit = memory.locator(".bytes .changed")
+
+  await placeProgram(element, WRITING_5A_AT_9000)
+  await step(element, 2)
+  await expect(cells).toHaveText(["5A", "00", "00", "00"])
+  await expect(lit).toHaveText(["5A"])
+
+  await element.evaluate(host => host.machine.changed())
+  await expect(lit).toHaveText(["5A"])
+
+  await cells.nth(1).click()
+  await page.keyboard.type("7")
+  await page.keyboard.press("Enter")
+  await expect(lit).toHaveText(["5A", "07"])
+
+  await step(element)
+  await expect(lit).toHaveCount(0)
+})
+
+test("a dump that has moved lights nothing for the bytes it came to show", async function ({
+  page
+}) {
+  const element = await bootStopped(
+      page,
+      CPC_6128,
+      '<colophon-memory lines="1" width="4" base="&9000"></colophon-memory>'
+    ),
+    memory = page.locator("colophon-memory"),
+    cells = memory.locator(".bytes span"),
+    lit = memory.locator(".bytes .changed")
+
+  await placeProgram(element, WRITING_5A_AT_9000)
+  await step(element, 2)
+  await expect(lit).toHaveText(["5A"])
+
+  await memory.evaluate(panel => panel.setAttribute("base", "&8FFF"))
+  await expect(cells).toHaveText(["00", "5A", "00", "00"])
+  await expect(lit).toHaveCount(0)
+})
+
+test("a dump turned to the other space lights nothing, on a machine whose two spaces are one size", async function ({
+  page
+}) {
+  const element = await bootStopped(
+      page,
+      CPC_464,
+      '<colophon-memory lines="1" width="4" base="&0100"></colophon-memory>'
+    ),
+    memory = page.locator("colophon-memory"),
+    cells = memory.locator(".bytes span"),
+    lit = memory.locator(".bytes .changed")
+
+  await element.evaluate(function (host) {
+    host.machine.gateArray.lowerRomEnabled = true
+    host.machine.changed()
+  })
+
+  const throughTheRom = await cells.allTextContents()
+
+  await memory.locator('select[name="space"]').selectOption("ram")
+  await expect(cells).not.toHaveText(throughTheRom)
+  await expect(lit).toHaveCount(0)
 })

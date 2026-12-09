@@ -21,11 +21,6 @@ colophon-memory {
     user-select: none;
   }
 
-  .found {
-    background: $accent;
-    color: $on-accent;
-  }
-
   .at::before {
     content: "&";
   }
@@ -52,5 +47,10 @@ colophon-memory {
 
   .changed {
     color: $changed;
+  }
+
+  .found {
+    background: $accent;
+    color: $on-accent;
   }
 }

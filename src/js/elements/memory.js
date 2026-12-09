@@ -49,10 +49,12 @@ class MemoryElement extends MachineObserver {
   #input = createByteInput()
   #label
   #lines
+  #moment
   #previous
   #rows
   #scrollSwitch
   #shown
+  #stood
   #width
 
   static showActions(machine, at, space = DEFAULT_SPACE) {
@@ -73,6 +75,7 @@ class MemoryElement extends MachineObserver {
     this.#width = width
     this.#label = label
     this.#previous = new Uint8Array(lines * width)
+    this.#stood = new Uint8Array(lines * width)
     this.#shown = null
     this.#editing = null
 
@@ -472,9 +475,16 @@ class MemoryElement extends MachineObserver {
   }
 
   #render() {
-    const { size, digits, read } = this.#space(),
+    const { digits, read } = this.#space(),
       width = this.#width,
-      moved = this.#shown != `${this.#base} ${size}`
+      moment = this.machine.ticks,
+      shown = `${this.#base} ${this.#form.elements.space.value}`,
+      dumpMoved = this.#shown != shown
+
+    if (moment != this.#moment) {
+      this.#stood.set(this.#previous)
+      this.#moment = moment
+    }
 
     for (let row = 0; row < this.#lines; row++) {
       const at = this.#base + row * width
@@ -488,9 +498,13 @@ class MemoryElement extends MachineObserver {
 
         const found = this.#found == at + column
 
+        if (dumpMoved) {
+          this.#stood[index] = value
+        }
+
         if (index != this.#editing) {
           write(node, hex(value))
-          node.classList.toggle("changed", !moved && this.#previous[index] != value)
+          node.classList.toggle("changed", this.#stood[index] != value)
           node.classList.toggle("zero", value == 0)
         }
 
@@ -501,7 +515,7 @@ class MemoryElement extends MachineObserver {
       }
     }
 
-    this.#shown = `${this.#base} ${size}`
+    this.#shown = shown
   }
 }
 

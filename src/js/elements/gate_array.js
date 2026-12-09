@@ -1,4 +1,4 @@
-import { hex, html, writeValue } from "../lang"
+import { ChangedReadings, hex, html, writeValue } from "../lang"
 import { InkForm } from "./ink_form"
 import { MachineObserver } from "./machine_observer"
 
@@ -53,6 +53,7 @@ function renderState(label, meaning, name) {
 }
 
 class GateArrayElement extends MachineObserver {
+  #changedReadings
   #form
   #shown
   #swatches
@@ -104,6 +105,7 @@ class GateArrayElement extends MachineObserver {
     `
 
     this.#form = this.querySelector(":scope > form")
+    this.#changedReadings = new ChangedReadings(this.#form)
     this.#swatches = Array.from(this.querySelectorAll(".swatch"))
     this.#shown = new Int16Array(PENS + 1).fill(-1)
 
@@ -187,6 +189,8 @@ class GateArrayElement extends MachineObserver {
     writeValue(field.lowerRomEnabled, gateArray.lowerRomEnabled)
     writeValue(field.upperRomEnabled, gateArray.upperRomEnabled)
     writeValue(field.interruptRequest, gateArray.interruptRequest)
+
+    this.#changedReadings.light(machine.ticks)
   }
 }
 

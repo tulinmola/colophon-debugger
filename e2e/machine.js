@@ -79,6 +79,36 @@ export async function bootStopped(page, machine, panels = "") {
   return element
 }
 
+export const ORIGIN = 0x4000
+
+export async function placeProgram(element, pieces) {
+  await element.evaluate(
+    function (host, [origin, placed]) {
+      const machine = host.machine
+
+      for (const [at, bytes] of placed) {
+        for (let offset = 0; offset < bytes.length; offset++) {
+          machine.poke(at + offset, bytes[offset])
+        }
+      }
+
+      machine.z80.iff1 = false
+      machine.z80.halted = false
+      machine.z80.pc = origin
+      machine.changed()
+    },
+    [ORIGIN, pieces]
+  )
+}
+
+export function step(element, times = 1) {
+  return element.evaluate(function (host, count) {
+    for (let taken = 0; taken < count; taken++) {
+      host.machine.step()
+    }
+  }, times)
+}
+
 export function countReboots(element) {
   return element.evaluate(function (host) {
     host.reboots = 0

@@ -96,15 +96,25 @@ A value the reader can change is a form control, and the platform carries the ed
 
 None of this is done by the panel itself, which is the reason it can be relied on: it is what a form does.
 
+## What has changed
+
+[The Z80](z80.en.md), [the CRTC](crtc.en.md), [the Gate Array](gate-array.en.md), [the ULA](ula.en.md), [the µPD765A](upd765.en.md), [the drive](drive.en.md) and [the memory](memory.en.md#the-marks) light what has changed. A value that is not what it was before the machine last moved is written in amber: after a step, what the step changed; while the machine runs, what changed between the last two redraws. A value a reader writes lights like any other, being no longer what it was. The light holds through every redraw made where the machine stands — a mark armed, a second value typed — and goes out when the machine moves again and leaves the value as it found it.
+
+The light is a comparison of what a panel showed with what it shows, and no record of writes. A register written with the value it already held stays dark, and so does one changed and put back between two moves. A counter the machine advances by itself is lit by the same rule, and its light says little; one left dark says more, having come back to where it stood. A field holding focus keeps what is being typed into it, and is lit or dark for the value the machine holds beneath.
+
+A run is redrawn as it goes, so one that stops on a mark lights only what changed since its last redraw, and [a step over a call, or a step out](disassembly.en.md#stepping), is such a run. A machine told to stop [finishes the instruction it is in](controls.en.md#between-instructions), which is a move like any other: what is lit then is what the end of that instruction changed, and seldom anything more.
+
 ## Two registers, and what they mean
 
 The panels are written in two weights, and the difference carries meaning rather than emphasis.
 
-Full white is where the machine is standing and what the program itself declares: the instruction under the program counter, a byte just written, a name its author wrote down. Dim is everything the debugger works out for itself and everything a reader scans past — the decoding of an instruction, the arithmetic that says how far past a name the counter has got, the addresses down the side of a dump.
+Full white is where the machine is standing and what the program itself declares: the instruction under the program counter, a byte that is not zero, a name its author wrote down. Dim is everything the debugger works out for itself and everything a reader scans past — the decoding of an instruction, the arithmetic that says how far past a name the counter has got, the addresses down the side of a dump.
 
 So a name a symbol file gives an address is written in white and reads as the program's own word, while the same panel's account of where the counter is standing inside that routine is written dim. Both are true; only one of them was written by a person.
 
 Red is the third voice, and it is the reader's: a breakpoint armed on an address, the mark that fired. It is neither the machine's state nor the program's word but an intention laid over both, and it is the one colour on the page that is meant to shout.
+
+Amber is the fourth, and it speaks of time: [a value that is not what it was before the machine last moved](#what-has-changed), in [the controls](controls.en.md) a machine standing behind the present, and, where a choice would build the machine again, the words that say so.
 
 ## The right button
 

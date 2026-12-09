@@ -1,4 +1,4 @@
-import { CPC_6128, bootStopped, expectPressed, expectReleased, pressed } from "./machine"
+import { CPC_6128, bootStopped, expectPressed, expectReleased, pressed, step } from "./machine"
 import { expect, test } from "@playwright/test"
 import { JOYSTICK_MATRIX } from "../src/js/emulator/cpc_joysticks"
 
@@ -29,10 +29,6 @@ async function partOf(page, selector) {
   return function at(across, down) {
     return { x: x + radius + across * radius, y: y + height / 2 + down * radius }
   }
-}
-
-function step(element) {
-  return element.evaluate(host => host.machine.step())
 }
 
 test("a thumb on the stick holds where it points, two at a diagonal, none at the centre", async function ({

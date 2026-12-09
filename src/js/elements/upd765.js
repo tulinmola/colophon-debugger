@@ -1,4 +1,4 @@
-import { bit, hex, html, writeValue } from "../lang"
+import { ChangedReadings, bit, hex, html, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
 const MICROSECONDS = { pattern: "[0-9]{1,6}", width: 6, unit: "µs" }
@@ -238,6 +238,7 @@ const EDITABLE = new Map(
 )
 
 class Upd765Element extends MachineObserver {
+  #changedReadings
   #form
 
   watch(machine) {
@@ -252,6 +253,7 @@ class Upd765Element extends MachineObserver {
     `
 
     this.#form = this.querySelector(":scope > form")
+    this.#changedReadings = new ChangedReadings(this.#form)
 
     const { signal } = this
     this.addEventListener("focusin", this.onFocusIn.bind(this), { signal })
@@ -308,6 +310,8 @@ class Upd765Element extends MachineObserver {
         this.#show(name, read(fdc))
       }
     }
+
+    this.#changedReadings.light(machine.ticks)
   }
 
   #show(name, text) {

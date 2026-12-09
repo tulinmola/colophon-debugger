@@ -1,4 +1,4 @@
-import { bit, html, writeValue } from "../lang"
+import { ChangedReadings, bit, html, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
 const DEFAULT_UNIT = 0
@@ -83,6 +83,7 @@ const EDITABLE = new Map(
 class DriveElement extends MachineObserver {
   static observedAttributes = ["unit"]
 
+  #changedReadings
   #form
   #unit
 
@@ -104,6 +105,7 @@ class DriveElement extends MachineObserver {
     `
 
     this.#form = this.querySelector(":scope > form")
+    this.#changedReadings = new ChangedReadings(this.#form)
 
     const { signal } = this
     this.addEventListener("focusin", this.onFocusIn.bind(this), { signal })
@@ -148,6 +150,8 @@ class DriveElement extends MachineObserver {
     for (const { name, read } of READINGS) {
       this.#show(name, read(drive))
     }
+
+    this.#changedReadings.light(machine.ticks)
   }
 
   #show(name, text) {

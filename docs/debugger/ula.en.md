@@ -20,6 +20,8 @@ Both are editable, so a frame can be stood at a chosen T-state and a border set 
 
 `Line` and `Column` are where the beam stands, `Frame` is frames since reset — `FLASH` swaps ink and paper on its bit 4 — and `EAR` and `MIC` are bits 4 and 3 of that same port write, which the chip puts out on one pin together. `MIC` is what the machine writes to tape, and that goes nowhere here. On a 48K `EAR` is what the speaker follows, and `MIC` alone is not heard, but beside `EAR` it lifts the speaker a little; on a +2 the pin reaches the television, where `MIC` alone is heard too — [as each board does](../../emulator/machine.en.md#the-zx-spectrum).
 
+A value [that has changed](index.en.md#what-has-changed) is lit. `Frame T-state` and `Column` move with every instruction, so they are lit after each.
+
 ## What it does not show
 
 The chip reads the screen ahead of the beam, two characters at a time, and draws from what it read a few T-states later; [what it is fetching is what a floating-bus read observes](../../emulator/machine.en.md#the-zx-spectrum). The bytes it has fetched and the ones it is drawing from are held by the chip, and this panel does not show them.
