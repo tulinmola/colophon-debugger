@@ -23,17 +23,17 @@ Beside the heading is the cylinder and side being read, which is worth watching 
 
 The order is the only order there is. `R` does not identify a sector, because a track may announce the same number twice, so the list is the order they pass under the head and the position column is what fixes them in place.
 
-| Column | Read                                                                                                                             |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `C`    | The cylinder this sector claims to sit on, which may not be the one it is on.                                                    |
-| `H`    | The head it claims to be under.                                                                                                  |
-| `R`    | Its own number.                                                                                                                  |
-| `N`    | Its size code: 128 << N bytes, and 32K from eight up, [which is how the chip itself counts](../../emulator/machine.en.md#discs). |
-| `ann`  | What `N` announces, in bytes.                                                                                                    |
-| `rec`  | What one reading of it actually holds.                                                                                           |
-| `ext`  | What its data field occupies on the track, which is the length it was written with.                                              |
-| `cop`  | Readings stored back to back. Above one where the field was found to be unstable.                                                |
-| `at`   | Where its sync begins, in bytes from the index.                                                                                  |
+| Column | Read                                                                                                                                             |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `C`    | The cylinder this sector claims to sit on, which may not be the one it is on.                                                                    |
+| `H`    | The head it claims to be under.                                                                                                                  |
+| `R`    | Its own number.                                                                                                                                  |
+| `N`    | Its size code: 128 << N bytes, and 32K from eight up, [which is how the chip itself counts](../../emulator/cpc/discs.en.md#the-two-dsk-layouts). |
+| `ann`  | What `N` announces, in bytes.                                                                                                                    |
+| `rec`  | What one reading of it actually holds.                                                                                                           |
+| `ext`  | What its data field occupies on the track, which is the length it was written with.                                                              |
+| `cop`  | Readings stored back to back. Above one where the field was found to be unstable.                                                                |
+| `at`   | Where its sync begins, in bytes from the index.                                                                                                  |
 
 The sector the head has reached is written in full white; the rest of the track is dim. A sector holds the head from its own sync until the next one's, so the gap after a sector belongs to it, and the last sector holds it across the index until the first one's sync comes round again — exactly one is lit for every byte of a revolution. Only a head on this very track has a byte under it, so a panel pinned to a cylinder the head has left shows none of them lit.
 
@@ -48,7 +48,7 @@ The last column is what a reading of the disc discovered, and a sector on a soun
 | `CRC`    | The data field failed its check.               |
 | `NODATA` | An identity with nothing recorded behind it.   |
 
-These are the disc's own terms and not a controller's. An image records the status bytes some controller once reported, and [the reader translates them back into the findings behind them](../../emulator/machine.en.md#discs) — so nothing here has to be read with a datasheet open. What the controller then makes of them is [the controller's own panel](upd765.en.md).
+These are the disc's own terms and not a controller's. An image records the status bytes some controller once reported, and [the reader translates them back into the findings behind them](../../emulator/cpc/discs.en.md#the-two-dsk-layouts) — so nothing here has to be read with a datasheet open. What the controller then makes of them is [the controller's own panel](upd765.en.md).
 
 ## Where a protection lives
 

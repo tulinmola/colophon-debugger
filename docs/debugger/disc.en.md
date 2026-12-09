@@ -30,7 +30,7 @@ A disc goes in as soon as the picker has handed it over and it has been read, an
 
 ## When a disc is refused
 
-An image is somebody else's file and is trusted for nothing. [The reader proves every offset lies inside it before reading it](../../emulator/machine.en.md#discs), and a defect that would make the rest unsafe refuses the whole image rather than handing back half a disc that looks whole.
+An image is somebody else's file and is trusted for nothing. [The reader proves every offset lies inside it before reading it](../../emulator/limits/cpc.en.md#the-image), and a defect that would make the rest unsafe refuses the whole image rather than handing back half a disc that looks whole.
 
 A refusal is printed under the drawers in the reader's own words — `a sector's data runs past the end of the image`, `the image does not begin like a disc image` — and it leaves that drawer empty. It has to: the bytes the picker just delivered are the very bytes the disc that was in there was reading from, so the old disc cannot survive a new image being laid over it.
 
@@ -40,7 +40,7 @@ One sentence there is the player's own rather than the machine's. A disc is give
 
 ## Writing a disc back
 
-`↓` writes the disc as it stands now, [in the extended layout and always with the sector positions](../../emulator/machine.en.md#discs), so an image written here and read again is the same disc to the byte. It is offered whether or not anything was written, because a disc that was only read is still a disc worth keeping.
+`↓` writes the disc as it stands now, [in the extended layout and always with the sector positions](../../emulator/cpc/discs.en.md#writing-and-formatting), so an image written here and read again is the same disc to the byte. It is offered whether or not anything was written, because a disc that was only read is still a disc worth keeping.
 
 Two kinds of disc cannot be written out at all, and both say so instead of writing a broken image: one holding a track the format has no way to record, and one needing more room than a megabyte. A drawer with nothing in it says that too.
 

@@ -28,7 +28,7 @@ These are the chip's own state as the frame is drawn, named as the CRTC Compendi
 | `C5`     | Types 1 and 2 | The lines that pad a frame out past its last row, which the other three count on `C9` instead.                                                    |
 | `C9.IVM` | Type 2        | The count RA is made from in Interlace Video Mode, doubled, with the frame's parity in its low bit, while `C9` goes on counting the row's height. |
 
-[How each type counts](../../emulator/machine.en.md#video) is set out where the chip is built.
+[How each type counts](../../emulator/cpc/crtc-types.en.md) is set out where the chip is built.
 
 ## The registers
 
@@ -61,10 +61,10 @@ A counter or a register [that has changed](index.en.md#what-has-changed) is lit.
 
 The counters and `R0` to `R15` are all editable, on the same terms as [the processor's registers](z80.en.md): committed only when the field says so, refused values never written, Escape putting everything back to the machine.
 
-A register is masked as the chip masks a write, so a value is kept only in the bits that register has on the type the machine was built with — exactly as much of it as a program's own write would have kept. Types 1 and 2, [having no skew](../../emulator/machine.en.md#video), keep only the two interlace bits of `R8`. It is a value laid in, though, not a write landing on a character, so it sets nothing going: a program's write can let a sync through, make a last line or move a counter where it lands, and the panel's does none of that.
+A register is masked as the chip masks a write, so a value is kept only in the bits that register has on the type the machine was built with — exactly as much of it as a program's own write would have kept. Types 1 and 2, [having no skew](../../emulator/cpc/crtc-clock.en.md#display-skew), keep only the two interlace bits of `R8`. It is a value laid in, though, not a write landing on a character, so it sets nothing going: a program's write can let a sync through, make a last line or move a counter where it lands, and the panel's does none of that.
 
 `R16` and `R17` are the exception. The light pen address is something the chip records rather than something a program sets, so the panel reads it and leaves it alone.
 
 ## What the machine does not act on
 
-The panel shows the whole register file of [the type the machine was built with](../cpc.en.md), and [type 0 here has parts missing, and the other four are type 0 with exceptions of their own](../../emulator/machine.en.md#video). The cursor registers are stored and no cursor is drawn; the cursor's skew in `R8` is stored too on types 0, 3 and 4, the three that keep it, and nothing reads it. Types 1 and 2 keep the high nibble of `R3` and never read it, [the length of their frame sync being fixed](../../emulator/machine.en.md#video). The light pen is not implemented at all, so `R16` and `R17` stand where a reset left them. A register that a program writes and this machine ignores still shows what was written, which is worth knowing before reading anything into it.
+The panel shows the whole register file of [the type the machine was built with](../cpc.en.md), and [type 0 here has parts missing, and the other four are type 0 with exceptions of their own](../../emulator/cpc/crtc-types.en.md). The cursor registers are stored and no cursor is drawn; the cursor's skew in `R8` is stored too on types 0, 3 and 4, the three that keep it, and nothing reads it. Types 1 and 2 keep the high nibble of `R3` and never read it, [the length of their frame sync being fixed](../../emulator/cpc/crtc-sync.en.md#vsync-length-and-r3h). The light pen is not implemented at all, so `R16` and `R17` stand where a reset left them. A register that a program writes and this machine ignores still shows what was written, which is worth knowing before reading anything into it.

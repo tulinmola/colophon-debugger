@@ -17,7 +17,7 @@ What was promised of the panels held. The processor, the memory, the disassembly
 
 | Attribute  | Default   | Read                                                                                                                                                                                                                                                |
 | ---------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `machine`  | `cpc6128` | `spectrum48`, the 48K, or `spectrumplus2`, Amstrad's grey +2: [the two Spectrums the emulator builds](../emulator/machine.en.md#the-zx-spectrum). Without it the debugger builds [a CPC](cpc.en.md).                                                |
+| `machine`  | `cpc6128` | `spectrum48`, the 48K, or `spectrumplus2`, Amstrad's grey +2: [the two Spectrums the emulator builds](../emulator/spectrum/index.en.md). Without it the debugger builds [a CPC](cpc.en.md).                                                         |
 | `snapshot` | —         | A snapshot to start from, fetched relative to the page and known by its name: one ending `.z80` or `.szx` is read as that format, and any other as an SNA. Without one the machine boots from reset and arrives at its prompt, or a +2 at its menu. |
 | `volume`   | `0`       | The volume the machine is heard at, in decibels: `0` is the machine as it sounds, and `-60` or anything below it is silence. [The volume panel](debugger/volume.en.md) shows it and sets it.                                                        |
 | `muted`    | —         | Present, the machine is not heard at all, and no notice asks the reader for a press. Taken off, it is heard as soon as the page lets it be.                                                                                                         |
@@ -44,7 +44,7 @@ The release rule is the CPC's, and for the same reason: the firmware reads the m
 
 ## What this machine can do
 
-A 48K boots its firmware, shows the copyright line Sinclair put in it, takes what is typed at it and runs BASIC. A +2 boots to its menu, under Amstrad's copyright, and goes from there to the Tape Loader, 128 BASIC, the Calculator or 48 BASIC. It runs at the speed the hardware ran, which on this machine means [the ULA stopping the processor's clock rather than asserting a wait line](../emulator/machine.en.md#the-zx-spectrum) — so what an instruction costs depends on where in the frame it began, and the debugger's tick count is the machine's own.
+A 48K boots its firmware, shows the copyright line Sinclair put in it, takes what is typed at it and runs BASIC. A +2 boots to its menu, under Amstrad's copyright, and goes from there to the Tape Loader, 128 BASIC, the Calculator or 48 BASIC. It runs at the speed the hardware ran, which on this machine means [the ULA stopping the processor's clock rather than asserting a wait line](../emulator/spectrum/index.en.md#contention) — so what an instruction costs depends on where in the frame it began, and the debugger's tick count is the machine's own.
 
 Every panel but the ones that watch a CPC's own chips answers here: [the controls](debugger/controls.en.md), [the monitor](debugger/monitor.en.md), [the volume](debugger/volume.en.md), [the ULA](debugger/ula.en.md), [the Z80](debugger/z80.en.md), [the disassembly](debugger/disassembly.en.md), [the memory](debugger/memory.en.md), [the keyboard](debugger/keyboard.en.md), [the tape](debugger/tape.en.md), [the breakpoints](debugger/breakpoints.en.md) and [the profile](debugger/profile.en.md). The memory panel's physical space begins where the machine's RAM begins, which on a 48K is `&4000`: nothing answers below it, so physical zero is the first byte the processor can write. A +2's holds its eight banks in order, bank 0 first, whichever of them the processor sees at the time.
 
@@ -52,9 +52,9 @@ It loads from tape — `.tap` and `.tzx`, and the `.cdt` that is a `.tzx` under 
 
 ## The sound
 
-What is heard of a 48K is the loudspeaker inside the case: the voltage that bits 4 and 3 of the last write to the ULA leave across it, [as the emulator builds it](../emulator/machine.en.md#the-zx-spectrum). A playing tape reached the same speaker on the hardware and does not reach it here, so a tape loads in silence.
+What is heard of a 48K is the loudspeaker inside the case: the voltage that bits 4 and 3 of the last write to the ULA leave across it, [as the emulator builds it](../emulator/spectrum/48k.en.md#the-speaker). A playing tape reached the same speaker on the hardware and does not reach it here, so a tape loads in silence.
 
-A +2 has no loudspeaker, and what is heard of it is the television it was plugged into: the voltage at the modulator's audio input, where the sound chip's three channels, those same two bits of the ULA and the tape's line meet, [as the emulator builds it](../emulator/machine.en.md#the-zx-spectrum). So a tape is heard as it loads, as the +2's manual promises. The SOUND socket at the back, which a monitor would take, is not what is heard.
+A +2 has no loudspeaker, and what is heard of it is the television it was plugged into: the voltage at the modulator's audio input, where the sound chip's three channels, those same two bits of the ULA and the tape's line meet, [as the emulator builds it](../emulator/spectrum/plus2.en.md#the-two-sound-outputs). So a tape is heard as it loads, as the +2's manual promises. The SOUND socket at the back, which a monitor would take, is not what is heard.
 
 It is heard in both ears, on the same terms as [a CPC](cpc.en.md#the-sound): by the element itself, at its `volume` and unless it is `muted`, with nothing placed inside it, and [only when a CPC would be heard](cpc.en.md#when-the-machine-is-heard).
 

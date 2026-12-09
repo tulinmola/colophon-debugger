@@ -26,4 +26,4 @@ A switch closed here is the reader's, and the focus leaving the element, which l
 
 ## What it shows and does not
 
-The panel reads the grid and nothing before it. Keyboard clash — three switches at the corners of a rectangle conjuring the fourth — is [not modelled](../../emulator/machine.en.md#sound-and-the-keyboard), so nothing shows here that no finger closed. And what the panel shows is what stands in the record: rewind the machine and the grid is the grid of that moment, keys and joysticks alike.
+The panel reads the grid and nothing before it. Keyboard clash — three switches at the corners of a rectangle conjuring the fourth — is [not modelled](../../emulator/limits/index.en.md#the-parts-every-machine-shares), so nothing shows here that no finger closed. And what the panel shows is what stands in the record: rewind the machine and the grid is the grid of that moment, keys and joysticks alike.

@@ -30,7 +30,7 @@ A CPC has one, on bit 4 of the 8255's port C, and its firmware energises it the 
 
 A tape goes in, and comes out, through [the deck's element](../hardware.en.md): the file picked is given to it, and its `src` names the tape from then on, which is how [a session](../sessions.en.md) keeps it there. A page that wrote no deck has one written for it.
 
-`REEL` says the reel is turning, which is not quite the motor line: the reel follows the line [50ms late, when it rises and when it falls](../../emulator/machine.en.md#the-cassette), and a deck with no tape in it, or one whose tape has run out, stands still however high the line is. That is the reading the machine and the loader both go by, and there is no other here — the line itself is a fact the board keeps to itself.
+`REEL` says the reel is turning, which is not quite the motor line: the reel follows the line [50ms late, when it rises and when it falls](../../emulator/cpc/cassette.en.md#the-reel), and a deck with no tape in it, or one whose tape has run out, stands still however high the line is. That is the reading the machine and the loader both go by, and there is no other here — the line itself is a fact the board keeps to itself.
 
 The head is one bit, and each machine reads it somewhere of its own: bit 6 of a read of port `&FE` on a Spectrum, bit 7 of the 8255's port B on a CPC. Watching it against the disassembly is watching a loader work.
 
@@ -38,13 +38,13 @@ The head is one bit, and each machine reads it somewhere of its own: bit 6 of a 
 
 The bar says how far into the image the head has reached, against how long the image is. A tape carries no other measure: a block records its own timings, so how long what remains will take is not known until it is played. Blocks are played in order and the bar goes forward, stepping back only where a loop plays a block of data again, so it is a fair account of the loading even though it is not a clock.
 
-A tape begins with its leader tape. A rewound cassette has clear tape in front of the head, which carries nothing, where an image begins at its first sound, so [the deck plays 5.7 seconds of silence first](../../emulator/machine.en.md#the-cassette), less whatever silence the image kept in front of its first edge. The bar stands at the start while it passes.
+A tape begins with its leader tape. A rewound cassette has clear tape in front of the head, which carries nothing, where an image begins at its first sound, so [the deck plays 5.7 seconds of silence first](../../emulator/cpc/cassette.en.md#the-leader-tape), less whatever silence the image kept in front of its first edge. The bar stands at the start while it passes.
 
 A tape at its own speed takes the minutes it took then, which is why [the controls](controls.en.md#faster-than-it-ran) carry a speed. It multiplies the machine's own time, not the record's: everything a tape does at 8× is what it does at 1×, arriving sooner.
 
 ## Which tapes it takes
 
-`.tap` and `.tzx`, which are [the two a Spectrum's tapes came in](../../emulator/machine.en.md#the-zx-spectrum), and `.cdt`, which is a `.tzx` under [the name the CPC gave it](../../emulator/machine.en.md#the-cassette) — two formats under three names, told apart by the signature a `.tzx` opens with rather than by what the file is called. A `.tap` is bare blocks replayed at the firmware's own timings, so it carries only what the firmware's own loader can read; a `.tzx` records the timings themselves, block by block, which is what a tape that brought a loader of its own needs, and most commercial releases brought one.
+`.tap` and `.tzx`, which are [the two a Spectrum's tapes came in](../../emulator/spectrum/tape.en.md#the-two-formats), and `.cdt`, which is a `.tzx` under [the name the CPC gave it](../../emulator/cpc/cassette.en.md#the-formats) — two formats under three names, told apart by the signature a `.tzx` opens with rather than by what the file is called. A `.tap` is bare blocks replayed at the firmware's own timings, so it carries only what the firmware's own loader can read; a `.tzx` records the timings themselves, block by block, which is what a tape that brought a loader of its own needs, and most commercial releases brought one.
 
 A CPC's deck takes the `.cdt` and the `.tzx` and refuses the `.tap`, whose timings are the Spectrum ROM's and which no CPC firmware can read. The picker offers each machine only the formats its own deck will take.
 
@@ -60,7 +60,7 @@ A tape the page's `src` names in [the deck's element](../hardware.en.md) when th
 
 ## A multiload waits for PLAY
 
-A tape can stop before it ends. [A multiload marks the point between its parts](../../emulator/machine.en.md#the-zx-spectrum), and there the reel stops where a real one would have, with the machine still running and waiting. The mark is for [a machine in 48K mode](../../emulator/machine.en.md#the-zx-spectrum), so a +2 in 128 BASIC plays straight past it and wants no second press. Pressing ▶ again carries on from the block behind the mark, which is where a real deck's head would be standing — so the parts of a game arrive as the game asks for them, one press each, and the second press is the reader's.
+A tape can stop before it ends. [A multiload marks the point between its parts](../../emulator/spectrum/tape.en.md#stops-and-the-final-edge), and there the reel stops where a real one would have, with the machine still running and waiting. The mark is for [a machine in 48K mode](../../emulator/spectrum/tape.en.md#stops-and-the-final-edge), so a +2 in 128 BASIC plays straight past it and wants no second press. Pressing ▶ again carries on from the block behind the mark, which is where a real deck's head would be standing — so the parts of a game arrive as the game asks for them, one press each, and the second press is the reader's.
 
 A CPC needs no second press, and could not be given one: no Amstrad block marks a stop, and a reel the board is driving is started again on the next tick whatever stopped it.
 

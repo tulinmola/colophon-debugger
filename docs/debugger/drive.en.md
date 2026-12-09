@@ -26,7 +26,7 @@ These five are the Shugart lines, and the drive answers them rather than storing
 | `WP`    | The tab on the disc in the drive.                                                                                  |
 | `2SIDE` | Whether the drive has a second head at all. Drive A never does.                                                    |
 
-`READY` waits for the disc to turn: it rises at the third index pulse after the motor starts or a disc goes in, which is [the two revolutions Amstrad's service manual gives the 6128's drive](../../emulator/machine.en.md#discs), and falls the moment the motor stops. A program that asks for a sector the instant it starts the motor finds the drive not ready.
+`READY` waits for the disc to turn: it rises at the third index pulse after the motor starts or a disc goes in, which is [the two revolutions Amstrad's service manual gives the 6128's drive](../../emulator/cpc/discs.en.md#ready), and falls the moment the motor stops. A program that asks for a sector the instant it starts the motor finds the drive not ready.
 
 ## Where the head is
 
