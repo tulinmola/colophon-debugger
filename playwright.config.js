@@ -5,6 +5,8 @@ const PORT = 5173
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // Playwright counts the host's cores, and a container's memory is not the host's.
+  workers: 4,
   use: {
     baseURL: `http://localhost:${PORT}`
   },
