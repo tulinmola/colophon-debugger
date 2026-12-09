@@ -20,8 +20,6 @@ test("a screen's options start from what its attributes declare", async function
   await expect(screen.locator('input[name="mode"][value="0"]')).toBeChecked()
   await expect(screen.locator('input[name="zoom"][value="2"]')).toHaveAttribute("checked")
   await expect(screen.locator('input[name="zoom"][value="2"]')).toBeChecked()
-  await expect(screen.locator('option[value="video"]')).toHaveAttribute("selected")
-  await expect(screen.locator('select[name="reading"]')).toHaveValue("video")
 })
 
 test("a screen's view and zoom set on the element show in its switches", async function ({ page }) {
@@ -41,16 +39,6 @@ test("a screen's view and zoom set on the element show in its switches", async f
   await expect(tripled).toHaveAttribute("checked")
   await expect(screen.locator('input[name="zoom"]:checked')).toHaveCount(1)
   await expect(screen.locator("form:popover-open")).toHaveCount(1)
-})
-
-test("a screen read linearly selects Linear, and has no rasters to set", async function ({ page }) {
-  await bootStopped(page, CPC_6128, '<colophon-cpc-screen reading="linear"></colophon-cpc-screen>')
-
-  const screen = page.locator("colophon-cpc-screen")
-
-  await expect(screen.locator('option[value="linear"]')).toHaveAttribute("selected")
-  await expect(screen.locator('select[name="reading"]')).toHaveValue("linear")
-  await expect(screen.locator('input[name="rasters"]')).toHaveCount(0)
 })
 
 test("a label typed behind the dots is the screen's heading, and a blank one is refused", async function ({

@@ -43,6 +43,10 @@ typedef char player_sound_fits[PLAYER_SOUND_CHANNELS <= RESAMPLER_CHANNELS ? 1 :
    https://www.virtualdub.org/downloads/Altirra-4.40-src.7z). */
 #define PLAYER_PROFILING_RETURN_REACH 15
 
+/* Stamps aged every this many ticks are at most twice as old, which stays
+   under the 2^32 ticks their low bits come round at. */
+#define PLAYER_STAMP_LIFE (1u << 30)
+
 typedef enum {
   PLAYER_UNTIL_LIMIT,
   PLAYER_UNTIL_SETTLED,
@@ -83,11 +87,13 @@ uint8_t player_snapshot_bytes[PLAYER_SNAPSHOT_SIZE];
 /* Zeroed until a page builds one. */
 static player_subject_t standing;
 
-/* The frame each physical byte was last stored to, taken from the word a
-   machine already says after each tick — the tap the emulator's
-   observation.en.md costs at nothing measurable. Zero means never, so frames
-   count from one. */
+/* A stamp is a tick's low 32 bits, zero for never: a write's by the physical
+   byte it landed on, a read's and an execution's by the processor's address. */
 static uint32_t written[PLAYER_RAM_SIZE];
+static uint32_t read_as_data[0x10000];
+static uint32_t executed[0x10000];
+static uint64_t stamps_aged_at;
+static bool stamps_frozen;
 static uint32_t frame;
 
 static player_state_t states[PLAYER_STATES];
@@ -169,7 +175,6 @@ static uint32_t stored_returns_held;
 static bool storing_high_byte;
 static uint16_t high_byte_stored_at;
 static bool acknowledging;
-static uint32_t written_before_profiling[PLAYER_RAM_SIZE];
 
 /* Written by the page: one where a name the reader has begins, so that a jump
    there is taken for a routine of its own. */
@@ -246,7 +251,52 @@ static struct {
   uint32_t frame;
 } run;
 
-static void forget_stamps(void) { memset(written, 0, sizeof written); }
+static void forget_stamps(void) {
+  if (stamps_frozen) {
+    return;
+  }
+
+  memset(written, 0, sizeof written);
+  memset(read_as_data, 0, sizeof read_as_data);
+  memset(executed, 0, sizeof executed);
+  stamps_aged_at = ticks;
+}
+
+/* A replay redoes only what follows its state, so only that is forgotten. */
+static void forget(uint32_t *stamps, uint32_t count, uint32_t reach) {
+  for (uint32_t index = 0; index < count; index++) {
+    if ((uint32_t)ticks - stamps[index] <= reach) {
+      stamps[index] = 0;
+    }
+  }
+}
+
+static void forget_stamps_from(player_tick_t start) {
+  if (stamps_frozen || start > (player_tick_t)ticks) {
+    return;
+  }
+
+  const uint32_t reach = (uint32_t)((player_tick_t)ticks - start);
+
+  forget(written, PLAYER_RAM_SIZE, reach);
+  forget(read_as_data, 0x10000, reach);
+  forget(executed, 0x10000, reach);
+}
+
+static void age(uint32_t *stamps, uint32_t count) {
+  for (uint32_t index = 0; index < count; index++) {
+    if ((uint32_t)ticks - stamps[index] >= PLAYER_STAMP_LIFE) {
+      stamps[index] = 0;
+    }
+  }
+}
+
+static void age_stamps(void) {
+  age(written, PLAYER_RAM_SIZE);
+  age(read_as_data, 0x10000);
+  age(executed, 0x10000);
+  stamps_aged_at = ticks;
+}
 
 static player_state_t *state_at(uint32_t index) {
   return &states[(states_oldest + index) % PLAYER_STATES];
@@ -462,6 +512,10 @@ void player_before(bool settled, uint16_t row, uint16_t line) {
     capture();
   }
 
+  if (ticks >= stamps_aged_at + PLAYER_STAMP_LIFE) {
+    age_stamps();
+  }
+
   run.row = row;
   run.line = line;
   run.frame = frame;
@@ -656,6 +710,10 @@ static void count_store(const player_moment_t *moment) {
 }
 
 void player_fetching(uint16_t program_counter, uint16_t stack_pointer, bool halted) {
+  if (!stamps_frozen) {
+    executed[program_counter] = (uint32_t)(ticks + 1);
+  }
+
   fetch_pc = program_counter;
   fetch_tick = ticks;
 
@@ -713,8 +771,14 @@ bool player_after(const player_moment_t *moment) {
     recorded_until = ticks;
   }
 
+  if (moment->access == PLAYER_ACCESS_READ && !stamps_frozen) {
+    read_as_data[moment->address] = (uint32_t)ticks;
+  }
+
   if (moment->access == PLAYER_ACCESS_WRITE && moment->physical != PLAYER_NOWHERE) {
-    written[moment->physical] = frame;
+    if (!stamps_frozen) {
+      written[moment->physical] = (uint32_t)ticks;
+    }
 
     if (!replaying) {
       keep_write(moment->physical, moment->value);
@@ -806,9 +870,12 @@ uint8_t *player_ram(void) { return player_ram_bytes; }
 uint8_t *player_framebuffer(void) { return player_framebuffer_bytes; }
 
 uint32_t *player_writes(void) { return written; }
+uint32_t *player_reads(void) { return read_as_data; }
+uint32_t *player_executions(void) { return executed; }
 uint32_t player_frame(void) { return frame; }
 
 void player_forget(void) {
+  ticks = 0;
   forget_stamps();
   frame = 1;
 
@@ -819,7 +886,6 @@ void player_forget(void) {
   traced = NULL;
   profiling_cuts_first = 0;
   profiling_cuts_held = 0;
-  ticks = 0;
   fetch_pc = 0;
   fetch_tick = 0;
   recorded_until = 0;
@@ -914,6 +980,8 @@ uint8_t player_peek(uint16_t address) { return standing.peek(address); }
 
 uint32_t player_physical_of(uint16_t address) { return standing.physical_of(address); }
 
+uint32_t player_read_physical_of(uint16_t address) { return standing.read_physical_of(address); }
+
 void player_poke(uint16_t address, uint8_t value) { standing.poke(address, value); }
 
 void player_press(uint8_t key) { standing.press(key); }
@@ -979,7 +1047,7 @@ static void paint_up_to(uint32_t index) {
 static void stand_at(player_tick_t target) {
   uint32_t index = state_to_run_from(target);
 
-  forget_stamps();
+  forget_stamps_from(state_at(index)->tick);
 
   replaying = true;
   paint_up_to(index);
@@ -1073,7 +1141,7 @@ void player_profile(player_tick_t from, player_tick_t until) {
   uint8_t kept_trap_kind = trap_kind;
   uint16_t kept_trap_address = trap_address;
 
-  memcpy(written_before_profiling, written, sizeof written);
+  stamps_frozen = true;
   profiled_routines[0] = (player_profiled_routine_t){.reached = PLAYER_REACHED_NOTHING};
   profiled_routines_held = 1;
   open_calls_held = 0;
@@ -1090,7 +1158,7 @@ void player_profile(player_tick_t from, player_tick_t until) {
   counting = false;
   stand_at(standing_at);
 
-  memcpy(written, written_before_profiling, sizeof written);
+  stamps_frozen = false;
   trap_kind = kept_trap_kind;
   trap_address = kept_trap_address;
 }

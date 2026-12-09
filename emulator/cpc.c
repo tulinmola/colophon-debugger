@@ -61,6 +61,18 @@ static uint32_t physical_of(uint16_t address) {
                     board.machine.ram);
 }
 
+/* An enabled ROM takes over a page's reads and leaves its writes to the RAM
+   beneath, so a read comes from RAM only where the two pages agree. */
+static uint32_t read_physical_of(uint16_t address) {
+  const uint8_t page = address >> 14;
+
+  if (board.machine.read_page[page] != board.machine.write_page[page]) {
+    return PLAYER_NOWHERE;
+  }
+
+  return physical_of(address);
+}
+
 /* The sound chip's outputs as the last tick left them, a byte each: the
    socket moves with them and with nothing else. */
 static uint32_t last_outputs;
@@ -179,6 +191,7 @@ void player_boot_cpc(uint32_t ram_size, bool disc_interface, uint8_t crtc_type) 
                                     .load_snapshot = load_snapshot,
                                     .rgb = rgb,
                                     .physical_of = physical_of,
+                                    .read_physical_of = read_physical_of,
                                     .processor = &board.machine.cpu,
                                     .matrix = &board.machine.keyboard,
                                     .ticks_per_frame = CPC_TICKS_PER_STANDARD_FRAME,

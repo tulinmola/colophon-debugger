@@ -19,6 +19,7 @@ const CPC_PANELS = [
     { localName: "colophon-upd765", name: "µPD765A", group: "Chips" },
     { localName: "colophon-disassembly", name: "Disassembly", group: "Code and memory" },
     { localName: "colophon-memory", name: "Memory", group: "Code and memory" },
+    { localName: "colophon-memory-overview", name: "Memory overview", group: "Code and memory" },
     { localName: "colophon-symbols", name: "Symbols", group: "Code and memory" },
     { localName: "colophon-keyboard", name: "Keyboard", group: "Input" },
     { localName: "colophon-cpc-joystick", name: "Joystick", group: "Input" },
@@ -42,6 +43,7 @@ const CPC_PANELS = [
     { localName: "colophon-ula", name: "ULA", group: "Chips" },
     { localName: "colophon-disassembly", name: "Disassembly", group: "Code and memory" },
     { localName: "colophon-memory", name: "Memory", group: "Code and memory" },
+    { localName: "colophon-memory-overview", name: "Memory overview", group: "Code and memory" },
     { localName: "colophon-symbols", name: "Symbols", group: "Code and memory" },
     { localName: "colophon-keyboard", name: "Keyboard", group: "Input" },
     { localName: "colophon-tape", name: "Tape", group: "Media" }

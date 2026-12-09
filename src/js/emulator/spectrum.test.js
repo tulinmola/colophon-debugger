@@ -69,6 +69,12 @@ describe("a Spectrum's memory", function () {
     expect(spectrum.peek(0)).toBe(under)
   })
 
+  it("finds no RAM under the ROM, for a store or a load, and RAM from its base on", function () {
+    expect(spectrum.physicalOf(0x38)).toBeNull()
+    expect(spectrum.readPhysicalOf(0x38)).toBeNull()
+    expect(spectrum.readPhysicalOf(RAM_BASE)).toBe(0)
+  })
+
   it("holds as much RAM as the machine was built with", function () {
     expect(spectrum.ram.length).toBe(RAM_SIZE)
     expect(spectrum.writes.length).toBe(RAM_SIZE)

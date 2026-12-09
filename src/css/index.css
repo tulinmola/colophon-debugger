@@ -15,4 +15,5 @@
 @import "media.scss";
 @import "controls.scss";
 @import "memory.scss";
+@import "memory_overview.scss";
 @import "volume.scss";

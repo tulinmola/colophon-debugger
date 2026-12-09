@@ -263,6 +263,14 @@ function pitchOf(samples) {
   return rises / (samples.length / HEARD_RATE)
 }
 
+// With interrupts shut out, a byte read as data and stored back one higher:
+// DI, LD A,(&9010), LD (&9011),A, and JR back to the load.
+const COPYING_LOOP = [0xf3, 0x3a, 0x10, 0x90, 0x32, 0x11, 0x90, 0x18, 0xf8],
+  COPYING_LOOP_AT = 0x9000,
+  LOADING_AT = 0x9001,
+  LOADED_FROM = 0x9010,
+  STORED_AT = 0x9011
+
 // A range each firmware writes every frame — a CPC's stack and system area, a
 // Spectrum's system variables — and how many interrupts a frame it answers.
 const MACHINES = [
@@ -374,11 +382,68 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
       expect(found.value).toBeGreaterThanOrEqual(0)
     })
 
-    it("stamps a byte it writes with the frame it was written in", function () {
-      const at = 0x100
+    it("stamps a byte executed, read and written with the tick each happened on", function () {
+      load(machine, COPYING_LOOP, COPYING_LOOP_AT)
+      machine.step()
 
-      machine.writeRam(at, 0x5a)
-      expect(machine.ram[at]).toBe(0x5a)
+      const loading = machine.ticks
+
+      machine.step()
+
+      const storing = machine.ticks
+
+      machine.step()
+
+      expect(machine.executions[LOADING_AT]).toBeGreaterThan(loading)
+      expect(machine.executions[LOADING_AT]).toBeLessThanOrEqual(storing)
+      expect(machine.reads[LOADED_FROM]).toBeGreaterThan(loading)
+      expect(machine.reads[LOADED_FROM]).toBeLessThanOrEqual(storing)
+      expect(machine.reads[LOADING_AT + 1]).toBeLessThanOrEqual(loading)
+      const stored = machine.physicalOf(STORED_AT)
+
+      expect(machine.writes[stored]).toBeGreaterThan(storing)
+      expect(machine.writes[stored]).toBeLessThanOrEqual(machine.ticks)
+    })
+
+    it("forgets what it rewinds past, and stamps it again as the replay reaches it", function () {
+      load(machine, COPYING_LOOP, COPYING_LOOP_AT)
+      machine.step()
+
+      const loading = machine.ticks
+
+      machine.step()
+      machine.rewind(loading)
+
+      expect(machine.executions[LOADING_AT]).toBeLessThanOrEqual(loading)
+      expect(machine.reads[LOADED_FROM]).toBeLessThanOrEqual(loading)
+
+      machine.returnToNow()
+
+      expect(machine.executions[LOADING_AT]).toBeGreaterThan(loading)
+      expect(machine.reads[LOADED_FROM]).toBeGreaterThan(loading)
+    })
+
+    it("keeps what was stamped before the moment a rewind replays from", function () {
+      machine.runFrames(10)
+
+      const now = machine.ticks,
+        old = 6 * machine.ticksPerFrame,
+        at = machine.writes.findIndex(stamp => stamp != 0 && now - stamp > old),
+        stamp = machine.writes[at]
+
+      machine.rewind(now - machine.ticksPerFrame)
+
+      expect(at).toBeGreaterThanOrEqual(0)
+      expect(machine.writes[at]).toBe(stamp)
+    })
+
+    it("reads RAM only where no ROM answers in its place", function () {
+      for (let page = 0; page < 4; page++) {
+        const address = page * 0x4000,
+          read = machine.readPhysicalOf(address)
+
+        expect([null, machine.physicalOf(address)]).toContain(read)
+      }
     })
 
     it("keeps a poke, and the record it leaves, when standing still", function () {
@@ -576,7 +641,7 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
           pc: machine.z80.pc,
           ram: machine.ram.slice(),
           picture: machine.framebuffer.slice(),
-          heat: machine.writes.slice(),
+          heat: [machine.writes.slice(), machine.reads.slice(), machine.executions.slice()],
           until: machine.historyUntil,
           cuts: machine.profilingCuts()
         },
@@ -591,7 +656,7 @@ for (const [name, boot, [from, until], interrupts] of MACHINES) {
         pc: machine.z80.pc,
         ram: machine.ram.slice(),
         picture: machine.framebuffer.slice(),
-        heat: machine.writes.slice(),
+        heat: [machine.writes.slice(), machine.reads.slice(), machine.executions.slice()],
         until: machine.historyUntil,
         cuts: machine.profilingCuts()
       }).toEqual(standing)

@@ -4,6 +4,11 @@ function hex(value, { digits = 2, prefix = "" } = {}) {
   return `${prefix}${value.toString(16).toUpperCase().padStart(digits, "0")}`
 }
 
+function parseHex(text) {
+  const withoutPrefix = text.replace("&", "")
+  return parseInt(withoutPrefix, 16)
+}
+
 const html = String.raw
 
 function escapeHtml(text) {
@@ -137,6 +142,7 @@ export {
   fitText,
   hex,
   html,
+  parseHex,
   pickFile,
   resetValue,
   write,

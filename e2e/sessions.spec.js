@@ -107,10 +107,7 @@ function stored(page) {
 
 async function addPanel(page, name) {
   await page.getByRole("button", { name: "Add panel" }).click()
-  await page
-    .locator("colophon-actions")
-    .getByRole("menuitem", { name: new RegExp(`^${name}`, "u") })
-    .click()
+  await page.locator("colophon-actions").getByRole("menuitem", { name, exact: true }).click()
 }
 
 async function openMachineMenu(page) {

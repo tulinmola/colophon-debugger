@@ -5,6 +5,7 @@ import {
   CPC_KEYBOARD_LINES,
   CPC_TICKS_PER_FRAME
 } from "./layout"
+import { CPC_MODE_WRITERS } from "./cpc_mode_writers"
 import { CpcVideo } from "./cpc_video"
 import { Crtc } from "./crtc"
 import { Drive } from "./drive"
@@ -48,6 +49,10 @@ const DRIVES = 2
 
 const COLOUR_CODES = 32
 
+const BYTE_VALUES = 256,
+  SAMPLES_PER_BYTE = 8,
+  WORDS_PER_BYTE = 2
+
 // A CPC turns its own reel, from bit 4 of the 8255's port C.
 const DECK = { formats: ".cdt,.tzx", driven: true }
 
@@ -81,6 +86,8 @@ export class Cpc extends Machine {
   static snapshotSignature = "MV - SNA"
 
   static tapeDeck = DECK
+
+  static screenModes = ["Mode 0 (2 of 16)", "Mode 1 (4 of 4)", "Mode 2 (8 of 2)"]
 
   static get models() {
     return Object.entries(MODELS).map(function ([model, { name, ramSize, builtInDiscInterface }]) {
@@ -229,6 +236,18 @@ export class Cpc extends Machine {
 
   get video() {
     return this.#video
+  }
+
+  byteSamples({ mode, palette = this.gateArray.inks }) {
+    const samples = new Uint8Array(BYTE_VALUES * SAMPLES_PER_BYTE),
+      words = new Uint32Array(samples.buffer),
+      write = CPC_MODE_WRITERS[mode]
+
+    for (let byte = 0; byte < BYTE_VALUES; byte++) {
+      write(byte, palette, words, byte * WORDS_PER_BYTE)
+    }
+
+    return samples
   }
 
   // The pages the processor reads are derived from the ROM enables and the

@@ -60,6 +60,12 @@ const DEFAULT_ROMS_URL = "/roms"
 
 const COLOUR_CODES = 16
 
+const BYTE_VALUES = 256,
+  BITS = 8,
+  WHITE = 7,
+  BLACK = 0,
+  PAPER_AND_INK = [WHITE, BLACK]
+
 // A Spectrum has no motor line, so the reel is the reader's to turn.
 const DECK = { formats: ".tap,.tzx,.cdt", driven: false }
 
@@ -72,6 +78,8 @@ export class Spectrum extends Machine {
   static snapshotFormats = ".sna,.z80,.szx"
 
   static tapeDeck = DECK
+
+  static screenModes = []
 
   static get models() {
     return Object.entries(MODELS).map(function ([model, { name, ramSize }]) {
@@ -181,6 +189,18 @@ export class Spectrum extends Machine {
 
   get joystickMatrix() {
     return JOYSTICK_MATRIX
+  }
+
+  byteSamples({ palette = PAPER_AND_INK }) {
+    const samples = new Uint8Array(BYTE_VALUES * BITS)
+
+    for (let byte = 0; byte < BYTE_VALUES; byte++) {
+      for (let bit = 0; bit < BITS; bit++) {
+        samples[byte * BITS + bit] = palette[(byte >> (BITS - 1 - bit)) & 1]
+      }
+    }
+
+    return samples
   }
 
   get ula() {

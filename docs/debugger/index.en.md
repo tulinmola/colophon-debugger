@@ -28,6 +28,7 @@ The debugger is not one element but a collection of them, each watching one part
 - [The CPC's joystick](joystick.en.md) — joystick 0 drawn under the thumbs, for a screen that is touched and has neither keys nor a pad.
 - [The disassembly](disassembly.en.md) — bytes read back as instructions, following the program counter or fixed where a reader puts them.
 - [The memory](memory.en.md) — the bytes themselves, as the processor sees them or as the banks hold them.
+- [The memory overview](memory-overview.en.md) — the whole of the memory at once, and what the processor has just written, read and executed in it.
 - [The symbols](symbols.en.md) — the names a program was written with, set against the addresses it runs at.
 - [The breakpoints](breakpoints.en.md) — the marks a reader sets on the memory, and the machine that stops itself on reaching one.
 - [The profile](profile.en.md) — the machine's recent past cut into the passes of the program's own loop, the calls to a routine, or the stretches between two instructions, set side by side.

@@ -3,6 +3,7 @@ import { Cpc } from "./cpc"
 import { CpcScreen } from "./cpc_screen"
 import { Crtc } from "./crtc"
 import { Drive } from "./drive"
+import { Heat } from "./heat"
 import { Spectrum } from "./spectrum"
 import { createMachine } from "./create_machine"
 import { disassemble } from "./z80_disassemble"
@@ -14,6 +15,7 @@ export {
   CpcScreen,
   Crtc,
   Drive,
+  Heat,
   Spectrum,
   createMachine,
   disassemble,

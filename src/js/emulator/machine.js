@@ -20,6 +20,23 @@ const REACHED = { 1: "start", 2: "call", 3: "jump", 4: "interrupt" }
 
 const STACK_WORDS_READ = 32
 
+const NOWHERE = 0xffffffff,
+  PAGE = 0x4000,
+  PAGES = 4,
+  STAMPS_WRAP = 2 ** 32
+
+function keepNewer(stamps, candidates, offset, now) {
+  for (let index = 0; index < candidates.length; index++) {
+    const candidate = candidates[index],
+      kept = stamps[offset + index],
+      newer = kept == 0 || (now - candidate) >>> 0 < (now - kept) >>> 0
+
+    if (candidate != 0 && newer) {
+      stamps[offset + index] = candidate
+    }
+  }
+}
+
 // What the host offers whatever machine it is holding: the record it keeps,
 // the marks it stops on, the processor and the matrix every board has. A
 // machine class adds its own board to this and nothing else.
@@ -29,18 +46,22 @@ export class Machine extends EventTarget {
   #breakpoints
   #cssColours
   #debt = 0
+  #executions
   #framebuffer
   #greys
   #keyboard
   #last = 0
   #module
+  #movedFrom = 0
   #palette
   #pendingReleases = new Set()
   #presentCount = 0
+  #presentedAt = 0
   #pressedAt = new Map()
   #profiledNames
   #profiling
   #ram
+  #reads
   #request
   #soundStart
   #tape
@@ -63,6 +84,8 @@ export class Machine extends EventTarget {
       ramPointer = module._player_ram(),
       tapePointer = module._player_tape(),
       writesStart = module._player_writes() >> 2,
+      readsStart = module._player_reads() >> 2,
+      executionsStart = module._player_executions() >> 2,
       profiledNamesPointer = module._player_profiled_names(),
       { palette, greys, cssColours } = readColours(code => module._player_rgb(code), colourCodes),
       capture = () => module._player_capture()
@@ -82,6 +105,8 @@ export class Machine extends EventTarget {
     )
     this.#ram = module.HEAPU8.subarray(ramPointer, ramPointer + ramSize)
     this.#writes = module.HEAPU32.subarray(writesStart, writesStart + ramSize)
+    this.#reads = module.HEAPU32.subarray(readsStart, readsStart + 0x10000)
+    this.#executions = module.HEAPU32.subarray(executionsStart, executionsStart + 0x10000)
     this.#profiledNames = module.HEAPU8.subarray(
       profiledNamesPointer,
       profiledNamesPointer + 0x10000
@@ -114,6 +139,10 @@ export class Machine extends EventTarget {
     return this.constructor.tapeDeck
   }
 
+  get screenModes() {
+    return this.constructor.screenModes
+  }
+
   get palette() {
     return this.#palette
   }
@@ -134,8 +163,23 @@ export class Machine extends EventTarget {
     return this.#ram
   }
 
+  // The tick each byte was last written, read or executed: its low 32 bits,
+  // zero for never. Writes are kept by physical byte, the rest by address.
   get writes() {
     return this.#writes
+  }
+
+  get reads() {
+    return this.#reads
+  }
+
+  get executions() {
+    return this.#executions
+  }
+
+  // Where the machine's last move forward began; a move back began nothing.
+  get movedFrom() {
+    return this.#movedFrom
   }
 
   get breakInstructions() {
@@ -408,6 +452,69 @@ export class Machine extends EventTarget {
     return this.#module.HEAPF32.subarray(start, start + frames * this.soundChannels)
   }
 
+  physicalOf(address) {
+    const physical = this.#module._player_physical_of(address) >>> 0
+    return physical == NOWHERE ? null : physical
+  }
+
+  readPhysicalOf(address) {
+    const physical = this.#module._player_read_physical_of(address) >>> 0
+    return physical == NOWHERE ? null : physical
+  }
+
+  // A range's stamps, from base on, into arrays the range long. The
+  // processor's space finds each write where its page lands now, and the RAM
+  // finds each read and execution where the processor reads that bank from
+  // now, so a bank it is not reading has only writes.
+  stampsOf(space, base, { written, read, executed }) {
+    const now = this.ticks % STAMPS_WRAP
+
+    for (let offset = 0; offset < written.length;) {
+      const at = base + offset,
+        within = at % PAGE,
+        count = Math.min(PAGE - within, written.length - offset),
+        end = offset + count
+
+      if (space == "cpu") {
+        const physical = this.physicalOf(at),
+          reads = this.#reads.subarray(at, at + count),
+          executions = this.#executions.subarray(at, at + count)
+
+        if (physical == null) {
+          written.fill(0, offset, end)
+        } else {
+          const writes = this.#writes.subarray(physical, physical + count)
+          written.set(writes, offset)
+        }
+
+        read.set(reads, offset)
+        executed.set(executions, offset)
+      } else {
+        const writes = this.#writes.subarray(at, at + count),
+          bank = Math.floor(at / PAGE)
+
+        written.set(writes, offset)
+        read.fill(0, offset, end)
+        executed.fill(0, offset, end)
+
+        for (let page = 0; page < PAGES; page++) {
+          const source = this.readPhysicalOf(page * PAGE)
+
+          if (source != null && Math.floor(source / PAGE) == bank) {
+            const seen = page * PAGE + within,
+              reads = this.#reads.subarray(seen, seen + count),
+              executions = this.#executions.subarray(seen, seen + count)
+
+            keepNewer(read, reads, offset, now)
+            keepNewer(executed, executions, offset, now)
+          }
+        }
+      }
+
+      offset = end
+    }
+  }
+
   peek(address) {
     return this.#module._player_peek(address)
   }
@@ -456,6 +563,13 @@ export class Machine extends EventTarget {
   }
 
   present() {
+    const ticks = this.ticks
+
+    if (ticks != this.#presentedAt) {
+      this.#movedFrom = Math.min(this.#presentedAt, ticks)
+      this.#presentedAt = ticks
+    }
+
     this.#presentCount++
 
     for (const key of this.#pendingReleases) {

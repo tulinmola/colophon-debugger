@@ -28,7 +28,7 @@ Stepping over a call, or out of one, is [the disassembly's](disassembly.en.md#st
 
 `Scanline` and `Row` follow the machine's own beam counters, so a line and a row are whatever the program has made them, ruptures included — and both exist for [the screen's beam view](screen.en.md#the-beam-view), whose boundary they walk down the picture.
 
-The panel reads `Tick`, the machine's own count of T-states since it was built or last loaded from a snapshot; `Frame`, the count the [screen's heat](screen.en.md#the-heat-view) ages against; and `Behind`, how far back of the present the machine is standing, in milliseconds of its own time, or `now` when it is standing there.
+The panel reads `Tick`, the machine's own count of T-states since it was built or last loaded from a snapshot; `Frame`, the frame it is in, counted from one; and `Behind`, how far back of the present the machine is standing, in milliseconds of its own time, or `now` when it is standing there.
 
 ## Faster than it ran
 
