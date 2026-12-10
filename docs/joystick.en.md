@@ -1,7 +1,7 @@
 ---
 title: The CPC's joystick
 description: Joystick 0 drawn under the thumbs, for a screen that is touched and has neither keys nor a pad.
-order: 12
+order: 15
 ---
 
 `<colophon-cpc-joystick>` puts a CPC's joystick under the reader's thumbs. A telephone has no cursor keys and no gamepad, only glass, and this is the stick and the buttons drawn on it: a thumb on the circle steers, a thumb on a button fires.
@@ -10,7 +10,7 @@ order: 12
 <colophon-cpc-joystick></colophon-cpc-joystick>
 ```
 
-It takes no attributes. It is joystick 0, the one with matrix line 9 to itself; [joystick 1 is keys already](../cpc.en.md#the-joysticks). It is a CPC's alone: a 48K has no joystick port, and no interface that adds one is fitted to it, and nothing here drives a +2's two sockets.
+It takes no attributes. It is joystick 0, the one with matrix line 9 to itself; [joystick 1 is keys already](cpc.en.md#the-joysticks). It is a CPC's alone: a 48K has no joystick port, and no interface that adds one is fitted to it, and nothing here drives a +2's two sockets.
 
 ## The stick
 
@@ -26,7 +26,7 @@ A button is held for as long as the thumb that pressed it stays down, wherever i
 
 ## What it closes
 
-The switches of line 9, the same ones the first gamepad, `joystick="cursors"` and [the keyboard panel](keyboard.en.md) close. A switch is closed the moment the thumb touches, whether the machine runs or stands, so a stopped machine can be stepped with a direction held. Letting go waits for a frame to be presented since the press, as [every key does](../cpc.en.md#the-keyboard), so a tap too quick for the firmware still reaches it.
+The switches of line 9, the same ones the first gamepad, `joystick="cursors"` and [the keyboard panel](keyboard.en.md) close. A switch is closed the moment the thumb touches, whether the machine runs or stands, so a stopped machine can be stepped with a direction held. Letting go waits for a frame to be presented since the press, as [every key does](cpc.en.md#the-keyboard), so a tap too quick for the firmware still reaches it.
 
 A switch the machine holds is drawn filled, its arrow or its name dark on white, so a diagonal fills two arrows. What is drawn is what the machine holds rather than what the thumbs hold: a direction the first gamepad closes is filled here too, and a release still waiting for its frame stays filled until the frame comes.
 

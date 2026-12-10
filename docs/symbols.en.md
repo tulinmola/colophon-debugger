@@ -1,7 +1,7 @@
 ---
 title: The symbols
 description: The names a program was written with, set against the addresses it runs at.
-order: 16
+order: 19
 ---
 
 A program is written in names and runs as addresses. Whatever turned the one into the other wrote down what it had done, and this panel is that note read back: `<colophon-symbols>` lists every named address the debugger holds, in the order they stand in memory, and marks the one the machine is inside.
@@ -42,7 +42,7 @@ A section number or an `A` marks a place; an `E`, an `R` or an `S` marks a value
 
 ## Reading another file
 
-`Read names from a file…` opens the reader's own file picker, offering the `.noi`, `.lst` and `.sym` files the debugger reads, and gives the one chosen to the debugger as its `symbols` would name it: the names are read, and every panel is built again around them, while the machine runs on. `Forget them`, there while the debugger has a file of names, takes it away, and the panels go on without names. A [session](../sessions.en.md) keeps whichever file was read last.
+`Read names from a file…` opens the reader's own file picker, offering the `.noi`, `.lst` and `.sym` files the debugger reads, and gives the one chosen to the debugger as its `symbols` would name it: the names are read, and every panel is built again around them, while the machine runs on. `Forget them`, there while the debugger has a file of names, takes it away, and the panels go on without names. A [session](sessions.en.md) keeps whichever file was read last.
 
 ## What is left out
 

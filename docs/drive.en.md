@@ -1,7 +1,7 @@
 ---
 title: The drive
 description: The mechanism between the controller and the disc — the motor, the head, and the lines a controller reads.
-order: 20
+order: 23
 ---
 
 Between a controller and a disc there is a machine with moving parts, turning at a speed nothing else here keeps. `<colophon-drive>` is that mechanism: whether the motor turns, where the head stands, and what the drive is telling the controller about itself.
@@ -26,7 +26,7 @@ These five are the Shugart lines, and the drive answers them rather than storing
 | `WP`    | The tab on the disc in the drive.                                                                                  |
 | `2SIDE` | Whether the drive has a second head at all. Drive A never does.                                                    |
 
-`READY` waits for the disc to turn: it rises at the third index pulse after the motor starts or a disc goes in, which is [the two revolutions Amstrad's service manual gives the 6128's drive](../../emulator/cpc/discs.en.md#ready), and falls the moment the motor stops. A program that asks for a sector the instant it starts the motor finds the drive not ready.
+`READY` waits for the disc to turn: it rises at the third index pulse after the motor starts or a disc goes in, which is [the two revolutions Amstrad's service manual gives the 6128's drive](../emulator/cpc/discs.en.md#ready), and falls the moment the motor stops. A program that asks for a sector the instant it starts the motor finds the drive not ready.
 
 ## Where the head is
 

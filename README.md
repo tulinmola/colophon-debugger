@@ -33,7 +33,7 @@ Once a version's release has been published, the site is checked, built from tha
 
 ## Documentation
 
-The documentation lives in `docs/`, beside the code it describes, and is gathered and published by [The Colophon Project](https://github.com/tulinmola/colophon-project). [The debugger](docs/debugger/index.en.md) sets out the panels and what each one reads; [the CPC](docs/cpc.en.md) and [the Spectrum](docs/spectrum.en.md) are the machines it builds, and [the hardware](docs/hardware.en.md) is what is fitted and connected to them.
+The documentation lives in `docs/`, beside the code it describes, and is gathered and published by [The Colophon Project](https://github.com/tulinmola/colophon-project). [The debugger](docs/index.en.md) sets out the panels and what each one reads, and the two files that carry it into any page; [the CPC](docs/cpc.en.md) and [the Spectrum](docs/spectrum.en.md) are the machines it builds, and [the hardware](docs/hardware.en.md) is what is fitted and connected to them.
 
 ## Releasing
 

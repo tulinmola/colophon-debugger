@@ -1,7 +1,7 @@
 ---
 title: The controls
 description: Running the machine, stopping it, and moving it either way by a grain — always leaving it between instructions.
-order: 5
+order: 8
 ---
 
 `<colophon-controls>` is where the machine is moved through its own time, in both directions.
@@ -34,7 +34,7 @@ The panel reads `Tick`, the machine's own count of T-states since it was built o
 
 ▶ runs the machine at the speed the hardware ran, which is the only speed that answers the question the debugger is for. `Speed`, behind the three dots at the heading's right, multiplies it: at 8× the machine runs eight of its milliseconds for each of the reader's, which is how [a tape](tape.en.md) measured in minutes is sat through.
 
-Nothing else changes. The same ticks happen in the same order and the record counts them the same way, because what is multiplied is how much of the machine's time each of the browser's frames is asked to carry, and not the machine. A program watched fast is the program. It is not heard, though: sound made eight times as fast is heard three octaves up, and that is not the program's, so [the machine is silent](../cpc.en.md#when-the-machine-is-heard) at any speed but 1×.
+Nothing else changes. The same ticks happen in the same order and the record counts them the same way, because what is multiplied is how much of the machine's time each of the browser's frames is asked to carry, and not the machine. A program watched fast is the program. It is not heard, though: sound made eight times as fast is heard three octaves up, and that is not the program's, so [the machine is silent](cpc.en.md#when-the-machine-is-heard) at any speed but 1×.
 
 ## The mark the program carries
 
@@ -56,6 +56,6 @@ Nothing is unwound either way. No store is put back: the machine is rebuilt from
 
 A machine stopped in the middle of an instruction has a program counter belonging to no instruction anyone could name. So stopping and stepping both leave it on a boundary, and every panel reading it is reading a machine that could be described.
 
-This is not tidiness. A snapshot records a program counter and has no way of saying that the instruction standing at it is half finished. Restored, such a machine re-executes part of an instruction it never began, corrupts something, and the firmware recovers the only way it knows — by rebooting itself, one frame later. The emulator [refuses to write a snapshot](../../emulator/cpc/snapshots.en.md#versions) from a machine caught mid-instruction rather than produce a file that looks fine and is not, and everything here that stops the machine stops it where a snapshot could be taken.
+This is not tidiness. A snapshot records a program counter and has no way of saying that the instruction standing at it is half finished. Restored, such a machine re-executes part of an instruction it never began, corrupts something, and the firmware recovers the only way it knows — by rebooting itself, one frame later. The emulator [refuses to write a snapshot](../emulator/cpc/snapshots.en.md#versions) from a machine caught mid-instruction rather than produce a file that looks fine and is not, and everything here that stops the machine stops it where a snapshot could be taken.
 
 That rule is also what makes the two directions meet. A scanline begins halfway through an instruction as often as not, and the machine cannot be stood there — so both ◀ and ▶ leave it on the first boundary the new grain contains, which is one moment and not two.

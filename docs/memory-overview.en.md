@@ -1,7 +1,7 @@
 ---
 title: The memory overview
 description: The whole of the memory at once, a byte to a pixel or to the machine's own pixels, and what the processor has just written, read and executed in it.
-order: 15
+order: 18
 ---
 
 `<colophon-memory-overview>` draws memory whole. A byte is a pixel and two hundred and fifty-six bytes are a row, so the processor's sixty-four kilobytes stand as a square two hundred and fifty-six bytes on a side, and over them lies what the processor has just written, read and executed. It is where a reader looks before knowing where to look: code, tables, the screen and empty memory each have a texture of their own, and a program at work lights the parts it is working on.
@@ -50,7 +50,7 @@ With `pixels`, a byte is drawn as the machine's video hardware would draw it. On
 
 ## The heat
 
-The marks are [the bus's own record](../../emulator/observation.en.md#the-bus-is-already-the-tap), as the screen's [heat view](screen.en.md#the-heat-view) is: the host stamps each byte with the tick it was last written, read and executed on. A read is a read of data — the bytes of an instruction are not reads, as they are not for [a read breakpoint](breakpoints.en.md) — and an execution is marked on an instruction's first byte. An edit is not the program at work, so it never marks.
+The marks are [the bus's own record](../emulator/observation.en.md#the-bus-is-already-the-tap), as the screen's [heat view](screen.en.md#the-heat-view) is: the host stamps each byte with the tick it was last written, read and executed on. A read is a read of data — the bytes of an instruction are not reads, as they are not for [a read breakpoint](breakpoints.en.md) — and an execution is marked on an instruction's first byte. An edit is not the program at work, so it never marks.
 
 A write is orange, the screen's heat colour; a read is teal; an execution is violet. A byte shows one of them, an execution over a write and a write over a read, and the line [under the pointer](#under-the-pointer) gives all three. The switches in the heading show and hide each kind, and are the legend as well.
 

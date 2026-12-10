@@ -1,7 +1,7 @@
 ---
 title: The sessions
 description: Machines a reader sets out on the page itself, with the files they hold and the panels around them, kept in the browser they were made in.
-order: 5
+order: 4
 ---
 
 A page of panels is written by hand, and not every reader writes pages. A session is the same page set out without writing any: a machine, the files it holds, and the panels a reader stands around it, kept so that the bench is as it was left when the reader comes back to it.
@@ -14,7 +14,7 @@ A page of panels is written by hand, and not every reader writes pages. A sessio
 
 ## Making one
 
-A session is made by choosing its machine. The list opens on the five models, each with its memory and whether a disc drive came in its case, and the one chosen opens at once as a new session named after it. It stands with what its model has in its case — [a deck](hardware.en.md) on every machine, and on a 664 or a 6128 a disc interface with its two drives — and with [the controls](debugger/controls.en.md) and [the monitor](debugger/monitor.en.md) and nothing else. The machine cannot be changed afterwards; another machine is another session.
+A session is made by choosing its machine. The list opens on the five models, each with its memory and whether a disc drive came in its case, and the one chosen opens at once as a new session named after it. It stands with what its model has in its case — [a deck](hardware.en.md) on every machine, and on a 664 or a 6128 a disc interface with its two drives — and with [the controls](controls.en.md) and [the monitor](monitor.en.md) and nothing else. The machine cannot be changed afterwards; another machine is another session.
 
 Nothing is asked for first. What the machine is to hold is given to it afterwards, where the machine itself takes it.
 
@@ -22,12 +22,12 @@ Nothing is asked for first. What the machine is to hold is given to it afterward
 
 Each file goes in through the part of the machine that takes it:
 
-| File            | Goes in through                                                                                         | And then                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| A snapshot      | the machine's menu, in the heading                                                                      | the machine is built again from it                         |
-| A disc          | the `+` of a drawer in [the discs panel](debugger/disc.en.md)                                           | it goes into that drive while the machine runs             |
-| A tape          | the `+` of [the tape panel](debugger/tape.en.md)                                                        | it goes into the deck while the machine runs               |
-| A file of names | `Read names from a file…` in [the symbols panel](debugger/symbols.en.md#reading-another-file)'s options | the names are read again, and the panels built around them |
+| File            | Goes in through                                                                                | And then                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| A snapshot      | the machine's menu, in the heading                                                             | the machine is built again from it                         |
+| A disc          | the `+` of a drawer in [the discs panel](disc.en.md)                                           | it goes into that drive while the machine runs             |
+| A tape          | the `+` of [the tape panel](tape.en.md)                                                        | it goes into the deck while the machine runs               |
+| A file of names | `Read names from a file…` in [the symbols panel](symbols.en.md#reading-another-file)'s options | the names are read again, and the panels built around them |
 
 A drawer and the deck put what they are given into [the hardware](hardware.en.md) the session stands, so what a drive holds is what the session keeps. A discs panel on a CPC with no disc interface offers one in place of its drawers, and fitting it builds the machine again with AMSDOS and its two drives.
 
@@ -40,7 +40,7 @@ The model in the heading, with what the machine starts from beside it, opens the
 - On a CPC, the [CRTC type](cpc.en.md) the machine is built with, each named by its part.
 - On a CPC, the disc interface, fitted or taken off. Taking it off takes its drives and their discs with it.
 
-Each of these builds the machine again, standing in the same panels, and the menu says so under them: what the machine did since it started is lost, [its record](debugger/record.en.md) with it. Choosing what is already ticked changes nothing. The menu is read with the keys as [every list of actions](debugger/index.en.md#the-right-button) is.
+Each of these builds the machine again, standing in the same panels, and the menu says so under them: what the machine did since it started is lost, [its record](record.en.md) with it. Choosing what is already ticked changes nothing. The menu is read with the keys as [every list of actions](index.en.md#the-right-button) is.
 
 ## Dropping files on one
 
@@ -60,7 +60,7 @@ Dropped on the list, the files make a new session, and the dialog asks which mac
 
 `Add panel` lists every panel the machine can answer, grouped by what they show, and marks those already standing on the bench. One chosen joins the row of panels that have no spot of their own, below those that have one, and one may be added as many times as is useful — two memory panels told apart by their labels, say.
 
-A panel is moved by its heading and closed from its menu, as on [any page](debugger/index.en.md#where-the-panels-stand), and the session keeps where it was left. A session is the markup a page written by hand would be: a panel that has a spot carries it in its own `left` and `top`, and one that has none is left to the row.
+A panel is moved by its heading and closed from its menu, as on [any page](index.en.md#where-the-panels-stand), and the session keeps where it was left. A session is the markup a page written by hand would be: a panel that has a spot carries it in its own `left` and `top`, and one that has none is left to the row.
 
 ## What is kept
 
@@ -69,11 +69,11 @@ Everything is kept as it changes, with nothing to save:
 - The panels, each on its spot, and every attribute each one observes. Those are the settings a panel writes back onto itself from its own options — a zoom, a label, the lines of a listing, where a dump stands — so a panel tuned by hand is kept as tuned.
 - The machine's model, its CRTC type, whether a disc interface is fitted, and its volume.
 - What the machine holds: the snapshot it starts from, the disc in each drive, the tape in the deck, and the file the debugger's names were read from. A disc stays in its drive as it would in the machine's own, so a disc swapped for the second of a game is the one the session opens with next time.
-- The [breakpoints](debugger/breakpoints.en.md), armed or not, except the marks that serve once. They are set before the machine first runs, so a mark its boot reaches stops it there.
+- The [breakpoints](breakpoints.en.md), armed or not, except the marks that serve once. They are set before the machine first runs, so a mark its boot reaches stops it there.
 
 ## It starts from its files
 
-What is not kept is the machine itself: its memory, its registers, the record of its recent past. Each time a session is opened the machine is built from its files exactly as a page builds one from its markup, so what it did last time is gone and what it will do this time can be done again. The [record](debugger/record.en.md) starts with it.
+What is not kept is the machine itself: its memory, its registers, the record of its recent past. Each time a session is opened the machine is built from its files exactly as a page builds one from its markup, so what it did last time is gone and what it will do this time can be done again. The [record](record.en.md) starts with it.
 
 A file that cannot be read is named in red in the session's heading, until the machine is next built. A snapshot the machine refuses stops the building, and the machine's menu or a snapshot dropped in its place builds it again. A disc or a tape the machine refuses is let go and not kept, so its drive or the deck stands empty: refused while the machine is built, the machine is built without it, and refused while it runs, the machine runs on. A file of names the debugger refuses is not kept either, and the panels go on without names.
 

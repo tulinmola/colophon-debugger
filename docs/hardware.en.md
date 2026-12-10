@@ -17,7 +17,7 @@ A machine is its firmware and its chips, and a page names it by its model. What 
 </colophon-debugger>
 ```
 
-None of them takes room on the page. What a drive or the deck holds is shown by [the drawers](debugger/disc.en.md) and [the tape panel](debugger/tape.en.md), under the name read from its `src`.
+None of them takes room on the page. What a drive or the deck holds is shown by [the drawers](disc.en.md) and [the tape panel](tape.en.md), under the name read from its `src`.
 
 ## The elements
 
@@ -40,11 +40,11 @@ Wherever a disc interface is fitted, a drive stands on unit 0 and another on uni
 
 ## When it changes
 
-The disc interface is part of what the machine is built from, since the firmware looks for AMSDOS as it starts, so one fitted or taken off once the machine stands builds the machine again, standing in the same panels. One taken off takes its drives and their discs with it. One moved with the debugger is fitted still. A machine with none has [the drawers](debugger/disc.en.md#without-a-disc-interface) offer one, and fitting it writes the interface and its two drives into the debugger.
+The disc interface is part of what the machine is built from, since the firmware looks for AMSDOS as it starts, so one fitted or taken off once the machine stands builds the machine again, standing in the same panels. One taken off takes its drives and their discs with it. One moved with the debugger is fitted still. A machine with none has [the drawers](disc.en.md#without-a-disc-interface) offer one, and fitting it writes the interface and its two drives into the debugger.
 
-A disc or a tape in a device when the machine is built is in it before the machine runs a tick. The debugger waits for each one to arrive, puts it in once the machine is built and any snapshot laid over it, and only then announces `machine:ready`. A snapshot carries nothing about the drives or the deck, so a disc put in after one is the same machine as a disc put in before, and [the record](debugger/record.en.md) begins with it in the drive.
+A disc or a tape in a device when the machine is built is in it before the machine runs a tick. The debugger waits for each one to arrive, puts it in once the machine is built and any snapshot laid over it, and only then announces `machine:ready`. A snapshot carries nothing about the drives or the deck, so a disc put in after one is the same machine as a disc put in before, and [the record](record.en.md) begins with it in the drive.
 
-A `src` that arrives or changes once the machine stands puts its image in while the machine runs, as a disc goes in: nothing is rebuilt and nothing stops. A `src` taken away, or the device that held it, takes the medium out. A device moved with the debugger keeps what it holds, as the machine does. [The drawers](debugger/disc.en.md) and [the tape panel](debugger/tape.en.md) put a disc or a tape in, and take one out, through these same elements: a reader's file is given to the element, whose `src` names it from then on, and an element the page left unwritten is written for it. So what the elements say is what the devices hold, whoever put it there — unless a script puts a medium into the machine directly, which the elements do not follow.
+A `src` that arrives or changes once the machine stands puts its image in while the machine runs, as a disc goes in: nothing is rebuilt and nothing stops. A `src` taken away, or the device that held it, takes the medium out. A device moved with the debugger keeps what it holds, as the machine does. [The drawers](disc.en.md) and [the tape panel](tape.en.md) put a disc or a tape in, and take one out, through these same elements: a reader's file is given to the element, whose `src` names it from then on, and an element the page left unwritten is written for it. So what the elements say is what the devices hold, whoever put it there — unless a script puts a medium into the machine directly, which the elements do not follow.
 
 The debugger takes the media once the machine is built and waits for them to be fetched, so a `src` that arrives, changes or leaves during that wait builds the machine again, from the devices standing then.
 
