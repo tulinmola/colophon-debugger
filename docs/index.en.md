@@ -22,11 +22,11 @@ The debugger travels as two files, each pinned to a version that cannot change u
     <title>A machine under study</title>
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/colophon-debugger@0.8.0/dist/colophon-debugger.css"
+      href="https://cdn.jsdelivr.net/npm/colophon-debugger@0.9.0/dist/colophon-debugger.css"
     />
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/colophon-debugger@0.8.0/dist/colophon-debugger.js"
+      src="https://cdn.jsdelivr.net/npm/colophon-debugger@0.9.0/dist/colophon-debugger.js"
     ></script>
   </head>
   <body>
