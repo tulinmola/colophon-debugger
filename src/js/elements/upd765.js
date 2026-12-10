@@ -97,7 +97,7 @@ const GROUPS = [
       },
       {
         label: "TC",
-        meaning: "Terminal count, the pin these boards leave unwired",
+        meaning: "Terminal count, wired to the controller's reset on these boards and never raised",
         name: "terminalCount",
         read: fdc => bit(fdc.terminalCount)
       }

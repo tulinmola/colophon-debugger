@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="132" viewBox="0 0 720 132">
+<style>
+text { font-family: ui-serif, Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif; font-size: 12px; fill: #221f1a }
+.quiet { fill: #6d6555 }
+.rule { stroke: #6d6555; stroke-width: 1; fill: none }
+.blue { fill: #00697f; fill-opacity: 0.45 }
+.amber { fill: #9a5b00; fill-opacity: 0.45 }
+.empty { fill: none; stroke: #6d6555; stroke-opacity: 0.6 }
+@media (prefers-color-scheme: dark) {
+  text { fill: #e6e1d7 }
+  .quiet { fill: #9a9384 }
+  .rule { stroke: #9a9384 }
+  .blue { fill: #55c8e0 }
+  .amber { fill: #f0b055 }
+  .empty { stroke: #9a9384 }
+}
+</style>
+<line class="rule" x1="180" y1="18" x2="180" y2="126"/>
+<text class="quiet" text-anchor="middle" x="213.1" y="14">frame 1</text>
+<line class="rule" x1="246.2" y1="18" x2="246.2" y2="126"/>
+<text class="quiet" text-anchor="middle" x="279.4" y="14">frame 2</text>
+<line class="rule" x1="312.5" y1="18" x2="312.5" y2="126"/>
+<text class="quiet" text-anchor="middle" x="345.6" y="14">frame 3</text>
+<line class="rule" x1="378.7" y1="18" x2="378.7" y2="126"/>
+<text class="quiet" text-anchor="middle" x="411.9" y="14">frame 4</text>
+<line class="rule" x1="445" y1="18" x2="445" y2="126"/>
+<text class="quiet" text-anchor="middle" x="478.1" y="14">frame 5</text>
+<line class="rule" x1="511.2" y1="18" x2="511.2" y2="126"/>
+<text class="quiet" text-anchor="middle" x="544.4" y="14">frame 6</text>
+<line class="rule" x1="577.5" y1="18" x2="577.5" y2="126"/>
+<text class="quiet" text-anchor="middle" x="610.6" y="14">frame 7</text>
+<line class="rule" x1="643.7" y1="18" x2="643.7" y2="126"/>
+<text class="quiet" text-anchor="middle" x="676.9" y="14">frame 8</text>
+<line class="rule" x1="710" y1="18" x2="710" y2="126"/>
+<text text-anchor="end" x="170" y="45">pass from _game_step</text>
+<rect class="amber" x="181" y="33" width="55.6" height="16"/>
+<rect class="amber" x="238.6" y="33" width="130.3" height="16"/>
+<rect class="amber" x="370.9" y="33" width="129.6" height="16"/>
+<rect class="amber" x="502.5" y="33" width="130.3" height="16"/>
+<text text-anchor="end" x="170" y="79">call of _renderer_draw</text>
+<rect class="amber" x="181" y="67" width="54.9" height="16"/>
+<rect class="amber" x="260.6" y="67" width="106.8" height="16"/>
+<rect class="amber" x="398.7" y="67" width="101.1" height="16"/>
+<rect class="amber" x="524.4" y="67" width="106.9" height="16"/>
+<text text-anchor="end" x="170" y="113">until, &amp;297E to &amp;2977</text>
+<rect class="amber" x="186.9" y="101" width="71.8" height="16"/>
+<rect class="amber" x="319.4" y="101" width="92.6" height="16"/>
+<rect class="amber" x="451.9" y="101" width="70.7" height="16"/>
+<rect class="amber" x="584.4" y="101" width="89.2" height="16"/>
+</svg>

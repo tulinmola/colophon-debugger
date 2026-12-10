@@ -1,63 +1,63 @@
 ---
 title: The Spectrum
-description: A ZX Spectrum as the debugger builds it, holds it for every panel watching it, and carries its keyboard and its sound.
-order: 2
+description: The two ZX Spectrums the debugger builds, their snapshots, keyboard, tapes, sound and firmware.
+order: 6
 ---
 
-`<colophon-debugger machine="spectrum48">` builds a ZX Spectrum and holds it, as it [builds a CPC](cpc.en.md). It is the second machine, a second value of `machine` rather than a second kind of page: a machine is a board with particular chips soldered to it, and the model names the board the debugger has to build.
-
-What was promised of the panels held. The processor, the memory, the disassembly, the keyboard and the marks a machine stops on watch chips rather than boards, so every one of them came to this machine; what each needed was to be handed the machine's own numbers — the window its monitor paints, the legends on its keys, the width of its memory — instead of assuming a CPC's.
+A ZX Spectrum is a Z80, a ULA and memory, and the ULA is nearly everything else: it counts out the frame, draws the picture, reads the keyboard and drives the sound. The debugger builds Sinclair's 48K and Amstrad's grey +2, and boots each to its own firmware.
 
 ```html
-<colophon-debugger machine="spectrum48">
+<colophon-debugger machine="spectrum48" snapshot="game.z80">
   <colophon-deck></colophon-deck>
   <!-- panels -->
 </colophon-debugger>
 ```
 
-| Attribute  | Default   | Read                                                                                                                                                                                                                                                |
-| ---------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `machine`  | `cpc6128` | `spectrum48`, the 48K, or `spectrumplus2`, Amstrad's grey +2: [the two Spectrums the emulator builds](../emulator/spectrum/index.en.md). Without it the debugger builds [a CPC](cpc.en.md).                                                         |
-| `snapshot` | —         | A snapshot to start from, fetched relative to the page and known by its name: one ending `.z80` or `.szx` is read as that format, and any other as an SNA. Without one the machine boots from reset and arrives at its prompt, or a +2 at its menu. |
-| `volume`   | `0`       | The volume the machine is heard at, in decibels: `0` is the machine as it sounds, and `-60` or anything below it is silence. [The volume panel](volume.en.md) shows it and sets it.                                                                 |
-| `muted`    | —         | Present, the machine is not heard at all, and no notice asks the reader for a press. Taken off, it is heard as soon as the page lets it be.                                                                                                         |
+Every attribute and event of `<colophon-debugger>` is set out in [the machine](machine/index.en.md). Only what a Spectrum does differently is set out here.
 
-Change any of these but `volume` and `muted` on a living page and the machine reboots, and the element announces `machine:reboot` for every panel to rebuild by — the same rule a CPC follows, for the same reason.
+## The two models
 
-The deck is [hardware](hardware.en.md) of its own, written inside the debugger, and a tape goes into it there: the +2 has one in its case, and a 48K's was a recorder plugged into its EAR and MIC sockets. The names a program was written with are [the debugger's](index.en.md#the-names-a-program-was-written-with).
+| `machine`       | Memory               | Boots to                                               | Sounds through  | Firmware                                     |
+| --------------- | -------------------- | ------------------------------------------------------ | --------------- | -------------------------------------------- |
+| `spectrum48`    | 48K                  | Sinclair's copyright line and BASIC                    | Its loudspeaker | `spectrum48.rom`                             |
+| `spectrumplus2` | 128K, in eight banks | Its menu: Tape Loader, 128 BASIC, Calculator, 48 BASIC | The television  | `spectrumplus2-0.rom`, `spectrumplus2-1.rom` |
 
-A machine that cannot be built is announced with `machine:failed`, as [the CPC's](cpc.en.md) is. A snapshot at a `blob:` or a `data:` URL is known by the name in its fragment, `blob:…#game.z80`, since there is no path to read one from.
+[The emulator sets out the two Spectrums](../emulator/spectrum/index.en.md) where it builds them.
 
-The element takes focus, and gives itself a `tabindex` if the page has not given it one.
+## Snapshots
+
+A Spectrum's snapshot is told by its name: `.z80` and `.szx` are read as those formats, and anything else as an SNA. At a `blob:` or a `data:` URL, the name is [the one in its fragment](machine/index.en.md#attributes).
+
+## What it can do
+
+- **It runs at the speed the hardware ran.** On this machine that means [the ULA stopping the processor's clock](../emulator/spectrum/index.en.md#contention), so what an instruction costs depends on where in the frame it began. The debugger's tick count is the machine's own.
+- **It loads from tape:** `.tap`, `.tzx`, and `.cdt`, which is a `.tzx` under another name. The machine has no motor line, so the reader turns the reel from [the tape panel](tape/index.en.md#who-turns-the-reel).
+
+A +2 has two joystick sockets on its side, and nothing here drives them.
+
+Every panel answers on a Spectrum but those that watch a CPC's own chips: the screen, the CRTC, the Gate Array, the µPD765A, the touch joystick, and the disc panels.
+
+[The memory panel](memory/index.en.md#the-two-spaces) numbers a Spectrum's `RAM` from where its RAM begins, not from the processor's zero.
 
 ## The keyboard
 
-Forty switches, in eight half-rows of five, each half-row selected by one of the upper address lines held low. While the element itself holds focus, every key it recognises is pressed on that matrix rather than on the page; a field being edited in a panel is not the element, so a register being typed into keeps its keystrokes.
+Forty switches, in eight half-rows of five. Each half-row is selected by one of the upper address lines held low. The keyboard follows [the debugger's rules](machine/index.en.md#the-keyboard), with these of its own:
 
-Both shifts are keys here and software reads them, so Shift is CAPS SHIFT and Control is SYMBOL SHIFT. Command is not a key on this machine, so anything held with it is left to the browser.
-
-Forty switches carry upwards of two hundred meanings between them, which is why the arrows and delete are not switches of their own: delete is CAPS SHIFT and `0`, and the four arrows are CAPS SHIFT and `5` to `8`. On a 48K they are legends printed on the digits; a +2 gives them keys of their own, wired to close the same two switches. A browser key that stands for one of those closes both switches together and opens both together, which is what a finger reaching across the case, or a +2's own key, does.
-
-What arrives is the machine's business and not this element's. In a 48K's BASIC, and a +2's 48 BASIC, a letter at the `K` cursor is a keyword, so `p` typed at the start of a line is `PRINT` and not a letter, where a +2's 128 BASIC spells its keywords out letter by letter — that is the firmware's doing, and the debugger neither helps it nor gets in its way.
-
-The release rule is the CPC's, and for the same reason: the firmware reads the matrix once a frame, so a key pressed and let go between two reads was never pressed at all, and a release is held back until a frame has been presented since the press.
-
-## What this machine can do
-
-A 48K boots its firmware, shows the copyright line Sinclair put in it, takes what is typed at it and runs BASIC. A +2 boots to its menu, under Amstrad's copyright, and goes from there to the Tape Loader, 128 BASIC, the Calculator or 48 BASIC. It runs at the speed the hardware ran, which on this machine means [the ULA stopping the processor's clock rather than asserting a wait line](../emulator/spectrum/index.en.md#contention) — so what an instruction costs depends on where in the frame it began, and the debugger's tick count is the machine's own.
-
-Every panel but the ones that watch a CPC's own chips answers here: [the controls](controls.en.md), [the monitor](monitor.en.md), [the volume](volume.en.md), [the ULA](ula.en.md), [the Z80](z80.en.md), [the disassembly](disassembly.en.md), [the memory](memory.en.md), [the keyboard](keyboard.en.md), [the tape](tape.en.md), [the breakpoints](breakpoints.en.md) and [the profile](profile.en.md). The memory panel's physical space begins where the machine's RAM begins, which on a 48K is `&4000`: nothing answers below it, so physical zero is the first byte the processor can write. A +2's holds its eight banks in order, bank 0 first, whichever of them the processor sees at the time.
-
-It loads from tape — `.tap` and `.tzx`, and the `.cdt` that is a `.tzx` under another name — and its deck is the reader's to turn from [the tape panel](tape.en.md), because this machine has no motor line to turn it with. It sounds, through a 48K's loudspeaker or a +2's television, as [the next section](#the-sound) sets out. A +2 has two joystick sockets on its side, and nothing here drives them. [The screen](screen.en.md) is the CPC's alone, because reading a region of memory as a picture means reading it in that machine's own arrangement, and a Spectrum's is not the CPC's.
+- **Both shifts are keys,** and software reads them. Shift is CAPS SHIFT, and Control is SYMBOL SHIFT.
+- **Delete and the arrows are two switches each.** Delete is CAPS SHIFT and `0`, and the four arrows are CAPS SHIFT and `5` to `8`. A 48K prints them on the digits, and a +2 gives them keys of their own wired to the same two switches. The browser's key closes both switches together and opens both together.
+- **What a key means is the firmware's business.** In a 48K's BASIC, and a +2's 48 BASIC, a letter at the `K` cursor is a keyword: `p` typed at the start of a line is `PRINT`. A +2's 128 BASIC spells keywords out letter by letter.
 
 ## The sound
 
-What is heard of a 48K is the loudspeaker inside the case: the voltage that bits 4 and 3 of the last write to the ULA leave across it, [as the emulator builds it](../emulator/spectrum/48k.en.md#the-speaker). A playing tape reached the same speaker on the hardware and does not reach it here, so a tape loads in silence.
+| Model | What is heard                                                                                                                                                                                                                                                                                         |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 48K   | The loudspeaker in the case: the voltage that bits 4 and 3 of the last write to the ULA leave across it, [as the emulator builds it](../emulator/spectrum/48k.en.md#the-speaker). A playing tape reached the same speaker on the hardware and does not here, so a tape loads in silence               |
+| +2    | The television it was plugged into: the modulator's audio input, where the sound chip's three channels, the same two ULA bits and the tape's line meet, [as the emulator builds it](../emulator/spectrum/plus2.en.md#the-two-sound-outputs). A tape is heard as it loads, as the +2's manual promises |
 
-A +2 has no loudspeaker, and what is heard of it is the television it was plugged into: the voltage at the modulator's audio input, where the sound chip's three channels, those same two bits of the ULA and the tape's line meet, [as the emulator builds it](../emulator/spectrum/plus2.en.md#the-two-sound-outputs). So a tape is heard as it loads, as the +2's manual promises. The SOUND socket at the back, which a monitor would take, is not what is heard.
-
-It is heard in both ears, on the same terms as [a CPC](cpc.en.md#the-sound): by the element itself, at its `volume` and unless it is `muted`, with nothing placed inside it, and [only when a CPC would be heard](cpc.en.md#when-the-machine-is-heard).
+The +2's SOUND socket at the back, which a monitor would take, is not what is heard. Either machine is heard in both ears, by the element itself, [as every machine is](machine/index.en.md#when-it-is-heard).
 
 ## The firmware
 
-The 48K's image is Sinclair's and the +2's Amstrad's, [distributable with emulators on the permission Amstrad gave in 1999](../emulator/machine.en.md#the-firmware), which the emulator's own fetch script records and pins by hash. A +2's comes as two files, `spectrumplus2-0.rom` and `spectrumplus2-1.rom`, the halves of its one chip, read one after the other. Each is fetched, checked and kept as [the CPC's](cpc.en.md#the-firmware) are, from [zenzx](https://github.com/ha1tch/zenzx)'s copies at a fixed commit, which hold the same bytes as the Fuse copies the emulator fetches.
+The 48K's ROM is Sinclair's and the +2's is Amstrad's, [distributable with emulators by the permission Amstrad gave in 1999](../emulator/machine.en.md#the-firmware). A +2's comes as two files, the halves of its one chip, read one after the other.
+
+The browser fetches them from [zenzx](https://github.com/ha1tch/zenzx)'s copies at a fixed commit, which hold the same bytes as the Fuse copies the emulator fetches. It checks and keeps them as [the machine](machine/index.en.md#the-firmware) sets out.

@@ -1,10 +1,10 @@
 import { ChangedReadings, html, write, writeValue } from "../lang"
 import { MachineObserver } from "./machine_observer"
 
-function renderField(name, label, pattern) {
+function renderField(name, label, digits, pattern) {
   return html`<label>
     <span>${label}</span>
-    <input type="text" name="${name}" size="5" pattern="${pattern}" />
+    <input type="text" name="${name}" maxlength="${digits}" pattern="${pattern}" />
   </label>`
 }
 
@@ -24,11 +24,11 @@ class UlaElement extends MachineObserver {
       </header>
       <form>
         <div class="fields">
-          ${renderField("frameTick", "Frame T-state", "[0-9]{1,5}")}
-          ${renderField("border", "Border", "[0-7]")}
+          ${renderField("frameTick", "Frame T-state", 5, "[0-9]{1,5}")}
+          ${renderField("border", "Border", 1, "[0-7]")}
         </div>
         <div class="list">
-          ${renderState("Line", "The line the beam stands on, counted from the interrupt")}
+          ${renderState("Line", "The line the beam is on; the interrupt falls part way along line 0")}
           ${renderState("Column", "The T-state of that line")}
           ${renderState("Frame", "Frames since reset; FLASH swaps ink and paper on bit 4")}
           ${renderState("EAR", "Bit 4, the beeper")}

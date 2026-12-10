@@ -1,6 +1,7 @@
 import { countReboots, drawersOf, machineReady, panelBoxes } from "./machine"
 import { expect, test } from "@playwright/test"
 import { blankDisc } from "./disc"
+import { drop } from "./drop"
 import { html } from "../src/js/lang"
 import { multiloadTzx } from "./tape"
 import { readFileSync } from "node:fs"
@@ -70,23 +71,6 @@ function parkedSnapshot() {
   ram.splice(PARKED_AT - RAM_BASE, JR_HERE.length, ...JR_HERE)
 
   return z80Of48K(PARKED_AT, ram)
-}
-
-async function drop(page, files, on = "colophon-sessions") {
-  const transfer = await page.evaluateHandle(function (dropped) {
-    const carried = new DataTransfer()
-
-    for (const { name, bytes } of dropped) {
-      const contents = new Uint8Array(bytes),
-        file = new File([contents], name)
-
-      carried.items.add(file)
-    }
-
-    return carried
-  }, files)
-
-  await page.locator(on).dispatchEvent("drop", { dataTransfer: transfer })
 }
 
 function stored(page) {
@@ -185,9 +169,11 @@ test("a snapshot and its names dropped on the list in a zip make a session that 
     }
   ])
 
-  const dialog = page.getByRole("dialog")
+  const dialog = page.getByRole("dialog"),
+    chosen = dialog.getByRole("radio", { name: "CPC6128" })
 
-  await expect(dialog.getByRole("radio", { name: "CPC6128" })).toBeChecked()
+  await expect(chosen).toBeChecked()
+  await expect(chosen).toBeFocused()
   await expect(dialog.locator(".reason")).toHaveText(
     "abduction.sna begins “MV - SNA”, as the Amstrad CPC’s snapshots do."
   )

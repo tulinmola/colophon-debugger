@@ -249,6 +249,7 @@ class DropFormElement extends Element {
 
     this.#chooseModel(model)
     this.#dialog.showModal()
+    this.querySelector('input[name="model"]:checked')?.focus()
   }
 
   onClick(event) {

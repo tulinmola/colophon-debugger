@@ -275,9 +275,10 @@ class CpcScreenElement extends MachineObserver {
   #fitPicture() {
     const zoom = Number(this.getAttribute("zoom") ?? 1),
       screen = this.#screen,
-      picture = this.#picture
+      picture = this.#picture,
+      { scale } = this.machine.picture
 
-    picture.style.width = `${(screen.samplesPerLine / 2) * zoom}px`
+    picture.style.width = `${screen.samplesPerLine * scale * zoom}px`
     picture.style.height = `${screen.lines * zoom}px`
   }
 

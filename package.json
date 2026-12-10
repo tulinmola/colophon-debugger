@@ -32,7 +32,9 @@
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest watch",
     "test:e2e": "playwright test",
-    "check": "npm run prettier:check && npm run lint && npm test"
+    "figures": "playwright test e2e/figures --update-snapshots=changed",
+    "docs:check": "node tools/check_docs.js",
+    "check": "npm run prettier:check && npm run lint && npm run docs:check && npm test"
   },
   "keywords": [
     "colophon",

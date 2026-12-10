@@ -30,6 +30,10 @@ A machine stopped mid-instruction has a PC that belongs to no instruction anyone
 
 Documentation lives in `docs/` and is the debugger's own: a page is a markdown file named `<name>.<language>.md`, and it becomes a folder holding `index.<language>.md` the day it carries artifacts, so that what a page cites sits beside the prose citing it. A page's title lives in its front matter and the layout that publishes it sets the heading, so a document has exactly one `<h1>` and the markdown starts at `##`; `order` places a page among its siblings. A link between these pages names the markdown file it points at, which is what makes it work in an editor, on GitHub, and once published. A link into a sibling's documentation names its file the same way, reaching it through the directory the site gathers both into — it resolves once published and nowhere else, which is the price of pointing across a repository and is why a claim the machine owns is linked rather than repeated.
 
+A page is written for someone who will not open the code, and says what they can write and what they will see. A paragraph says one thing, and `npm run docs:check` refuses a sentence past 35 words, a paragraph past 120 and a page past 5,000; cases stand as entries under a bold handle or as rows of a table, never as the clauses of one sentence. A section gives the common case first and its exceptions after it. A heading is plain words, because GitHub and the published site spell the anchor of any other heading differently and a link can follow only one of them. Behaviour every panel shares is told once, in `docs/panels/`, and every panel's page links it.
+
+A picture is a record like any other. A screenshot is taken by a test in `e2e/figures/` from the machine running, and a diagram is drawn there from what the debugger answers; each sits in the folder of the page that shows it, `npm run figures` writes them, and `npm run test:e2e` holds each to what the debugger does today. None is drawn by hand. They are drawn on Linux, and only there do the tests hold them: another system sets their text a pixel otherwise, and every one fails. The examples page is held the same way: each picture on it is drawn from the markup beneath it, so an example that stops working fails a test.
+
 The Colophon Project gathers `docs/` at build time and publishes it. Nothing about that site is written down here: it owns its own addresses, and a page that hardcodes one is wrong twice over.
 
 A page describes what the debugger does today, so a change to what the debugger does updates its pages in the same change: documentation left behind is a false claim in the project's own voice. What it is built toward belongs in `README.md`, which is where a reader arriving at the repository starts.
@@ -38,6 +42,8 @@ A page describes what the debugger does today, so a change to what the debugger 
 
 - The register is a scribe's: plain, declarative, a little antique. Take the manuscript metaphor completely seriously and never wink at it — pointing at the bit kills it.
 - Like an illuminated manuscript: mood at the openings, discipline in the middles. A section's first sentence may sing; commands, specs, and rules stay dry.
+- The docs past a page's opening paragraph are the exception: a manual's plain voice, the rule first, short sentences and lists where they enumerate, with the reader addressed as you where a page gives a step. One word means one thing on every page.
+- Where the register and the reader part ways, the reader wins: the plain sentence over the fine one, the table over the paragraph, the short page over the complete one.
 - Humor only as a byproduct of honesty. None in code comments or error messages: comments pay rent in facts, and error messages are read on bad days.
 - Write for 2036. Mood is timeless, jokes are timestamps; the prose meets the same bar as the code.
 
@@ -50,7 +56,7 @@ A page describes what the debugger does today, so a change to what the debugger 
 
 - `npm start` runs the site, `npm run build` writes `dist/`.
 - `npm run emulator:build` compiles the machine and the host into `src/js/vendor/`, stamped with the emulator's commit and a digest of the host beside it, because `emulator/` is this repository's and a commit alone cannot tell two builds apart. Update the imports it names, and delete the superseded build rather than leave it to be picked up by mistake.
-- `npm run check` is Prettier, ESLint and the tests together; run it before handing work back. The record's own tests replay real firmware, and the page's pins are held to the same images, so `npm run roms:fetch` has to have been run or both fail. `npm run test:e2e` drives the page in a browser with Playwright and needs the network, because the page fetches its own firmware; run it too when the change reaches the page.
+- `npm run check` is Prettier, ESLint, the docs check and the tests together; run it before handing work back. The record's own tests replay real firmware, and the page's pins are held to the same images, so `npm run roms:fetch` has to have been run or both fail. `npm run test:e2e` drives the page in a browser with Playwright and needs the network, because the page fetches its own firmware; run it too when the change reaches the page.
 - Never commit, never push. The human reviews; the human commits.
 
 ## Code style

@@ -68,6 +68,33 @@ export function machineReady(element) {
   })
 }
 
+export function symbolsReady(element) {
+  return element.evaluate(function (host) {
+    return new Promise(function (resolve) {
+      if (host.symbols) {
+        resolve()
+        return
+      }
+
+      host.addEventListener("symbols:ready", () => resolve(), { once: true })
+    })
+  })
+}
+
+// Playwright's own calls into the page count as presses in Chromium, so here
+// only the test's own input does.
+export function pressedByInputOnly() {
+  let activated = false
+
+  function activate() {
+    activated = true
+  }
+
+  addEventListener("keydown", activate, { capture: true })
+  addEventListener("pointerdown", activate, { capture: true })
+  Object.defineProperty(navigator, "userActivation", { get: () => ({ hasBeenActive: activated }) })
+}
+
 export async function bootStopped(page, machine, panels = "") {
   const element = await openBench(page, machine, panels)
 

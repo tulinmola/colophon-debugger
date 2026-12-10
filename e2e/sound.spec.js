@@ -1,4 +1,4 @@
-import { CPC_6128, SPECTRUM_48, SPECTRUM_PLUS2, bootStopped } from "./machine"
+import { CPC_6128, SPECTRUM_48, SPECTRUM_PLUS2, bootStopped, pressedByInputOnly } from "./machine"
 import { expect, test } from "@playwright/test"
 
 const VOLUME = "<colophon-volume></colophon-volume>",
@@ -13,20 +13,6 @@ const FLOOR_DECIBELS = -60
 // A gain eased toward nothing approaches it rather than reaching it: 120dB
 // down is silence.
 const SILENCE = 1e-6
-
-// Playwright's own calls into the page count as presses in Chromium, so here
-// only the test's own input does.
-function pressedByInputOnly() {
-  let pressed = false
-
-  function press() {
-    pressed = true
-  }
-
-  addEventListener("keydown", press, { capture: true })
-  addEventListener("pointerdown", press, { capture: true })
-  Object.defineProperty(navigator, "userActivation", { get: () => ({ hasBeenActive: pressed }) })
-}
 
 // A notice shown and hidden again at once leaves nothing to find afterwards.
 function countNoticesShown() {

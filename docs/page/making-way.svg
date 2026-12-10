@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="229" viewBox="0 0 720 229">
+<style>
+text { font-family: ui-serif, Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif; font-size: 12px; fill: #221f1a }
+.quiet { fill: #6d6555 }
+.rule { stroke: #6d6555; stroke-width: 1; fill: none }
+.blue { fill: #00697f; fill-opacity: 0.45 }
+.amber { fill: #9a5b00; fill-opacity: 0.45 }
+.empty { fill: none; stroke: #6d6555; stroke-opacity: 0.6 }
+@media (prefers-color-scheme: dark) {
+  text { fill: #e6e1d7 }
+  .quiet { fill: #9a9384 }
+  .rule { stroke: #9a9384 }
+  .blue { fill: #55c8e0 }
+  .amber { fill: #f0b055 }
+  .empty { stroke: #9a9384 }
+}
+</style>
+<text class="quiet" text-anchor="start" x="10" y="16">held where it is let go</text>
+<rect class="empty" x="10" y="24" width="348" height="194.9"/>
+<rect class="empty" x="14.6" y="28.6" width="121.8" height="95.7"/>
+<text text-anchor="start" x="19.6" y="43.6">monitor</text>
+<rect class="empty" x="141.1" y="28.6" width="63.8" height="69.6"/>
+<text text-anchor="start" x="146.1" y="43.6">z80</text>
+<rect class="empty" x="14.6" y="129" width="150.8" height="58"/>
+<text text-anchor="start" x="19.6" y="144">memory</text>
+<rect class="amber" x="149.2" y="41.4" width="87" height="110.2"/>
+<text text-anchor="start" x="154.2" y="56.4">disassembly</text>
+<text class="quiet" text-anchor="start" x="370" y="16">once let go</text>
+<rect class="empty" x="370" y="24" width="348" height="194.9"/>
+<rect class="amber" x="509.2" y="41.4" width="87" height="110.2"/>
+<text text-anchor="start" x="514.2" y="56.4">disassembly</text>
+<rect class="empty" x="374.6" y="28.6" width="121.8" height="95.7"/>
+<text text-anchor="start" x="379.6" y="43.6">monitor</text>
+<rect class="blue" x="600.8" y="28.6" width="63.8" height="69.6"/>
+<text text-anchor="start" x="605.8" y="43.6">z80</text>
+<rect class="blue" x="374.6" y="156.2" width="150.8" height="58"/>
+<text text-anchor="start" x="379.6" y="171.2">memory</text>
+</svg>

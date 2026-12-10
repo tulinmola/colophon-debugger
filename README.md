@@ -8,6 +8,8 @@ The [emulator](https://github.com/tulinmola/colophon-emulator) opens the boxes o
 
 It will not stop at watching. Colophon's machine is stepped one clock at a time and its memory can be read from outside without disturbing it, so a page that can run a CPC can also halt it halfway down a scanline and ask what the beam has drawn so far. The reading room is meant to have a workbench in it.
 
+Some of that workbench is still to be built. A machine cannot yet be told which drives are connected to it, or how many heads each has, so the elements that fit them claim no more than the machine does. A breakpoint is set on an address the processor sees, and not yet on a bank of memory.
+
 ## Building
 
 The page is npm's. The machine is not: it is C, compiled here by Emscripten from a checkout of the emulator standing beside this one.
@@ -33,7 +35,7 @@ Once a version's release has been published, the site is checked, built from tha
 
 ## Documentation
 
-The documentation lives in `docs/`, beside the code it describes, and is gathered and published by [The Colophon Project](https://github.com/tulinmola/colophon-project). [The debugger](docs/index.en.md) sets out the panels and what each one reads, and the two files that carry it into any page; [the CPC](docs/cpc.en.md) and [the Spectrum](docs/spectrum.en.md) are the machines it builds, and [the hardware](docs/hardware.en.md) is what is fitted and connected to them.
+The documentation lives in `docs/`, beside the code it describes, and is gathered and published by [The Colophon Project](https://github.com/tulinmola/colophon-project). [The debugger](docs/index.en.md) is the way in, and lists every panel by what it reads. [A page of panels](docs/page/index.en.md) carries it into any page, and [the examples](docs/examples/index.en.md) are debuggers to copy into one. [The CPC](docs/cpc.en.md) and [the Spectrum](docs/spectrum.en.md) are the machines it builds, and [the hardware](docs/hardware.en.md) is what is fitted and connected to them.
 
 ## Releasing
 

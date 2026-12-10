@@ -2,8 +2,6 @@ import { download, html } from "../lang"
 import { CanvasRecorder } from "../recording"
 import { MachineObserver } from "./machine_observer"
 
-// The recorder finds its picture the way observers find their machine:
-// walking up for whatever holds canvases.
 function closestPicture(element) {
   for (let node = element.parentElement; node; node = node.parentElement) {
     if (node.querySelector("canvas")) {
@@ -24,7 +22,7 @@ class RecordingElement extends MachineObserver {
   #filename
   #height
   #label
-  #layers
+  #picture
   #recorder
   #width
 
@@ -32,13 +30,13 @@ class RecordingElement extends MachineObserver {
     this.innerHTML = html`<button type="button" disabled></button>`
 
     const picture = closestPicture(this),
-      layers = Array.from(picture.querySelectorAll("canvas")),
-      [first] = layers,
-      label = picture.querySelector("h2")?.textContent ?? "picture"
+      canvas = picture.querySelector("canvas"),
+      label = picture.querySelector("h2")?.textContent ?? "picture",
+      { scale } = machine.picture
 
-    this.#layers = layers
-    this.#width = first.width / 2
-    this.#height = first.height
+    this.#picture = picture
+    this.#width = canvas.width * scale
+    this.#height = canvas.height
     this.#label = label
     this.#filename = filenameFor(label)
 
@@ -90,6 +88,10 @@ class RecordingElement extends MachineObserver {
       this.#recorder = recorder
       this.#showRecording(true)
     }
+  }
+
+  get #layers() {
+    return this.#picture.querySelectorAll("canvas")
   }
 
   #showRecording(recording) {

@@ -10,6 +10,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`
   },
+  snapshotPathTemplate: "docs/{arg}{ext}",
+  expect: {
+    toHaveScreenshot: { scale: "device", animations: "disabled", caret: "hide" }
+  },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   // Waited for at the module: a test builds its own page and needs no bench.
   webServer: {
