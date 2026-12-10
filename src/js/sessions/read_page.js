@@ -4,7 +4,7 @@ import { familyOf } from "./family_of"
 import { readPanel } from "./read_panel"
 import { refused } from "./refused"
 
-const PINNED_VERSION = /colophon-player@(?<version>\d+\.\d+\.\d+)/u
+const PINNED_VERSION = /colophon-debugger@(?<version>\d+\.\d+\.\d+)/u
 
 const VERSION_ORDER = new Intl.Collator("en", { numeric: true })
 
@@ -13,7 +13,7 @@ const DECK = ":scope > colophon-deck",
   DRIVES = `${DISC_INTERFACE} > colophon-disc-drive`
 
 function pinnedVersionOf(parsed) {
-  const script = parsed.querySelector('script[src*="colophon-player@"]'),
+  const script = parsed.querySelector('script[src*="colophon-debugger@"]'),
     pinned = script?.getAttribute("src").match(PINNED_VERSION)
 
   return pinned?.groups.version
@@ -89,7 +89,7 @@ export async function readPage(file) {
   const version = pinnedVersionOf(parsed)
 
   if (version && VERSION_ORDER.compare(version, RELEASE.version) > 0) {
-    return refused(file.name, `It was made by Colophon Player ${version}, newer than this one.`)
+    return refused(file.name, `It was made by Colophon Debugger ${version}, newer than this one.`)
   }
 
   const { defaultModel } = customElements.get("colophon-debugger"),
@@ -97,7 +97,7 @@ export async function readPage(file) {
     family = familyOf(model)
 
   if (!family) {
-    return refused(file.name, "Its machine is not one this player builds.")
+    return refused(file.name, "Its machine is not one this debugger builds.")
   }
 
   const attributes = attributesNamed(host, family.keptAttributes),

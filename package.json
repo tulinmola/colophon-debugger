@@ -1,18 +1,18 @@
 {
-  "name": "colophon-player",
+  "name": "colophon-debugger",
   "version": "0.8.0",
-  "description": "Colophon Player",
-  "main": "./dist/colophon-player.js",
+  "description": "Colophon Debugger",
+  "main": "./dist/colophon-debugger.js",
   "exports": {
-    ".": "./dist/colophon-player.js",
-    "./colophon-player.css": "./dist/colophon-player.css"
+    ".": "./dist/colophon-debugger.js",
+    "./colophon-debugger.css": "./dist/colophon-debugger.css"
   },
   "files": [
     "dist"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tulinmola/colophon-player.git"
+    "url": "git+https://github.com/tulinmola/colophon-debugger.git"
   },
   "type": "module",
   "scripts": {

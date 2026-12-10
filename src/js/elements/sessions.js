@@ -123,7 +123,7 @@ class SessionsElement extends Element {
           <tbody></tbody>
         </table>
         <p class="empty" hidden>No sessions in this browser yet.</p>
-        <footer><a href="${RELEASE.notes}">Colophon Player ${RELEASE.version}</a></footer>
+        <footer><a href="${RELEASE.notes}">Colophon Debugger ${RELEASE.version}</a></footer>
       </main>
       <p class="toast" role="status" hidden>
         <span></span><button type="button" data-action="undo">Undo</button>

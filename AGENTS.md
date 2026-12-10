@@ -1,10 +1,10 @@
-# Colophon Player — agent instructions
+# Colophon Debugger — agent instructions
 
-Colophon Player is where Colophon is read: the debugger that reads the machine while it runs, and in time the player others carry into their own pages. The machine itself lives in the sibling repository `colophon-emulator`, under its own instructions; read those before touching anything that crosses into C. Read `README.md` for the prologue.
+Colophon Debugger is where Colophon is read: the elements that read a machine while it runs, set out in the sessions or carried into pages others write. The machine itself lives in the sibling repository `colophon-emulator`, under its own instructions; read those before touching anything that crosses into C. Read `README.md` for the prologue.
 
 ## Architecture
 
-The debugger owns its page and uses the light DOM: a selection dragged across two shadow roots copies only the first, and ARIA relationships do not cross one either, and a debugger is made of both. The player returns later as a composition of the same observers with a shadow root around it, not as a second application.
+The debugger owns its page and uses the light DOM: a selection dragged across two shadow roots copies only the first, and ARIA relationships do not cross one either, and a debugger is made of both.
 
 `Machine` is what the host offers whatever machine it is holding — the record it keeps, the marks it stops on, the processor and the matrix every board has. A machine class adds its own board to that and nothing else, so `Cpc` is the CRTC, the Gate Array, the drives and the discs, and `Spectrum` is the ULA. Nothing belongs in `Machine` that names a chip only one board has, and an export that reaches one machine's own hardware wears its name: `player_cpc_*` beside `player_boot_cpc`.
 
@@ -28,11 +28,11 @@ A machine stopped mid-instruction has a PC that belongs to no instruction anyone
 
 ## Documentation
 
-Documentation lives in `docs/` and is the player's own: a page is a markdown file named `<name>.<language>.md`, and it becomes a folder holding `index.<language>.md` the day it carries artifacts, so that what a page cites sits beside the prose citing it. A page's title lives in its front matter and the layout that publishes it sets the heading, so a document has exactly one `<h1>` and the markdown starts at `##`; `order` places a page among its siblings. A link between these pages names the markdown file it points at, which is what makes it work in an editor, on GitHub, and once published. A link into a sibling's documentation names its file the same way, reaching it through the directory the site gathers both into — it resolves once published and nowhere else, which is the price of pointing across a repository and is why a claim the machine owns is linked rather than repeated.
+Documentation lives in `docs/` and is the debugger's own: a page is a markdown file named `<name>.<language>.md`, and it becomes a folder holding `index.<language>.md` the day it carries artifacts, so that what a page cites sits beside the prose citing it. A page's title lives in its front matter and the layout that publishes it sets the heading, so a document has exactly one `<h1>` and the markdown starts at `##`; `order` places a page among its siblings. A link between these pages names the markdown file it points at, which is what makes it work in an editor, on GitHub, and once published. A link into a sibling's documentation names its file the same way, reaching it through the directory the site gathers both into — it resolves once published and nowhere else, which is the price of pointing across a repository and is why a claim the machine owns is linked rather than repeated.
 
 The Colophon Project gathers `docs/` at build time and publishes it. Nothing about that site is written down here: it owns its own addresses, and a page that hardcodes one is wrong twice over.
 
-A page describes what the player does today, so a change to what the player does updates its pages in the same change: documentation left behind is a false claim in the project's own voice. What it is built toward belongs in `README.md`, which is where a reader arriving at the repository starts.
+A page describes what the debugger does today, so a change to what the debugger does updates its pages in the same change: documentation left behind is a false claim in the project's own voice. What it is built toward belongs in `README.md`, which is where a reader arriving at the repository starts.
 
 ## Voice
 

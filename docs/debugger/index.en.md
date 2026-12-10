@@ -4,7 +4,7 @@ description: The panels the debugger is made of, what they share, and why none o
 order: 4
 ---
 
-The debugger is not one element but a collection of them, each watching one part of the machine, and one more around them all: `<colophon-debugger>`, which builds the machine — [a CPC](../cpc.en.md) or [a Spectrum](../spectrum.en.md) — holds it, and holds [the names](#the-names-a-program-was-written-with) the program was written with. Every panel here is placed inside it and finds it by looking upward. Keep the panels a game under study asks for and discard the rest — [a whole page](../index.en.md#carrying-it-into-a-page) is set out where the player is introduced, and it is meant to be copied and cut down.
+The debugger is not one element but a collection of them, each watching one part of the machine, and one more around them all: `<colophon-debugger>`, which builds the machine — [a CPC](../cpc.en.md) or [a Spectrum](../spectrum.en.md) — holds it, and holds [the names](#the-names-a-program-was-written-with) the program was written with. Every panel here is placed inside it and finds it by looking upward. Keep the panels a game under study asks for and discard the rest — [a whole page](../index.en.md#carrying-it-into-a-page) is set out with the two files that carry the debugger, and it is meant to be copied and cut down.
 
 ```html
 <colophon-debugger machine="cpc6128" snapshot="game.sna">
@@ -79,7 +79,7 @@ The names belong to the program and not to the board, so a machine rebuilt keeps
 
 A debugger usually works by putting apparatus inside the thing it is measuring. This one does not, because it does not have to. The machine is a step function whose every chip is a plain structure anyone may read, and the bus is the value each tick already returns. There is nothing to install and nothing to switch on: the panels read what is there anyway, and a machine with no panels watching it is the same machine running at the same speed.
 
-The breakpoints are the one exception, and they prove the rule's shape: a trap the reader arms is observation policy, so it lives in the player's run loop and never in a chip. The machine's own step is untouched, and with nothing armed and no [break instruction](controls.en.md#the-mark-the-program-carries) honoured the loop skips every check, so a machine nobody is trapping still runs at the hardware's own speed.
+The breakpoints are the one exception, and they prove the rule's shape: a trap the reader arms is observation policy, so it lives in the debugger's run loop and never in a chip. The machine's own step is untouched, and with nothing armed and no [break instruction](controls.en.md#the-mark-the-program-carries) honoured the loop skips every check, so a machine nobody is trapping still runs at the hardware's own speed.
 
 That is why the apparatus stands out here rather than in there, and why these elements are observers and not features of the emulator. [A machine fact belongs in the machine and observation policy belongs in the host](../../emulator/observation.en.md#the-rule) is the rule the machine was built to, and this page is one thing that rule makes possible. A page of panels is one thing that can be built on a machine like that. A command line drawing a map of every write the boot made is another, and neither needs to know the other exists.
 

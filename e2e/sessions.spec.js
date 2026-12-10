@@ -760,7 +760,7 @@ test("a session deleted in another tab is not brought back by the one still show
   await expect(otherTab.locator("colophon-sessions .empty")).toBeVisible()
 })
 
-test("a session exported as a page pins the player the list names, and comes back with its machine, files and panels when dropped", async function ({
+test("a session exported as a page pins the debugger the list names, and comes back with its machine, files and panels when dropped", async function ({
   page
 }) {
   const manifest = readFileSync("package.json", "utf8"),
@@ -774,7 +774,7 @@ test("a session exported as a page pins the player the list names, and comes bac
   const exported = await stored(page)
 
   await page.locator("colophon-session > header").getByRole("link", { name: "Sessions" }).click()
-  await expect(page.locator("colophon-sessions footer")).toHaveText(`Colophon Player ${version}`)
+  await expect(page.locator("colophon-sessions footer")).toHaveText(`Colophon Debugger ${version}`)
 
   const downloading = page.waitForEvent("download")
 
@@ -786,7 +786,7 @@ test("a session exported as a page pins the player the list names, and comes bac
 
   expect(download.suggestedFilename()).toBe("Parked.html")
   expect(written).toContain(
-    `<script type="module" src="https://cdn.jsdelivr.net/npm/colophon-player@${version}/dist/colophon-player.js"></script>`
+    `<script type="module" src="https://cdn.jsdelivr.net/npm/colophon-debugger@${version}/dist/colophon-debugger.js"></script>`
   )
   expect(written).toMatch(
     /<colophon-debugger machine="spectrum48" snapshot="data:[^"#]*#parked\.z80">/u
@@ -853,7 +853,7 @@ test("a page written by hand, dropped on a session, makes a new one from what it
           <title>Abduction by hand</title>
           <script
             type="module"
-            src="https://cdn.jsdelivr.net/npm/colophon-player@0.1.0/dist/colophon-player.js"
+            src="https://cdn.jsdelivr.net/npm/colophon-player@0.8.0/dist/colophon-player.js"
           ></script>
         </head>
         <body>
@@ -906,13 +906,13 @@ test("a page written by hand, dropped on a session, makes a new one from what it
   })
 })
 
-test("a page made by a newer player is refused, naming the version that made it", async function ({
+test("a page made by a newer debugger is refused, naming the version that made it", async function ({
   page
 }) {
   const written = html`<!doctype html>
       <script
         type="module"
-        src="https://cdn.jsdelivr.net/npm/colophon-player@99.0.0/dist/colophon-player.js"
+        src="https://cdn.jsdelivr.net/npm/colophon-debugger@99.0.0/dist/colophon-debugger.js"
       ></script>
       <colophon-debugger machine="cpc6128"></colophon-debugger>`,
     encoded = Buffer.from(written),
@@ -922,7 +922,7 @@ test("a page made by a newer player is refused, naming the version that made it"
   await drop(page, [{ name: "later.html", bytes }])
 
   await expect(page.getByRole("dialog").locator("li", { hasText: "later.html" })).toContainText(
-    "It was made by Colophon Player 99.0.0, newer than this one."
+    "It was made by Colophon Debugger 99.0.0, newer than this one."
   )
 })
 

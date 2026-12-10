@@ -2,7 +2,7 @@ import { FIRMWARE } from "./firmware"
 
 // Kept images are not checked again, so they are keyed by their pin: one pinned
 // anew finds nothing kept.
-const KEPT_UNDER = "colophon-player:firmware:"
+const KEPT_UNDER = "colophon-debugger:firmware:"
 
 async function digestOf(bytes) {
   const digest = await crypto.subtle.digest("SHA-256", bytes),

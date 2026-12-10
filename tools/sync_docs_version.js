@@ -9,7 +9,7 @@ import { resolve } from "node:path"
 const CHECKING = process.argv.includes("--check"),
   ROOT = resolve(fileURLToPath(import.meta.url), "../.."),
   DOCS_DIR = resolve(ROOT, "docs"),
-  PIN = /colophon-player@[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?/gu
+  PIN = /colophon-debugger@[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?/gu
 
 function markdownFiles(directory) {
   const files = []
@@ -30,7 +30,7 @@ function markdownFiles(directory) {
 
 const manifestSource = readFileSync(resolve(ROOT, "package.json"), "utf8"),
   manifest = JSON.parse(manifestSource),
-  pin = `colophon-player@${manifest.version}`
+  pin = `colophon-debugger@${manifest.version}`
 
 let pinned = 0,
   rewritten = 0
@@ -62,7 +62,7 @@ for (const path of markdownFiles(DOCS_DIR)) {
 // version nobody published.
 if (pinned == 0) {
   console.error(
-    "no colophon-player@version found under docs/ — the install snippet moved or changed shape"
+    "no colophon-debugger@version found under docs/ — the install snippet moved or changed shape"
   )
   process.exit(1)
 }

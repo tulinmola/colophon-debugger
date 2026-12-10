@@ -56,4 +56,4 @@ A program may carry a mark of its own: `BRK`, the two bytes an author writes int
 
 ## What it costs
 
-Nothing, until one is armed. The checks live in the player's own run loop, not in any chip, and with nothing armed and no [break instruction](controls.en.md#the-mark-the-program-carries) honoured the loop skips them entirely: a machine nobody is trapping runs at the hardware's own speed, and the emulator underneath carries no apparatus at all.
+Nothing, until one is armed. The checks live in the debugger's own run loop, not in any chip, and with nothing armed and no [break instruction](controls.en.md#the-mark-the-program-carries) honoured the loop skips them entirely: a machine nobody is trapping runs at the hardware's own speed, and the emulator underneath carries no apparatus at all.

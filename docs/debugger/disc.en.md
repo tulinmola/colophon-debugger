@@ -14,7 +14,7 @@ A disc is the one part of this machine a reader puts there. Everything else the 
 
 ## What each drawer says
 
-A drawer holds a name, which is the player's own: an image carries none, so what stands there is the file it was read from. Beside it is the disc's shape and what has become of it.
+A drawer holds a name, which is the debugger's own: an image carries none, so what stands there is the file it was read from. Beside it is the disc's shape and what has become of it.
 
 | Shown       | Read                                                                                           |
 | ----------- | ---------------------------------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ A refusal is printed under the drawers in the reader's own words — `a sector's
 
 A disc the page's `src` names in [a drive's element](../hardware.en.md) when the machine is built is read while it is being built, so a bad one stops the building: no machine arrives, no panel begins watching, and the page stands empty with the reason thrown into the browser's console. That is what a bad snapshot does too. One put in later, from the drawers or by the page, is refused [with `medium:failed`](../hardware.en.md#when-it-is-refused), and the machine runs on. A disc put in from the drawers is let go when it is refused, whenever that is, so the machine is never built from it again.
 
-One sentence there is the player's own rather than the machine's. A disc is given a megabyte of room, which is five times what a CPC's own discs need and enough for the extended images of protected ones; an image past it is refused before a byte of it is written anywhere.
+One sentence there is the debugger's own rather than the machine's. A disc is given a megabyte of room, which is five times what a CPC's own discs need and enough for the extended images of protected ones; an image past it is refused before a byte of it is written anywhere.
 
 ## Writing a disc back
 

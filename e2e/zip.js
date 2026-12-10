@@ -8,7 +8,7 @@ const LOCAL_SIGNATURE = 0x04034b50,
 
 // In the layout of PKWARE's APPNOTE.TXT, sections 4.3.7, 4.3.12 and 4.3.16
 // (https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT), with every
-// checksum left at zero, which the player's reader does not check.
+// checksum left at zero, which the debugger's reader does not check.
 export function zipOf(entries) {
   const parts = [],
     records = []

@@ -7,7 +7,7 @@ function sha256Of(bytes) {
   return createHash("sha256").update(bytes).digest("hex")
 }
 
-test("every copy the player names holds the image pinned for it", async function ({ request }) {
+test("every copy the debugger names holds the image pinned for it", async function ({ request }) {
   for (const [name, { sha256, url }] of Object.entries(FIRMWARE)) {
     const response = await request.get(url),
       bytes = await response.body()

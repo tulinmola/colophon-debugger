@@ -11,10 +11,10 @@ export default defineConfig(function ({ mode }) {
 
   if (mode == "dist") {
     build.lib = {
-      entry: "colophon-player.js",
+      entry: "colophon-debugger.js",
       formats: ["es"],
-      fileName: "colophon-player",
-      cssFileName: "colophon-player"
+      fileName: "colophon-debugger",
+      cssFileName: "colophon-debugger"
     }
   }
 
