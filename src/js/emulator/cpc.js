@@ -99,23 +99,23 @@ export class Cpc extends Machine {
       module = await createModule(),
       rom = await fetchFirmware(machine.romFile, signal)
 
-    if (machine.ramSize > module._player_ram_capacity()) {
+    if (machine.ramSize > module._debugger_ram_capacity()) {
       throw new Error(`${model} asks for more memory than a machine is given here`)
     }
 
-    if (rom.length > module._player_rom_capacity()) {
+    if (rom.length > module._debugger_rom_capacity()) {
       throw new Error(`${machine.romFile} is larger than the room a firmware is given here`)
     }
 
-    module.HEAPU8.set(rom, module._player_rom())
+    module.HEAPU8.set(rom, module._debugger_rom())
 
     if (discInterface) {
       const amsdos = await fetchFirmware(AMSDOS_ROM_FILE, signal)
 
-      module.HEAPU8.set(amsdos, module._player_cpc_amsdos())
+      module.HEAPU8.set(amsdos, module._debugger_cpc_amsdos())
     }
 
-    module._player_boot_cpc(machine.ramSize, discInterface, crtcType)
+    module._debugger_boot_cpc(machine.ramSize, discInterface, crtcType)
 
     const cpc = new Cpc(module, machine.ramSize, discInterface)
 
@@ -138,10 +138,10 @@ export class Cpc extends Machine {
 
     super(module, shape)
 
-    const crtcPointer = module._player_cpc_crtc(),
-      gateArrayPointer = module._player_cpc_gate_array(),
-      fdcPointer = module._player_cpc_fdc(),
-      capture = () => module._player_capture()
+    const crtcPointer = module._debugger_cpc_crtc(),
+      gateArrayPointer = module._debugger_cpc_gate_array(),
+      fdcPointer = module._debugger_cpc_fdc(),
+      capture = () => module._debugger_capture()
 
     this.#discInterface = discInterface
     this.#crtc = new Crtc(module, crtcPointer, capture)
@@ -151,8 +151,8 @@ export class Cpc extends Machine {
 
     this.#drives = []
     for (let unit = 0; unit < DRIVES; unit++) {
-      const drivePointer = module._player_cpc_drive(unit),
-        floppyPointer = module._player_cpc_floppy(unit),
+      const drivePointer = module._debugger_cpc_drive(unit),
+        floppyPointer = module._debugger_cpc_floppy(unit),
         floppy = new Floppy(module, floppyPointer, capture)
 
       this.#drives.push(new Drive(module, drivePointer, unit, floppy, capture))
@@ -214,7 +214,7 @@ export class Cpc extends Machine {
 
   #readDiscProblem() {
     const module = this.module,
-      at = module._player_cpc_disc_problem()
+      at = module._debugger_cpc_disc_problem()
 
     return readProblem(module, at)
   }
@@ -224,7 +224,7 @@ export class Cpc extends Machine {
   }
 
   get discCapacity() {
-    return this.module._player_cpc_disc_capacity()
+    return this.module._debugger_cpc_disc_capacity()
   }
 
   get video() {
@@ -246,7 +246,7 @@ export class Cpc extends Machine {
   // The pages the processor reads are derived from the ROM enables and the
   // bank register, so a host that writes those recomputes them.
   remap() {
-    this.module._player_cpc_remap()
+    this.module._debugger_cpc_remap()
   }
 
   // An image with no room for it is never written: the buffer it would land in
@@ -255,10 +255,10 @@ export class Cpc extends Machine {
     const module = this.module
 
     if (bytes.length <= this.discCapacity) {
-      module.HEAPU8.set(bytes, module._player_cpc_disc(drive))
+      module.HEAPU8.set(bytes, module._debugger_cpc_disc(drive))
     }
 
-    if (module._player_cpc_insert_disc(drive, bytes.length)) {
+    if (module._debugger_cpc_insert_disc(drive, bytes.length)) {
       this.#discNames[drive] = name
       this.#discProblem = null
       return true
@@ -274,14 +274,14 @@ export class Cpc extends Machine {
   }
 
   ejectDisc(drive) {
-    this.module._player_cpc_eject_disc(drive)
+    this.module._debugger_cpc_eject_disc(drive)
     this.#discProblem = null
   }
 
   // Null where there is no image to write, with discProblem saying why.
   saveDisc(drive) {
     const module = this.module,
-      length = module._player_cpc_save_disc(drive)
+      length = module._debugger_cpc_save_disc(drive)
 
     if (length == 0) {
       this.#discProblem = this.#readDiscProblem()
@@ -289,7 +289,7 @@ export class Cpc extends Machine {
     }
 
     this.#discProblem = null
-    const at = module._player_cpc_written_disc()
+    const at = module._debugger_cpc_written_disc()
 
     return module.HEAPU8.slice(at, at + length)
   }

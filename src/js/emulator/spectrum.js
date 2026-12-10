@@ -90,7 +90,7 @@ export class Spectrum extends Machine {
     const machine = MODELS[model],
       module = await createModule()
 
-    if (machine.ramSize > module._player_ram_capacity()) {
+    if (machine.ramSize > module._debugger_ram_capacity()) {
       throw new Error(`${model} asks for more memory than a machine is given here`)
     }
 
@@ -98,15 +98,15 @@ export class Spectrum extends Machine {
     for (const romFile of machine.romFiles) {
       const rom = await fetchFirmware(romFile, signal)
 
-      if (romLength + rom.length > module._player_rom_capacity()) {
+      if (romLength + rom.length > module._debugger_rom_capacity()) {
         throw new Error(`${romFile} does not fit the room a firmware is given here`)
       }
 
-      module.HEAPU8.set(rom, module._player_rom() + romLength)
+      module.HEAPU8.set(rom, module._debugger_rom() + romLength)
       romLength += rom.length
     }
 
-    module._player_boot_spectrum(machine.spectrumModel, machine.ramSize)
+    module._debugger_boot_spectrum(machine.spectrumModel, machine.ramSize)
 
     const spectrum = new Spectrum(module, model)
 
@@ -130,8 +130,8 @@ export class Spectrum extends Machine {
 
     super(module, shape)
 
-    const ulaPointer = module._player_spectrum_ula(),
-      capture = () => module._player_capture()
+    const ulaPointer = module._debugger_spectrum_ula(),
+      capture = () => module._debugger_capture()
 
     this.#model = machine
     this.#ula = new Ula(module, ulaPointer, machine.ulaPart, capture)
@@ -153,11 +153,11 @@ export class Spectrum extends Machine {
   }
 
   loadZ80(bytes) {
-    return this.placeSnapshot(bytes) && this.module._player_spectrum_load_z80(bytes.length)
+    return this.placeSnapshot(bytes) && this.module._debugger_spectrum_load_z80(bytes.length)
   }
 
   loadSzx(bytes) {
-    return this.placeSnapshot(bytes) && this.module._player_spectrum_load_szx(bytes.length)
+    return this.placeSnapshot(bytes) && this.module._debugger_spectrum_load_szx(bytes.length)
   }
 
   get clockHertz() {

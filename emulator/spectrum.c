@@ -1,5 +1,5 @@
 /*
- * spectrum.c — a ZX Spectrum, wired into the player.
+ * spectrum.c — a ZX Spectrum, wired into the debugger.
  *
  * The board, its own loop calling its own chips, and a word to the record
  * after each tick.
@@ -8,28 +8,28 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "debugger.h"
 #include "deck.h"
-#include "player.h"
 #include "spectrum.h"
 #include "spectrum_snapshot.h"
 #include "ula.h"
 #include "z80_bus.h"
 
-typedef char spectrum_raster_fits[SPECTRUM_LARGEST_FRAMEBUFFER <= PLAYER_FRAMEBUFFER_SIZE ? 1 : -1];
 typedef char
-    spectrum_snapshot_fits[SPECTRUM_SNAPSHOT_SNA_128K_REPEATING_SIZE <= PLAYER_SNAPSHOT_SIZE ? 1
-                                                                                             : -1];
+    spectrum_raster_fits[SPECTRUM_LARGEST_FRAMEBUFFER <= DEBUGGER_FRAMEBUFFER_SIZE ? 1 : -1];
+typedef char spectrum_snapshot_fits
+    [SPECTRUM_SNAPSHOT_SNA_128K_REPEATING_SIZE <= DEBUGGER_SNAPSHOT_SIZE ? 1 : -1];
 
 /* A 48K's loudspeaker, or a +2's television. */
 #define SPECTRUM_SOUND_CHANNELS 1
-typedef char spectrum_sound_fits[SPECTRUM_SOUND_CHANNELS <= PLAYER_SOUND_CHANNELS ? 1 : -1];
+typedef char spectrum_sound_fits[SPECTRUM_SOUND_CHANNELS <= DEBUGGER_SOUND_CHANNELS ? 1 : -1];
 
 static struct {
   spectrum_t machine;
-  player_deck_t deck;
+  debugger_deck_t deck;
 } board;
 
-typedef char spectrum_fits_the_host[sizeof board <= PLAYER_MACHINE_BYTES ? 1 : -1];
+typedef char spectrum_fits_the_host[sizeof board <= DEBUGGER_MACHINE_BYTES ? 1 : -1];
 
 /* Where a .szx's compressed page is checked before any of it reaches the
    machine. */
@@ -42,13 +42,13 @@ static uint32_t physical_of(uint16_t address) {
   const spectrum_t *machine = &board.machine;
 
   if (address < SPECTRUM_RAM_BASE) {
-    return PLAYER_NOWHERE;
+    return DEBUGGER_NOWHERE;
   }
 
   if (machine->model == SPECTRUM_48K) {
     const uint32_t offset = (uint32_t)(address - SPECTRUM_RAM_BASE);
 
-    return offset < machine->ram_size ? offset : PLAYER_NOWHERE;
+    return offset < machine->ram_size ? offset : DEBUGGER_NOWHERE;
   }
 
   const uint8_t banks[] = {5, 2, machine->bank_register & SPECTRUM_BANK_PAGE};
@@ -81,8 +81,8 @@ static bool sound_moved(void) {
 }
 
 /* Eight lines to a character row. */
-static player_moment_t moment_of(uint64_t pins, bool retraced) {
-  player_moment_t moment = {0};
+static debugger_moment_t moment_of(uint64_t pins, bool retraced) {
+  debugger_moment_t moment = {0};
 
   moment.settled = spectrum_instruction_complete(&board.machine);
   moment.frame_ended = board.machine.monitor.frame_retraced && !retraced;
@@ -105,17 +105,17 @@ static uint32_t run(uint32_t limit) {
     const bool settled_now = spectrum_instruction_complete(&board.machine);
     const uint16_t line = board.machine.ula.line;
 
-    player_before(settled_now, (uint16_t)(line / 8), line);
+    debugger_before(settled_now, (uint16_t)(line / 8), line);
 
     if (z80_instruction_complete(&board.machine.cpu)) {
-      player_fetching(board.machine.cpu.pc, board.machine.cpu.sp, board.machine.cpu.halted);
+      debugger_fetching(board.machine.cpu.pc, board.machine.cpu.sp, board.machine.cpu.halted);
     }
 
     uint64_t pins = spectrum_tick(&board.machine);
-    player_moment_t moment = moment_of(pins, retraced);
+    debugger_moment_t moment = moment_of(pins, retraced);
     retraced = board.machine.monitor.frame_retraced;
 
-    if (!player_after(&moment)) {
+    if (!debugger_after(&moment)) {
       return count + 1;
     }
   }
@@ -133,7 +133,7 @@ static uint32_t rgb(uint8_t sample);
 
 static uint8_t peek(uint16_t address) { return spectrum_peek(&board.machine, address); }
 
-static void sound(int32_t levels[PLAYER_SOUND_CHANNELS]) {
+static void sound(int32_t levels[DEBUGGER_SOUND_CHANNELS]) {
   levels[0] = spectrum_sound(&board.machine);
 }
 
@@ -143,9 +143,9 @@ static void insert_tape(tape_t *tape) { spectrum_insert_tape(&board.machine, tap
 
 /* The model's ROM answering from 0x0000 — a 48K's 16K, or the one chip of
    32K that holds a +2's two — and no interface to fit. */
-void player_boot_spectrum(spectrum_model model, uint32_t ram_size) {
-  spectrum_init(&board.machine, model, player_ram_bytes, ram_size, player_rom_bytes);
-  spectrum_connect_monitor(&board.machine, player_framebuffer_bytes);
+void debugger_boot_spectrum(spectrum_model model, uint32_t ram_size) {
+  spectrum_init(&board.machine, model, debugger_ram_bytes, ram_size, debugger_rom_bytes);
+  spectrum_connect_monitor(&board.machine, debugger_framebuffer_bytes);
 
   const uint32_t clock_hertz = spectrum_clock_hertz(&board.machine);
   const tzx_machine tape_machine = {.rules = TZX_SPECTRUM,
@@ -153,71 +153,71 @@ void player_boot_spectrum(spectrum_model model, uint32_t ram_size) {
                                     .in_48k_mode = in_48k_mode,
                                     .asked = &board.machine};
 
-  player_deck_fit(&board.deck, tape_machine, insert_tape);
+  debugger_deck_fit(&board.deck, tape_machine, insert_tape);
 
-  const player_subject_t subject = {.run = run,
-                                    .settled = settled,
-                                    .restore = player_deck_restored,
-                                    .peek = peek,
-                                    .sound = sound,
-                                    .state = &board,
-                                    .state_bytes = sizeof board,
-                                    .memory_bytes = ram_size,
-                                    .poke = poke,
-                                    .press = press,
-                                    .release = release,
-                                    .load_snapshot = load_snapshot,
-                                    .rgb = rgb,
-                                    .physical_of = physical_of,
-                                    /* The ROM takes no store, and answers every read below
-                                       the RAM. */
-                                    .read_physical_of = physical_of,
-                                    .processor = &board.machine.cpu,
-                                    .matrix = &board.machine.keyboard,
-                                    .ticks_per_frame = board.machine.ula.frame.ticks_per_frame,
-                                    .clock_hertz = clock_hertz,
-                                    .sound_channels = SPECTRUM_SOUND_CHANNELS};
+  const debugger_subject_t subject = {.run = run,
+                                      .settled = settled,
+                                      .restore = debugger_deck_restored,
+                                      .peek = peek,
+                                      .sound = sound,
+                                      .state = &board,
+                                      .state_bytes = sizeof board,
+                                      .memory_bytes = ram_size,
+                                      .poke = poke,
+                                      .press = press,
+                                      .release = release,
+                                      .load_snapshot = load_snapshot,
+                                      .rgb = rgb,
+                                      .physical_of = physical_of,
+                                      /* The ROM takes no store, and answers every read below
+                                         the RAM. */
+                                      .read_physical_of = physical_of,
+                                      .processor = &board.machine.cpu,
+                                      .matrix = &board.machine.keyboard,
+                                      .ticks_per_frame = board.machine.ula.frame.ticks_per_frame,
+                                      .clock_hertz = clock_hertz,
+                                      .sound_channels = SPECTRUM_SOUND_CHANNELS};
 
-  player_stand(&subject);
+  debugger_stand(&subject);
 }
 
 static bool load_snapshot(uint32_t length) {
   const char *problem = NULL;
 
-  if (!spectrum_snapshot_load_sna(&board.machine, player_snapshot_bytes, length, &problem)) {
+  if (!spectrum_snapshot_load_sna(&board.machine, debugger_snapshot_bytes, length, &problem)) {
     return false;
   }
 
-  player_forget();
+  debugger_forget();
   return true;
 }
 
-bool player_spectrum_load_z80(uint32_t length) {
+bool debugger_spectrum_load_z80(uint32_t length) {
   const char *problem = NULL;
 
-  if (!spectrum_snapshot_load_z80(&board.machine, player_snapshot_bytes, length, &problem)) {
+  if (!spectrum_snapshot_load_z80(&board.machine, debugger_snapshot_bytes, length, &problem)) {
     return false;
   }
 
-  player_forget();
+  debugger_forget();
   return true;
 }
 
-bool player_spectrum_load_szx(uint32_t length) {
+bool debugger_spectrum_load_szx(uint32_t length) {
   const char *problem = NULL;
 
-  if (!spectrum_snapshot_load_szx(&board.machine, player_snapshot_bytes, length, szx_scratch,
+  if (!spectrum_snapshot_load_szx(&board.machine, debugger_snapshot_bytes, length, szx_scratch,
                                   &problem)) {
     return false;
   }
 
-  player_forget();
+  debugger_forget();
   return true;
 }
 
 static void poke(uint16_t address, uint8_t value) {
   spectrum_poke(&board.machine, address, value);
-  player_capture();
+  debugger_capture();
 }
 
 static void press(uint8_t key) {
@@ -226,7 +226,7 @@ static void press(uint8_t key) {
   keyboard_press(&board.machine.keyboard, key);
 
   if (memcmp(&before, &board.machine.keyboard, sizeof before) != 0) {
-    player_capture();
+    debugger_capture();
   }
 }
 
@@ -236,17 +236,17 @@ static void release(uint8_t key) {
   keyboard_release(&board.machine.keyboard, key);
 
   if (memcmp(&before, &board.machine.keyboard, sizeof before) != 0) {
-    player_capture();
+    debugger_capture();
   }
 }
 
 static uint32_t rgb(uint8_t sample) { return ula_rgb(sample); }
 
-ula_t *player_spectrum_ula(void) { return &board.machine.ula; }
+ula_t *debugger_spectrum_ula(void) { return &board.machine.ula; }
 
 /* The beam counters are derived from this, so ula.h takes any placing from
    outside through here rather than letting the field be written. */
-void player_spectrum_ula_seek(uint32_t frame_tick) {
+void debugger_spectrum_ula_seek(uint32_t frame_tick) {
   ula_seek(&board.machine.ula, frame_tick);
-  player_capture();
+  debugger_capture();
 }

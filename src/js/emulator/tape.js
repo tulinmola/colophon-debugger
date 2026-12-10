@@ -29,19 +29,19 @@ export class Tape extends Struct {
   }
 
   get at() {
-    return this.#module._player_tape_at()
+    return this.#module._debugger_tape_at()
   }
 
   get length() {
-    return this.#module._player_tape_length()
+    return this.#module._debugger_tape_length()
   }
 
   get capacity() {
-    return this.#module._player_tape_capacity()
+    return this.#module._debugger_tape_capacity()
   }
 
   get problem() {
-    const at = this.#module._player_tape_problem()
+    const at = this.#module._debugger_tape_problem()
 
     return readProblem(this.#module, at)
   }
@@ -52,10 +52,10 @@ export class Tape extends Struct {
     const module = this.#module
 
     if (bytes.length <= this.capacity) {
-      module.HEAPU8.set(bytes, module._player_tape_image())
+      module.HEAPU8.set(bytes, module._debugger_tape_image())
     }
 
-    if (module._player_tape_insert(bytes.length)) {
+    if (module._debugger_tape_insert(bytes.length)) {
       this.#name = name
       return true
     }
@@ -68,15 +68,15 @@ export class Tape extends Struct {
   }
 
   eject() {
-    this.#module._player_tape_eject()
+    this.#module._debugger_tape_eject()
     this.#name = ""
   }
 
   play() {
-    this.#module._player_tape_play()
+    this.#module._debugger_tape_play()
   }
 
   stop() {
-    this.#module._player_tape_stop()
+    this.#module._debugger_tape_stop()
   }
 }

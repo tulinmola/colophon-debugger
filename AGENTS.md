@@ -6,9 +6,9 @@ Colophon Debugger is where Colophon is read: the elements that read a machine wh
 
 The debugger owns its page and uses the light DOM: a selection dragged across two shadow roots copies only the first, and ARIA relationships do not cross one either, and a debugger is made of both.
 
-`Machine` is what the host offers whatever machine it is holding — the record it keeps, the marks it stops on, the processor and the matrix every board has. A machine class adds its own board to that and nothing else, so `Cpc` is the CRTC, the Gate Array, the drives and the discs, and `Spectrum` is the ULA. Nothing belongs in `Machine` that names a chip only one board has, and an export that reaches one machine's own hardware wears its name: `player_cpc_*` beside `player_boot_cpc`.
+`Machine` is what the host offers whatever machine it is holding — the record it keeps, the marks it stops on, the processor and the matrix every board has. A machine class adds its own board to that and nothing else, so `Cpc` is the CRTC, the Gate Array, the drives and the discs, and `Spectrum` is the ULA. Nothing belongs in `Machine` that names a chip only one board has, and an export that reaches one machine's own hardware wears its name: `debugger_cpc_*` beside `debugger_boot_cpc`.
 
-The host is `emulator/`, and it splits the way the emulator does: `player.c` is the record a machine is watched by, and `cpc.c` and `spectrum.c` are the boards. A machine drives — it runs its own loop, calls its own chips, and hands the record a word about each tick — so the record names no machine, no chip and no bus, and a third machine is a file rather than a case. What a machine owes the record is `player.h` and nothing more. The host's prefix stays `player_` because the core owns `cpc_` and `spectrum_`.
+The host is `emulator/`, and it splits the way the emulator does: `debugger.c` is the record a machine is watched by, and `cpc.c` and `spectrum.c` are the boards. A machine drives — it runs its own loop, calls its own chips, and hands the record a word about each tick — so the record names no machine, no chip and no bus, and a third machine is a file rather than a case. What a machine owes the record is `debugger.h` and nothing more. The host's prefix is `debugger_` because the core owns `cpc_` and `spectrum_`.
 
 A file is the only thing in C that keeps the record out of a machine, which is why the split is by file and each board's struct is `static`. Storage is shared because one machine stands at a time. The host says how much room it gives — the numbers are the largest machine's, and it is guessing — and each board proves at compile time that it fits, so a machine grown past the room breaks the build rather than running past the end of it.
 
@@ -49,7 +49,7 @@ A page describes what the debugger does today, so a change to what the debugger 
 ## Build and test
 
 - `npm start` runs the site, `npm run build` writes `dist/`.
-- `npm run emulator:build` compiles the machine and the hosts into `src/js/vendor/`, stamped with the emulator's commit and a digest of the host beside it, because `emulator/` is this repository's and a commit alone cannot tell two builds apart. Update the imports it names, and delete the superseded build rather than leave it to be picked up by mistake.
+- `npm run emulator:build` compiles the machine and the host into `src/js/vendor/`, stamped with the emulator's commit and a digest of the host beside it, because `emulator/` is this repository's and a commit alone cannot tell two builds apart. Update the imports it names, and delete the superseded build rather than leave it to be picked up by mistake.
 - `npm run check` is Prettier, ESLint and the tests together; run it before handing work back. The record's own tests replay real firmware, and the page's pins are held to the same images, so `npm run roms:fetch` has to have been run or both fail. `npm run test:e2e` drives the page in a browser with Playwright and needs the network, because the page fetches its own firmware; run it too when the change reaches the page.
 - Never commit, never push. The human reviews; the human commits.
 

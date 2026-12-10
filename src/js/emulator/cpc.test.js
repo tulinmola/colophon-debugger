@@ -106,7 +106,7 @@ function snapshotWritingEveryRegister() {
 async function bootMachine(crtcType = 0) {
   const module = await createModule()
 
-  module._player_boot_cpc(RAM_SIZE, true, crtcType)
+  module._debugger_boot_cpc(RAM_SIZE, true, crtcType)
 
   return new Cpc(module, RAM_SIZE, true)
 }

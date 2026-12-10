@@ -14,8 +14,8 @@ function firmware(name) {
 async function bootCpc() {
   const module = await createModule()
 
-  module.HEAPU8.set(firmware("cpc6128.rom"), module._player_rom())
-  module._player_boot_cpc(0x20000, false, 0)
+  module.HEAPU8.set(firmware("cpc6128.rom"), module._debugger_rom())
+  module._debugger_boot_cpc(0x20000, false, 0)
 
   return new Cpc(module, 0x20000, false)
 }
@@ -23,8 +23,8 @@ async function bootCpc() {
 async function bootSpectrum() {
   const module = await createModule()
 
-  module.HEAPU8.set(firmware("spectrum48.rom"), module._player_rom())
-  module._player_boot_spectrum(SPECTRUM_48K, 0xc000)
+  module.HEAPU8.set(firmware("spectrum48.rom"), module._debugger_rom())
+  module._debugger_boot_spectrum(SPECTRUM_48K, 0xc000)
 
   return new Spectrum(module, "spectrum48")
 }
@@ -35,9 +35,9 @@ async function bootPlus2() {
     lower = firmware("spectrumplus2-0.rom"),
     upper = firmware("spectrumplus2-1.rom")
 
-  module.HEAPU8.set(lower, module._player_rom())
-  module.HEAPU8.set(upper, module._player_rom() + lower.length)
-  module._player_boot_spectrum(SPECTRUM_PLUS2, 0x20000)
+  module.HEAPU8.set(lower, module._debugger_rom())
+  module.HEAPU8.set(upper, module._debugger_rom() + lower.length)
+  module._debugger_boot_spectrum(SPECTRUM_PLUS2, 0x20000)
 
   return new Spectrum(module, "spectrumplus2")
 }

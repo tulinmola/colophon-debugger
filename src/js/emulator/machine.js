@@ -73,22 +73,22 @@ export class Machine extends EventTarget {
 
   trap
 
-  // The module's memory never grows (player.c holds all of it in fixed
+  // The module's memory never grows (the host holds all of it in fixed
   // storage), so the views taken here stay valid for the machine's life.
   constructor(module, { ramSize, framebufferSize, colourCodes }) {
     super()
 
-    const z80Pointer = module._player_z80(),
-      keyboardPointer = module._player_keyboard(),
-      framebufferPointer = module._player_framebuffer(),
-      ramPointer = module._player_ram(),
-      tapePointer = module._player_tape(),
-      writesStart = module._player_writes() >> 2,
-      readsStart = module._player_reads() >> 2,
-      executionsStart = module._player_executions() >> 2,
-      profiledNamesPointer = module._player_profiled_names(),
-      { palette, greys, cssColours } = readColours(code => module._player_rgb(code), colourCodes),
-      capture = () => module._player_capture()
+    const z80Pointer = module._debugger_z80(),
+      keyboardPointer = module._debugger_keyboard(),
+      framebufferPointer = module._debugger_framebuffer(),
+      ramPointer = module._debugger_ram(),
+      tapePointer = module._debugger_tape(),
+      writesStart = module._debugger_writes() >> 2,
+      readsStart = module._debugger_reads() >> 2,
+      executionsStart = module._debugger_executions() >> 2,
+      profiledNamesPointer = module._debugger_profiled_names(),
+      { palette, greys, cssColours } = readColours(code => module._debugger_rgb(code), colourCodes),
+      capture = () => module._debugger_capture()
 
     this.#advance = this.onAnimationFrame.bind(this)
     this.#module = module
@@ -111,7 +111,7 @@ export class Machine extends EventTarget {
       profiledNamesPointer,
       profiledNamesPointer + 0x10000
     )
-    this.#soundStart = module._player_sound() >> 2
+    this.#soundStart = module._debugger_sound() >> 2
   }
 
   get module() {
@@ -188,7 +188,7 @@ export class Machine extends EventTarget {
 
   set breakInstructions(honoured) {
     this.#breakInstructions = honoured
-    this.#module._player_set_break_instructions(honoured)
+    this.#module._debugger_set_break_instructions(honoured)
   }
 
   get profiling() {
@@ -208,9 +208,9 @@ export class Machine extends EventTarget {
     this.#profiling = profiling
 
     if (profiling) {
-      this.#module._player_set_profiling(start, PROFILING_MODES[mode], end ?? start)
+      this.#module._debugger_set_profiling(start, PROFILING_MODES[mode], end ?? start)
     } else {
-      this.#module._player_clear_profiling()
+      this.#module._debugger_clear_profiling()
     }
   }
 
@@ -219,23 +219,23 @@ export class Machine extends EventTarget {
   }
 
   get frame() {
-    return this.#module._player_frame()
+    return this.#module._debugger_frame()
   }
 
   get ticks() {
-    return this.#module._player_ticks()
+    return this.#module._debugger_ticks()
   }
 
   get historyFrom() {
-    return this.#module._player_history_from()
+    return this.#module._debugger_history_from()
   }
 
   get historyUntil() {
-    return this.#module._player_history_until()
+    return this.#module._debugger_history_until()
   }
 
   get soundChannels() {
-    return this.#module._player_sound_channels()
+    return this.#module._debugger_sound_channels()
   }
 
   start() {
@@ -259,7 +259,7 @@ export class Machine extends EventTarget {
 
     cancelAnimationFrame(this.#request)
     this.#request = null
-    this.#module._player_finish_instruction()
+    this.#module._debugger_finish_instruction()
 
     const stopped = new Event("machine:stop")
     this.dispatchEvent(stopped)
@@ -327,7 +327,7 @@ export class Machine extends EventTarget {
 
   rewind(tick) {
     this.stop()
-    this.#module._player_seek(tick)
+    this.#module._debugger_seek(tick)
     this.trap = null
     this.present()
   }
@@ -347,31 +347,31 @@ export class Machine extends EventTarget {
   findWrite(address, before) {
     const module = this.#module
 
-    if (!module._player_trace_find(address, before)) {
+    if (!module._debugger_trace_find(address, before)) {
       return null
     }
 
     return {
-      tick: module._player_trace_tick(),
-      pc: module._player_trace_pc(),
-      value: module._player_trace_value()
+      tick: module._debugger_trace_tick(),
+      pc: module._debugger_trace_pc(),
+      value: module._debugger_trace_value()
     }
   }
 
   profilingCuts() {
     const module = this.#module,
-      held = module._player_profiling_cuts_held(),
+      held = module._debugger_profiling_cuts_held(),
       oldest = this.historyFrom,
       cuts = []
 
     for (let index = 0; index < held; index++) {
-      const tick = module._player_profiling_cut_tick(index)
+      const tick = module._debugger_profiling_cut_tick(index)
 
       if (tick >= oldest) {
         cuts.push({
           tick,
-          frame: module._player_profiling_cut_frame(index),
-          opens: module._player_profiling_cut_opens(index) != 0
+          frame: module._debugger_profiling_cut_frame(index),
+          opens: module._debugger_profiling_cut_opens(index) != 0
         })
       }
     }
@@ -389,19 +389,19 @@ export class Machine extends EventTarget {
       names[address] = 1
     }
 
-    module._player_profile(from, until)
+    module._debugger_profile(from, until)
 
-    const held = module._player_profiled_routines_held(),
-      spanTicks = module._player_profiled_routine_ticks(0),
+    const held = module._debugger_profiled_routines_held(),
+      spanTicks = module._debugger_profiled_routine_ticks(0),
       routines = [{ ticks: spanTicks, totalTicks: spanTicks, children: [] }]
 
     for (let index = 1; index < held; index++) {
-      const ticks = module._player_profiled_routine_ticks(index)
+      const ticks = module._debugger_profiled_routine_ticks(index)
 
       routines.push({
-        entry: module._player_profiled_routine_entry(index),
-        reached: REACHED[module._player_profiled_routine_reached(index)],
-        calls: module._player_profiled_routine_calls(index),
+        entry: module._debugger_profiled_routine_entry(index),
+        reached: REACHED[module._debugger_profiled_routine_reached(index)],
+        calls: module._debugger_profiled_routine_calls(index),
         ticks,
         totalTicks: ticks,
         children: []
@@ -410,7 +410,7 @@ export class Machine extends EventTarget {
 
     for (let index = held - 1; index > 0; index--) {
       const routine = routines[index],
-        parent = routines[module._player_profiled_routine_parent(index)]
+        parent = routines[module._debugger_profiled_routine_parent(index)]
 
       parent.totalTicks += routine.totalTicks
       parent.children.push(routine)
@@ -424,41 +424,41 @@ export class Machine extends EventTarget {
   }
 
   capture() {
-    this.#module._player_capture()
+    this.#module._debugger_capture()
   }
 
   runFrames(frames) {
-    this.#module._player_run_frames(frames)
+    this.#module._debugger_run_frames(frames)
   }
 
   listen(rate) {
-    this.#module._player_listen(rate)
+    this.#module._debugger_listen(rate)
   }
 
   stopListening() {
-    this.#module._player_stop_listening()
+    this.#module._debugger_stop_listening()
   }
 
   setListeningRate(rate) {
-    this.#module._player_set_listening_rate(rate)
+    this.#module._debugger_set_listening_rate(rate)
   }
 
   // A view onto the module's memory, channels interleaved, which the next run
   // writes over.
   hear() {
-    const frames = this.#module._player_hear(),
+    const frames = this.#module._debugger_hear(),
       start = this.#soundStart
 
     return this.#module.HEAPF32.subarray(start, start + frames * this.soundChannels)
   }
 
   physicalOf(address) {
-    const physical = this.#module._player_physical_of(address) >>> 0
+    const physical = this.#module._debugger_physical_of(address) >>> 0
     return physical == NOWHERE ? null : physical
   }
 
   readPhysicalOf(address) {
-    const physical = this.#module._player_read_physical_of(address) >>> 0
+    const physical = this.#module._debugger_read_physical_of(address) >>> 0
     return physical == NOWHERE ? null : physical
   }
 
@@ -516,20 +516,20 @@ export class Machine extends EventTarget {
   }
 
   peek(address) {
-    return this.#module._player_peek(address)
+    return this.#module._debugger_peek(address)
   }
 
   poke(address, value) {
-    this.#module._player_poke(address, value)
+    this.#module._debugger_poke(address, value)
   }
 
   writeRam(physical, value) {
     this.#ram[physical] = value
-    this.#module._player_capture()
+    this.#module._debugger_capture()
   }
 
   loadSnapshot(bytes) {
-    return this.placeSnapshot(bytes) && this.#module._player_load_snapshot(bytes.length)
+    return this.placeSnapshot(bytes) && this.#module._debugger_load_snapshot(bytes.length)
   }
 
   // Refused rather than written where there is no room, as a disc is: the
@@ -537,18 +537,18 @@ export class Machine extends EventTarget {
   placeSnapshot(bytes) {
     const module = this.#module
 
-    if (bytes.length > module._player_snapshot_capacity()) {
+    if (bytes.length > module._debugger_snapshot_capacity()) {
       return false
     }
 
-    module.HEAPU8.set(bytes, module._player_snapshot())
+    module.HEAPU8.set(bytes, module._debugger_snapshot())
     return true
   }
 
   pressKey(key) {
     this.#pendingReleases.delete(key)
     this.#pressedAt.set(key, this.#presentCount)
-    this.#module._player_press(key)
+    this.#module._debugger_press(key)
   }
 
   // The firmware reads the matrix once a frame, so a key pressed and let go
@@ -556,7 +556,7 @@ export class Machine extends EventTarget {
   releaseKey(key) {
     if (this.#presentCount > this.#pressedAt.get(key)) {
       this.#pressedAt.delete(key)
-      this.#module._player_release(key)
+      this.#module._debugger_release(key)
     } else {
       this.#pendingReleases.add(key)
     }
@@ -574,7 +574,7 @@ export class Machine extends EventTarget {
 
     for (const key of this.#pendingReleases) {
       this.#pressedAt.delete(key)
-      this.#module._player_release(key)
+      this.#module._debugger_release(key)
     }
     this.#pendingReleases.clear()
 
@@ -589,13 +589,13 @@ export class Machine extends EventTarget {
   }
 
   readTrap() {
-    const kind = this.#module._player_trap_kind()
+    const kind = this.#module._debugger_trap_kind()
 
     if (kind == 0) {
       return null
     }
 
-    return { kind: TRAP_KINDS[kind], address: this.#module._player_trap_address() }
+    return { kind: TRAP_KINDS[kind], address: this.#module._debugger_trap_address() }
   }
 
   onAnimationFrame(now) {
@@ -616,7 +616,7 @@ export class Machine extends EventTarget {
       // Running past the time owed by a frame's length lets one finish, so
       // the picture is presented whole.
       const limit = Math.ceil(this.#debt) + this.ticksPerFrame
-      this.#debt -= this.#module._player_run_until_retrace(limit)
+      this.#debt -= this.#module._debugger_run_until_retrace(limit)
       ran = true
 
       const trap = this.readTrap()
@@ -636,7 +636,7 @@ export class Machine extends EventTarget {
 
   #stepTo(grain) {
     this.stop()
-    this.#module._player_step_to(GRAINS[grain])
+    this.#module._debugger_step_to(GRAINS[grain])
     this.trap = this.readTrap()
     if (this.trap) {
       this.#breakpoints.removeIfOnce(this.trap.address, this.trap.kind)
@@ -647,7 +647,7 @@ export class Machine extends EventTarget {
 
   #stepBackTo(grain) {
     this.stop()
-    this.#module._player_step_back_to(GRAINS[grain])
+    this.#module._debugger_step_back_to(GRAINS[grain])
     this.trap = null
     this.present()
   }
@@ -670,7 +670,7 @@ export class Machine extends EventTarget {
       words < STACK_WORDS_READ;
       words++, at = (at + 2) & 0xffff
     ) {
-      const physical = this.#module._player_physical_of(at),
+      const physical = this.#module._debugger_physical_of(at),
         writer = this.findWrite(physical, ticks)
 
       if (!writer) {

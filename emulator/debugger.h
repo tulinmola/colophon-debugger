@@ -1,5 +1,5 @@
 /*
- * player.h — what a host owns, and what a machine owes it.
+ * debugger.h — what a host owns, and what a machine owes it.
  *
  * One page holds one machine, so the storage below is shared and sized for
  * the largest a machine may be; each machine file proves it fits.
@@ -7,8 +7,8 @@
  * A machine drives: it runs its own loop and calls the record below after
  * each tick. Nothing here names a processor, a bus or a chip.
  */
-#ifndef PLAYER_H
-#define PLAYER_H
+#ifndef DEBUGGER_H
+#define DEBUGGER_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -20,32 +20,32 @@
    raster, and a +2's snapshot, which holds the bank paged at 0xC000 a second
    time beside its 128K, 27 bytes of registers and 4 more after its third
    bank. */
-#define PLAYER_RAM_SIZE 0x20000
-#define PLAYER_ROM_SIZE 0x8000
-#define PLAYER_SNAPSHOT_SIZE (31 + PLAYER_RAM_SIZE + 0x4000)
-#define PLAYER_FRAMEBUFFER_SIZE (1024 * 312)
-#define PLAYER_MACHINE_BYTES 2560
+#define DEBUGGER_RAM_SIZE 0x20000
+#define DEBUGGER_ROM_SIZE 0x8000
+#define DEBUGGER_SNAPSHOT_SIZE (31 + DEBUGGER_RAM_SIZE + 0x4000)
+#define DEBUGGER_FRAMEBUFFER_SIZE (1024 * 312)
+#define DEBUGGER_MACHINE_BYTES 2560
 /* A CPC's stereo socket. */
-#define PLAYER_SOUND_CHANNELS 2
+#define DEBUGGER_SOUND_CHANNELS 2
 
-extern uint8_t player_ram_bytes[PLAYER_RAM_SIZE];
-extern uint8_t player_rom_bytes[PLAYER_ROM_SIZE];
-extern uint8_t player_framebuffer_bytes[PLAYER_FRAMEBUFFER_SIZE];
-extern uint8_t player_snapshot_bytes[PLAYER_SNAPSHOT_SIZE];
+extern uint8_t debugger_ram_bytes[DEBUGGER_RAM_SIZE];
+extern uint8_t debugger_rom_bytes[DEBUGGER_ROM_SIZE];
+extern uint8_t debugger_framebuffer_bytes[DEBUGGER_FRAMEBUFFER_SIZE];
+extern uint8_t debugger_snapshot_bytes[DEBUGGER_SNAPSHOT_SIZE];
 
 /* A wasm export cannot hand back a 64-bit integer without splitting it, and
    every tick a machine here will reach fits in a double exactly. */
-typedef double player_tick_t;
+typedef double debugger_tick_t;
 
 /* A fetch is neither: reading means reading as data, which is what a reader
    sets a watch on. */
 typedef enum {
-  PLAYER_ACCESS_NONE,
-  PLAYER_ACCESS_READ,
-  PLAYER_ACCESS_WRITE,
-} player_access;
+  DEBUGGER_ACCESS_NONE,
+  DEBUGGER_ACCESS_READ,
+  DEBUGGER_ACCESS_WRITE,
+} debugger_access;
 
-#define PLAYER_NOWHERE ((uint32_t)-1)
+#define DEBUGGER_NOWHERE ((uint32_t)-1)
 
 /* What one tick did. */
 typedef struct {
@@ -66,11 +66,11 @@ typedef struct {
   uint16_t row;
   uint16_t line;
 
-  player_access access;
+  debugger_access access;
   uint16_t address;
-  uint32_t physical; /* PLAYER_NOWHERE where the store reached no memory */
+  uint32_t physical; /* DEBUGGER_NOWHERE where the store reached no memory */
   uint8_t value;
-} player_moment_t;
+} debugger_moment_t;
 
 typedef struct {
   /* What the record needs of anything it watches. */
@@ -86,7 +86,7 @@ typedef struct {
   /* The levels the last tick left the machine sounding at, a channel each, in
      tenths of a millivolt. Asked as a page begins to listen, and while it
      listens after each tick that moved them. */
-  void (*sound)(int32_t levels[PLAYER_SOUND_CHANNELS]);
+  void (*sound)(int32_t levels[DEBUGGER_SOUND_CHANNELS]);
 
   void *state; /* copied whole, and never read into */
   uint32_t state_bytes;
@@ -101,20 +101,20 @@ typedef struct {
   void (*press)(uint8_t key);
   void (*release)(uint8_t key);
   bool (*load_snapshot)(uint32_t length);
-  uint32_t (*rgb)(uint8_t sample); /* one sample, as 0xRRGGBB */
-  uint32_t (*physical_of)(uint16_t address); /* where a store lands, or PLAYER_NOWHERE */
-  /* Where a load comes from, or PLAYER_NOWHERE where a ROM answers it. */
+  uint32_t (*rgb)(uint8_t sample);           /* one sample, as 0xRRGGBB */
+  uint32_t (*physical_of)(uint16_t address); /* where a store lands, or DEBUGGER_NOWHERE */
+  /* Where a load comes from, or DEBUGGER_NOWHERE where a ROM answers it. */
   uint32_t (*read_physical_of)(uint16_t address);
   z80_t *processor;
   keyboard_t *matrix;
-} player_subject_t;
+} debugger_subject_t;
 
 /* Standing a machine forgets whatever stood before it. */
-void player_stand(const player_subject_t *subject);
+void debugger_stand(const debugger_subject_t *subject);
 
 /* Before each tick, so that a state due is kept of the machine as it stands
    rather than as the tick leaves it. */
-void player_before(bool settled, uint16_t row, uint16_t line);
+void debugger_before(bool settled, uint16_t row, uint16_t line);
 
 /* Where the instruction about to run begins, so the stores it makes can be
    attributed to it and a profiling frame begun there cut, and where the stack
@@ -123,17 +123,17 @@ void player_before(bool settled, uint16_t row, uint16_t line);
    the processor's own answer and not `settled`. A halted processor fetches
    the same address over and over and runs none of it, which only it can
    say. */
-void player_fetching(uint16_t program_counter, uint16_t stack_pointer, bool halted);
+void debugger_fetching(uint16_t program_counter, uint16_t stack_pointer, bool halted);
 
 /* After each tick. False when the record has what it asked for. */
-bool player_after(const player_moment_t *moment);
+bool debugger_after(const debugger_moment_t *moment);
 
 /* A snapshot loaded over a machine arrives into a history that is not its
    own. */
-void player_forget(void);
+void debugger_forget(void);
 
 /* No replay reaches a value written from outside the machine, so a moment
    changed that way is kept here or it is lost. */
-void player_capture(void);
+void debugger_capture(void);
 
 #endif

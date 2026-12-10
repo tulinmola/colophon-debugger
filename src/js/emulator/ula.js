@@ -44,7 +44,7 @@ export class Ula extends Struct {
   // The line and the column are worked out from this rather than kept beside
   // it, so ula.h places the chip through here and never by the field.
   seek(frameTick) {
-    this.#module._player_spectrum_ula_seek(frameTick)
+    this.#module._debugger_spectrum_ula_seek(frameTick)
     this.#capture()
   }
 

@@ -69,11 +69,11 @@ export class Breakpoints extends EventTarget {
 
   // Ranges overlap: a byte two of them want must survive losing one.
   #sync() {
-    this.#module._player_clear_breakpoints()
+    this.#module._debugger_clear_breakpoints()
 
     for (const { address, until, kind, enabled } of this.#entries.values()) {
       if (enabled) {
-        this.#module._player_set_breakpoint(address, until, KINDS[kind])
+        this.#module._debugger_set_breakpoint(address, until, KINDS[kind])
       }
     }
 

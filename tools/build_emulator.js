@@ -22,7 +22,7 @@ const ROOT = resolve(fileURLToPath(import.meta.url), "../.."),
   // The machine, and what every host compiles beside it.
   COMPILED = ["src", "lib"]
 
-// The record and a file for each machine. Read from the directory so a
+// The record, the deck and a file for each machine. Read from the directory so a
 // machine added and left out of a list cannot be missing from the module.
 function hostSources() {
   return readdirSync(HOST_DIR)
@@ -48,7 +48,7 @@ function git(...args) {
 
 // The host is this repository's and the machine is the emulator's, so the
 // commit alone cannot tell two builds apart: a name that outlives an edit to
-// player.c is a page unable to say which module it is running.
+// debugger.c is a page unable to say which module it is running.
 function hostDigest() {
   const digest = createHash("sha256")
 

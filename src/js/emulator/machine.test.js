@@ -10,7 +10,7 @@ const RAM_SIZE = 0xc000
 async function bootMachine() {
   const module = await createModule()
 
-  module._player_boot_spectrum(SPECTRUM_48K, RAM_SIZE)
+  module._debugger_boot_spectrum(SPECTRUM_48K, RAM_SIZE)
 
   return new Spectrum(module, "spectrum48")
 }
